@@ -847,6 +847,7 @@ module.exports = grammar({
                 alias(choice(...primitiveTypes), sym('type_identifier'))
               )
             ),
+            optional('::'),
             field('parameters', $.parameters)
           )
         ),
