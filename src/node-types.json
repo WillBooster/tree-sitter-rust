@@ -516,6 +516,10 @@
             "named": true
           },
           {
+            "type": "higher_ranked_trait_bound",
+            "named": true
+          },
+          {
             "type": "modified_trait_bound",
             "named": true
           },
@@ -1721,6 +1725,10 @@
           },
           {
             "type": "modified_trait_bound",
+            "named": true
+          },
+          {
+            "type": "removed_trait_bound",
             "named": true
           },
           {

@@ -842,8 +842,39 @@ module.exports = grammar({
             field('parameters', $.parameters)
           )
         ),
-        optional(seq('->', field('return_type', $._type)))
+        optional(seq('->', field('return_type', sym('_bound_return_type'))))
       ),
+
+    _bound_return_type: ($) =>
+      choice(
+        $._type_identifier_in_type_position,
+        alias('_', sym('type_identifier')),
+        alias(choice(...primitiveTypes), sym('primitive_type')),
+        $.metavariable,
+        $.generic_type,
+        alias($._generic_type_turbofish, $.generic_type),
+        $.scoped_type_identifier,
+        $.tuple_type,
+        $.unit_type,
+        $.array_type,
+        $.macro_invocation,
+        $.never_type,
+        alias(sym('_bound_return_reference'), $.reference_type),
+        alias(sym('_bound_return_pointer'), $.pointer_type),
+        alias(sym('_bound_return_function'), $.function_type),
+        alias(sym('_bound_return_dynamic'), $.dynamic_type),
+        alias(sym('_bound_return_abstract'), $.abstract_type)
+      ),
+
+    _bound_return_reference: ($) => referenceType($, sym('_bound_return_type')),
+
+    _bound_return_pointer: ($) => pointerType($, sym('_bound_return_type')),
+
+    _bound_return_function: ($) => functionType($, sym('_bound_return_type')),
+
+    _bound_return_dynamic: ($) => seq('dyn', field('trait', $._single_trait_bound)),
+
+    _bound_return_abstract: ($) => seq('impl', field('trait', $._single_trait_bound)),
 
     _const_trait_modifier: () => choice('const', seq('~', 'const'), seq('[', 'const', ']')),
 
@@ -994,28 +1025,7 @@ module.exports = grammar({
         )
       ),
 
-    function_type: ($) =>
-      seq(
-        optional($.for_lifetimes),
-        prec(
-          PREC.call,
-          seq(
-            choice(
-              field(
-                'trait',
-                choice(
-                  $._type_identifier_in_type_position,
-                  $.scoped_type_identifier,
-                  alias(choice(...primitiveTypes), sym('type_identifier'))
-                )
-              ),
-              seq(optional($.function_modifiers), 'fn')
-            ),
-            field('parameters', $.parameters)
-          )
-        ),
-        optional(seq('->', field('return_type', $._type)))
-      ),
+    function_type: ($) => functionType($, $._type),
 
     tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
@@ -1129,10 +1139,9 @@ module.exports = grammar({
         field('type', $._type)
       ),
 
-    reference_type: ($) =>
-      seq(choice('&', '&&'), optional($.lifetime), optional($.mutable_specifier), field('type', $._type)),
+    reference_type: ($) => referenceType($, $._type),
 
-    pointer_type: ($) => seq('*', choice('const', $.mutable_specifier), field('type', $._type)),
+    pointer_type: ($) => pointerType($, $._type),
 
     never_type: () => '!',
 
@@ -2137,6 +2146,50 @@ function typeItem($, modifier = []) {
     optional($.where_clause),
     ';'
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'for_lifetimes' | '_type_identifier_in_type_position' | 'scoped_type_identifier' | 'function_modifiers' | 'parameters'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} returnType
+ */
+function functionType($, returnType) {
+  return seq(
+    optional($.for_lifetimes),
+    prec(
+      PREC.call,
+      seq(
+        choice(
+          field(
+            'trait',
+            choice(
+              $._type_identifier_in_type_position,
+              $.scoped_type_identifier,
+              alias(choice(...primitiveTypes), sym('type_identifier'))
+            )
+          ),
+          seq(optional($.function_modifiers), 'fn')
+        ),
+        field('parameters', $.parameters)
+      )
+    ),
+    optional(seq('->', field('return_type', returnType)))
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'lifetime' | 'mutable_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} target
+ */
+function referenceType($, target) {
+  return seq(choice('&', '&&'), optional($.lifetime), optional($.mutable_specifier), field('type', target));
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'mutable_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} target
+ */
+function pointerType($, target) {
+  return seq('*', choice('const', $.mutable_specifier), field('type', target));
 }
 
 /**
