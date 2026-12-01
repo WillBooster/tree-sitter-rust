@@ -3256,8 +3256,13 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "trait_bounds"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_type_alias_bounds"
+                },
+                "named": true,
+                "value": "trait_bounds"
               },
               {
                 "type": "BLANK"
@@ -3369,8 +3374,13 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "trait_bounds"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_type_alias_bounds"
+                },
+                "named": true,
+                "value": "trait_bounds"
               },
               {
                 "type": "BLANK"
@@ -4424,8 +4434,21 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_trait_bound"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "lifetime"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "higher_ranked_trait_bound"
+                }
+              ]
             },
             {
               "type": "REPEAT",
@@ -4437,8 +4460,21 @@
                     "value": "+"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_trait_bound"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_type"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "lifetime"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "higher_ranked_trait_bound"
+                      }
+                    ]
                   }
                 ]
               }
@@ -4509,8 +4545,13 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "trait_bounds"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_type_alias_bounds"
+                },
+                "named": true,
+                "value": "trait_bounds"
               },
               {
                 "type": "BLANK"
@@ -4598,8 +4639,13 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "trait_bounds"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_type_alias_bounds"
+                },
+                "named": true,
+                "value": "trait_bounds"
               },
               {
                 "type": "BLANK"
@@ -4626,6 +4672,95 @@
       ]
     },
     "trait_bounds": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": ":"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_type"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "lifetime"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "higher_ranked_trait_bound"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "+"
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_type"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "lifetime"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "higher_ranked_trait_bound"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "+"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_type_alias_bounds": {
       "type": "PREC_RIGHT",
       "value": 0,
       "content": {
@@ -4693,15 +4828,15 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_type"
-        },
-        {
-          "type": "SYMBOL",
           "name": "lifetime"
         },
         {
           "type": "SYMBOL",
-          "name": "higher_ranked_trait_bound"
+          "name": "use_bounds"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_single_trait_bound"
         },
         {
           "type": "SEQ",
@@ -4711,19 +4846,63 @@
               "value": "("
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_ranked_trait_path"
-              },
-              "named": true,
-              "value": "higher_ranked_trait_bound"
+              "type": "SYMBOL",
+              "name": "_single_trait_bound"
             },
             {
               "type": "STRING",
               "value": ")"
             }
           ]
+        }
+      ]
+    },
+    "_single_trait_bound": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_bound_path"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_ranked_trait_path"
+          },
+          "named": true,
+          "value": "higher_ranked_trait_bound"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_modified_bound_path"
+          },
+          "named": true,
+          "value": "modified_trait_bound"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_removed_bound_path"
+          },
+          "named": true,
+          "value": "removed_trait_bound"
+        }
+      ]
+    },
+    "_removed_bound_path": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "?"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_bound_path"
         }
       ]
     },
@@ -4817,6 +4996,92 @@
           "name": "_type_identifier_in_type_position"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "u8"
+              },
+              {
+                "type": "STRING",
+                "value": "i8"
+              },
+              {
+                "type": "STRING",
+                "value": "u16"
+              },
+              {
+                "type": "STRING",
+                "value": "i16"
+              },
+              {
+                "type": "STRING",
+                "value": "u32"
+              },
+              {
+                "type": "STRING",
+                "value": "i32"
+              },
+              {
+                "type": "STRING",
+                "value": "u64"
+              },
+              {
+                "type": "STRING",
+                "value": "i64"
+              },
+              {
+                "type": "STRING",
+                "value": "u128"
+              },
+              {
+                "type": "STRING",
+                "value": "i128"
+              },
+              {
+                "type": "STRING",
+                "value": "isize"
+              },
+              {
+                "type": "STRING",
+                "value": "usize"
+              },
+              {
+                "type": "STRING",
+                "value": "f32"
+              },
+              {
+                "type": "STRING",
+                "value": "f64"
+              },
+              {
+                "type": "STRING",
+                "value": "f16"
+              },
+              {
+                "type": "STRING",
+                "value": "f128"
+              },
+              {
+                "type": "STRING",
+                "value": "bool"
+              },
+              {
+                "type": "STRING",
+                "value": "str"
+              },
+              {
+                "type": "STRING",
+                "value": "char"
+              }
+            ]
+          },
+          "named": true,
+          "value": "type_identifier"
+        },
+        {
           "type": "SYMBOL",
           "name": "scoped_type_identifier"
         },
@@ -4866,6 +5131,92 @@
                     {
                       "type": "SYMBOL",
                       "name": "scoped_type_identifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "u8"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i8"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u16"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i16"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u32"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i32"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u64"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i64"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u128"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i128"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "isize"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "usize"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f32"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f64"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f16"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f128"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "bool"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "str"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "char"
+                          }
+                        ]
+                      },
+                      "named": true,
+                      "value": "type_identifier"
                     }
                   ]
                 }

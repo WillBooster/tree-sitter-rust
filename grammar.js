@@ -780,21 +780,31 @@ module.exports = grammar({
         ';'
       ),
 
-    trait_alias_bounds: ($) => seq(sepBy1('+', $._trait_bound), optional('+')),
+    trait_alias_bounds: ($) =>
+      seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+')),
 
     associated_type: ($) => associatedType($),
 
     _associated_type_declaration: ($) => associatedType($, [optional('default')]),
 
-    trait_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
-
-    _trait_bound: ($) =>
-      choice(
-        $._type,
-        $.lifetime,
-        $.higher_ranked_trait_bound,
-        seq('(', alias($._ranked_trait_path, $.higher_ranked_trait_bound), ')')
+    trait_bounds: ($) =>
+      prec.right(
+        seq(':', optional(seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+'))))
       ),
+
+    _type_alias_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
+
+    _trait_bound: ($) => choice($.lifetime, $.use_bounds, $._single_trait_bound, seq('(', $._single_trait_bound, ')')),
+
+    _single_trait_bound: ($) =>
+      choice(
+        $._bound_path,
+        alias($._ranked_trait_path, $.higher_ranked_trait_bound),
+        alias($._modified_bound_path, $.modified_trait_bound),
+        alias($._removed_bound_path, $.removed_trait_bound)
+      ),
+
+    _removed_bound_path: ($) => seq('?', $._bound_path),
 
     _ranked_trait_path: ($) =>
       seq(
@@ -809,6 +819,7 @@ module.exports = grammar({
     _bound_path: ($) =>
       choice(
         $._type_identifier_in_type_position,
+        alias(choice(...primitiveTypes), sym('type_identifier')),
         $.scoped_type_identifier,
         $.generic_type,
         alias($._generic_type_turbofish, $.generic_type),
@@ -820,7 +831,14 @@ module.exports = grammar({
         prec(
           PREC.call,
           seq(
-            field('trait', choice($._type_identifier_in_type_position, $.scoped_type_identifier)),
+            field(
+              'trait',
+              choice(
+                $._type_identifier_in_type_position,
+                $.scoped_type_identifier,
+                alias(choice(...primitiveTypes), sym('type_identifier'))
+              )
+            ),
             field('parameters', $.parameters)
           )
         ),
@@ -2067,7 +2085,7 @@ function attributableDeclaration($, constant, typeAlias = $.type_item, typeDecla
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | '_type_alias_bounds' | 'trait_bounds' | 'where_clause'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
  */
 function associatedType($, modifier = []) {
@@ -2077,7 +2095,7 @@ function associatedType($, modifier = []) {
     'type',
     field('name', $._type_identifier),
     field('type_parameters', optional($.type_parameters)),
-    field('bounds', optional($.trait_bounds)),
+    field('bounds', optional(alias($._type_alias_bounds, $.trait_bounds))),
     optional($.where_clause),
     ';'
   );
@@ -2102,7 +2120,7 @@ function constItem($, name, modifier = []) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause' | '_type'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | '_type_alias_bounds' | 'trait_bounds' | 'where_clause' | '_type'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
  */
 function typeItem($, modifier = []) {
@@ -2112,7 +2130,7 @@ function typeItem($, modifier = []) {
     'type',
     field('name', $._type_identifier),
     field('type_parameters', optional($.type_parameters)),
-    field('bounds', optional($.trait_bounds)),
+    field('bounds', optional(alias($._type_alias_bounds, $.trait_bounds))),
     optional($.where_clause),
     '=',
     field('type', $._type),

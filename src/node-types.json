@@ -4575,6 +4575,10 @@
         {
           "type": "lifetime",
           "named": true
+        },
+        {
+          "type": "use_bounds",
+          "named": true
         }
       ]
     }
