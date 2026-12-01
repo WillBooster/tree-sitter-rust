@@ -113,7 +113,6 @@ const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
   ':',
   '::',
   '->',
-  '<-',
   '=>',
   '#',
   '?',
@@ -383,6 +382,7 @@ module.exports = grammar({
         alias($._token_tree_lifetime, $.lifetime),
         reserved('token_tree', $.identifier),
         '$',
+        '<-',
         ...TOKEN_TREE_NON_SPECIAL_PUNCTUATION.filter((operator) => !['+', '*', '?'].includes(operator))
       ),
 
