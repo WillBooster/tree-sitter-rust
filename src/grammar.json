@@ -8267,8 +8267,21 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "STRING",
-                    "value": "Self"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "Self"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "async"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "dyn"
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "identifier"
@@ -12783,11 +12796,33 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "Self"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "Self"
+              },
+              {
+                "type": "STRING",
+                "value": "dyn"
+              }
+            ]
           },
           "named": true,
           "value": "type_identifier"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "STRING",
+              "value": "async"
+            },
+            "named": true,
+            "value": "type_identifier"
+          }
         },
         {
           "type": "PREC_DYNAMIC",

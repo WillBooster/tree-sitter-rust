@@ -1093,7 +1093,7 @@ module.exports = grammar({
             'function',
             choice(
               $.identifier,
-              alias('Self', $.identifier),
+              alias(choice('Self', 'async', 'dyn'), $.identifier),
               $._reserved_identifier,
               alias(choice(...primitiveTypes), $.identifier),
               $.scoped_identifier,
@@ -1565,7 +1565,8 @@ module.exports = grammar({
     _struct_expression_name: ($) =>
       choice(
         $._type_identifier,
-        alias('Self', sym('type_identifier')),
+        alias(choice('Self', 'dyn'), sym('type_identifier')),
+        prec.dynamic(-1, alias('async', sym('type_identifier'))),
         prec.dynamic(-1, alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier'))),
         alias($.scoped_type_identifier_in_expression_position, $.scoped_type_identifier),
         $.generic_type_with_turbofish
