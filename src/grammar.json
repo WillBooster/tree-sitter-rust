@@ -9323,6 +9323,15 @@
                   "name": "tuple_type"
                 },
                 {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_grouped_callable_trait_bound"
+                  },
+                  "named": true,
+                  "value": "tuple_type"
+                },
+                {
                   "type": "SYMBOL",
                   "name": "bounded_type"
                 }

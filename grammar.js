@@ -1218,6 +1218,7 @@ module.exports = grammar({
               alias($._generic_type_turbofish, $.generic_type),
               $.function_type,
               $.tuple_type,
+              alias($._grouped_callable_trait_bound, $.tuple_type),
               $.bounded_type
             )
           )
