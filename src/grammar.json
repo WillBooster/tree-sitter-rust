@@ -4424,21 +4424,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_type"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "lifetime"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "higher_ranked_trait_bound"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_trait_bound"
             },
             {
               "type": "REPEAT",
@@ -4450,21 +4437,8 @@
                     "value": "+"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_type"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "lifetime"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "higher_ranked_trait_bound"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_trait_bound"
                   }
                 ]
               }
@@ -4671,21 +4645,8 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "_type"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "lifetime"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "higher_ranked_trait_bound"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_trait_bound"
                       },
                       {
                         "type": "REPEAT",
@@ -4697,21 +4658,8 @@
                               "value": "+"
                             },
                             {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_type"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "lifetime"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "higher_ranked_trait_bound"
-                                }
-                              ]
+                              "type": "SYMBOL",
+                              "name": "_trait_bound"
                             }
                           ]
                         }
@@ -4739,6 +4687,40 @@
           }
         ]
       }
+    },
+    "_trait_bound": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "lifetime"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "higher_ranked_trait_bound"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "higher_ranked_trait_bound"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        }
+      ]
     },
     "higher_ranked_trait_bound": {
       "type": "PREC_DYNAMIC",

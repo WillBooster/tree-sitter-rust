@@ -779,17 +779,16 @@ module.exports = grammar({
         ';'
       ),
 
-    trait_alias_bounds: ($) =>
-      seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+')),
+    trait_alias_bounds: ($) => seq(sepBy1('+', $._trait_bound), optional('+')),
 
     associated_type: ($) => associatedType($),
 
     _associated_type_declaration: ($) => associatedType($, [optional('default')]),
 
-    trait_bounds: ($) =>
-      prec.right(
-        seq(':', optional(seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+'))))
-      ),
+    trait_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
+
+    _trait_bound: ($) =>
+      choice($._type, $.lifetime, $.higher_ranked_trait_bound, seq('(', $.higher_ranked_trait_bound, ')')),
 
     higher_ranked_trait_bound: ($) =>
       prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type))),
