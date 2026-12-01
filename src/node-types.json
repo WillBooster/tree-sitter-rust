@@ -500,9 +500,17 @@
     "named": true,
     "fields": {
       "trait": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "bounded_type",
             "named": true
@@ -1708,9 +1716,17 @@
     "named": true,
     "fields": {
       "trait": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "function_type",
             "named": true

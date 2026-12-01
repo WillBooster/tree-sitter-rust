@@ -794,9 +794,11 @@ module.exports = grammar({
 
     _type_alias_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
 
-    _trait_bound: ($) => choice($.lifetime, $.use_bounds, $._single_trait_bound, seq('(', $._single_trait_bound, ')')),
+    _trait_bound: ($) => choice($.lifetime, $.use_bounds, $._single_trait_bound),
 
-    _single_trait_bound: ($) =>
+    _single_trait_bound: ($) => choice($._trait_bound_path, seq('(', $._trait_bound_path, ')')),
+
+    _trait_bound_path: ($) =>
       choice(
         $._bound_path,
         alias($._ranked_trait_path, $.higher_ranked_trait_bound),

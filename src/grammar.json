@@ -4837,6 +4837,15 @@
         {
           "type": "SYMBOL",
           "name": "_single_trait_bound"
+        }
+      ]
+    },
+    "_single_trait_bound": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_trait_bound_path"
         },
         {
           "type": "SEQ",
@@ -4847,7 +4856,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_single_trait_bound"
+              "name": "_trait_bound_path"
             },
             {
               "type": "STRING",
@@ -4857,7 +4866,7 @@
         }
       ]
     },
-    "_single_trait_bound": {
+    "_trait_bound_path": {
       "type": "CHOICE",
       "members": [
         {
