@@ -313,21 +313,33 @@ test('preserves repetition separators and following comments', async () => {
   }
 });
 
-test('exposes documentation emitted between transcriber iterations', async () => {
+test('exposes macro documentation separators without their line endings', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-rust.wasm');
   const parser = new Parser().setLanguage(language);
   try {
-    for (const comment of ['/** docs */', '/// docs\n']) {
-      const source = `macro_rules! document { ($($name:ident),+) => { $(pub struct $name;) ${comment} + }; } document!(A, B);`;
+    for (const [comment, lineEnding] of [
+      ['/** outer */', ''],
+      ['/*! inner */', ''],
+      ['/// Ångström', '\r\n'],
+      ['//! inner', '\n'],
+      ['///', '\n'],
+    ] as const) {
+      const doc = `${comment}${lineEnding}`;
+      const source = `macro_rules! document { ($($a:ident) ${doc} +) => { stringify!($($a) ${doc} +) }; } document!(A);`;
       checkParse(parser, source, (text, tree) => {
         expect(tree.rootNode.hasError).toBe(false);
-        const separator = tree.rootNode.descendantsOfType('token_repetition')[0]!.childForFieldName('separator')!;
-        const start = text.indexOf(comment);
-        expect([separator.text, separator.startIndex, separator.endIndex]).toEqual([
-          comment,
-          start,
-          start + comment.length,
+        const repetitions = tree.rootNode.descendantsOfType(['token_repetition_pattern', 'token_repetition']);
+        const first = text.indexOf(comment);
+        const last = text.lastIndexOf(comment);
+        expect(
+          repetitions.map((repetition) => {
+            const node = repetition.childForFieldName('separator')!;
+            return [node.text, node.startIndex, node.endIndex];
+          })
+        ).toEqual([
+          [comment, first, first + comment.length],
+          [comment, last, last + comment.length],
         ]);
       });
     }

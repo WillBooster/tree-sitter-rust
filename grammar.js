@@ -198,6 +198,7 @@ module.exports = grammar({
     sym('_frontmatter_end'),
     sym('_frontmatter_context'),
     sym('_ordinary_line_comment'),
+    sym('_macro_doc_separator'),
     sym('_extra_line_doc_comment_start'),
     sym('_outer_line_comment_start'),
     sym('_ordinary_block_comment_start'),
@@ -372,6 +373,7 @@ module.exports = grammar({
 
     repetition_separator: ($) =>
       choice(
+        sym('_macro_doc_separator'),
         $._literal,
         alias($._token_tree_lifetime, $.lifetime),
         reserved('token_tree', $.identifier),
@@ -406,22 +408,7 @@ module.exports = grammar({
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), seq('{', repeat($._tokens), '}')),
 
     token_repetition: ($) =>
-      prec.dynamic(
-        2,
-        seq(
-          '$',
-          '(',
-          repeat($._tokens),
-          ')',
-          macroRepetitionEnding(
-            choice(
-              $.repetition_separator,
-              alias($._outer_line_comment, $.line_comment),
-              alias($._outer_block_comment, $.block_comment)
-            )
-          )
-        )
-      ),
+      prec.dynamic(2, seq('$', '(', repeat($._tokens), ')', macroRepetitionEnding($.repetition_separator))),
 
     _non_special_token: ($) =>
       choice(
