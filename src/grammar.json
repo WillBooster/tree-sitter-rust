@@ -5357,6 +5357,15 @@
           "value": "primitive_type"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_ranked_trait_path"
+          },
+          "named": true,
+          "value": "higher_ranked_trait_bound"
+        },
+        {
           "type": "SYMBOL",
           "name": "metavariable"
         },

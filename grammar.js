@@ -858,6 +858,7 @@ module.exports = grammar({
         $._type_identifier_in_type_position,
         alias('_', sym('type_identifier')),
         alias(choice(...primitiveTypes), sym('primitive_type')),
+        alias($._ranked_trait_path, $.higher_ranked_trait_bound),
         $.metavariable,
         $.generic_type,
         alias($._generic_type_turbofish, $.generic_type),
