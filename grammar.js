@@ -222,6 +222,7 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
+    $._const_trait_modifier,
     $._path,
     $._struct_expression_name,
     $._field_initializer_name,
@@ -799,17 +800,34 @@ module.exports = grammar({
       seq(
         'for',
         field('type_parameters', $.type_parameters),
-        field(
-          'type',
-          choice(
-            $._type_identifier_in_type_position,
-            $.scoped_type_identifier,
-            $.generic_type,
-            alias($._generic_type_turbofish, $.generic_type),
-            $.function_type
-          )
-        )
+        field('type', choice($._bound_path, alias($._modified_bound_path, $.modified_trait_bound)))
       ),
+
+    _modified_bound_path: ($) =>
+      seq(choice(seq($._const_trait_modifier, optional('async')), 'async'), field('type', $._bound_path)),
+
+    _bound_path: ($) =>
+      choice(
+        $._type_identifier_in_type_position,
+        $.scoped_type_identifier,
+        $.generic_type,
+        alias($._generic_type_turbofish, $.generic_type),
+        alias($._callable_bound_path, $.function_type)
+      ),
+
+    _callable_bound_path: ($) =>
+      seq(
+        prec(
+          PREC.call,
+          seq(
+            field('trait', choice($._type_identifier_in_type_position, $.scoped_type_identifier)),
+            field('parameters', $.parameters)
+          )
+        ),
+        optional(seq('->', field('return_type', $._type)))
+      ),
+
+    _const_trait_modifier: () => choice('const', seq('~', 'const'), seq('[', 'const', ']')),
 
     higher_ranked_trait_bound: ($) =>
       prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type))),
@@ -817,10 +835,7 @@ module.exports = grammar({
     removed_trait_bound: ($) => seq('?', $._type),
 
     modified_trait_bound: ($) =>
-      prec.dynamic(
-        -1,
-        seq(choice('const', seq('~', 'const'), seq('[', 'const', ']'), 'async'), field('type', $._type))
-      ),
+      prec.dynamic(-1, seq(choice($._const_trait_modifier, 'async'), field('type', $._type))),
 
     type_parameters: ($) =>
       prec(
