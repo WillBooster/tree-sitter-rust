@@ -6282,17 +6282,29 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "PREC",
-                        "value": 1,
-                        "content": {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_lifetime_declaration"
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "attribute_item"
+                            }
                           },
-                          "named": true,
-                          "value": "lifetime"
-                        }
+                          {
+                            "type": "PREC",
+                            "value": 1,
+                            "content": {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_lifetime_declaration"
+                              },
+                              "named": true,
+                              "value": "lifetime"
+                            }
+                          }
+                        ]
                       },
                       {
                         "type": "REPEAT",
@@ -6304,17 +6316,29 @@
                               "value": ","
                             },
                             {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_lifetime_declaration"
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "REPEAT",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "attribute_item"
+                                  }
                                 },
-                                "named": true,
-                                "value": "lifetime"
-                              }
+                                {
+                                  "type": "PREC",
+                                  "value": 1,
+                                  "content": {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_lifetime_declaration"
+                                    },
+                                    "named": true,
+                                    "value": "lifetime"
+                                  }
+                                }
+                              ]
                             }
                           ]
                         }

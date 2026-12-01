@@ -936,7 +936,12 @@ module.exports = grammar({
         seq(
           'for',
           '<',
-          optional(seq(sepBy1(',', prec(1, alias($._lifetime_declaration, $.lifetime))), optional(','))),
+          optional(
+            seq(
+              sepBy1(',', seq(repeat($.attribute_item), prec(1, alias($._lifetime_declaration, $.lifetime)))),
+              optional(',')
+            )
+          ),
           '>'
         )
       ),
