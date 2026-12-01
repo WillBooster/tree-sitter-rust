@@ -825,7 +825,10 @@ module.exports = grammar({
       ),
 
     _modified_bound_path: ($) =>
-      seq(choice(seq($._const_trait_modifier, optional('async')), 'async'), field('type', $._bound_path)),
+      prec.dynamic(
+        -1,
+        seq(choice(seq($._const_trait_modifier, optional('async')), 'async'), field('type', $._bound_path))
+      ),
 
     _bound_path: ($) =>
       choice(
