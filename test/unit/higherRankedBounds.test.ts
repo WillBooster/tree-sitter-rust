@@ -43,15 +43,14 @@ test.each(['dyn Send', 'impl Send', 'Send'])('preserves the function binder afte
   const tree = parser.parse(`type Object = ${prefix} + for<'a> Fn(&'a str) -> bool;`)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('higher_ranked_trait_bound')).toHaveLength(0);
-    const functionType = tree.rootNode.descendantsOfType('function_type')[0]!;
-    expect(functionType.namedChildren.map((node) => node.type)).toEqual([
-      'for_lifetimes',
-      'type_identifier',
-      'parameters',
-      'primitive_type',
-    ]);
-    expect(functionType.namedChildren[0]?.text).toBe("for<'a>");
+    const bounds = tree.rootNode.descendantsOfType('higher_ranked_trait_bound');
+    expect(bounds).toHaveLength(1);
+    const bound = bounds[0]!;
+    expect(bound.parent?.type).toBe('bounded_type');
+    expect(bound.childForFieldName('type_parameters')?.text).toBe("<'a>");
+    const callable = bound.childForFieldName('type');
+    expect(callable?.type).toBe('function_type');
+    expect(callable?.text).toBe("Fn(&'a str) -> bool");
   } finally {
     tree.delete();
     parser.delete();
