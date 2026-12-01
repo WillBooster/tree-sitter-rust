@@ -32,14 +32,21 @@ const PREC = {
   closure: -1,
 };
 
-const literalSuffix = /[_\p{XID_Start}][_\p{XID_Continue}]*/u;
-
-const numericSuffixWithoutExponent = new RegExp(String.raw`[\p{XID_Start}--[eE]][_\p{XID_Continue}]*`, 'v');
-const zeroNumericSuffix = new RegExp(String.raw`[\p{XID_Start}--[eEbox]][_\p{XID_Continue}]*`, 'v');
-const hexadecimalSuffix = new RegExp(String.raw`[\p{XID_Start}--[a-fA-F]][_\p{XID_Continue}]*`, 'v');
+// Rust uses Unicode 17, while the parser generator's regex tables are older.
+const xidStart = identifierClass(/\p{XID_Start}/u);
+const xidContinue = identifierClass(/\p{XID_Continue}/u);
+const identifierStart = `[_${xidStart}]`;
+const identifierContinue = `[_${xidContinue}]`;
+const identifierBody = `${identifierStart}${identifierContinue}*`;
+const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'u');
+const literalSuffix = new RegExp(identifierBody, 'u');
+const numericSuffix = new RegExp(`[${xidStart}]${identifierContinue}*`, 'u');
+const numericSuffixWithoutExponent = new RegExp(`[[${xidStart}]--[eE]]${identifierContinue}*`, 'v');
+const zeroNumericSuffix = new RegExp(`[[${xidStart}]--[eEbox]]${identifierContinue}*`, 'v');
+const hexadecimalSuffix = new RegExp(`[[${xidStart}]--[a-fA-F]]${identifierContinue}*`, 'v');
 
 const nonAsciiOrRawMacroName = new RegExp(
-  String.raw`(?:[\p{XID_Start}--[\x00-\x7f]][_\p{XID_Continue}]*|[_a-zA-Z][_\p{XID_Continue}]*[\p{XID_Continue}--[\x00-\x7f]][_\p{XID_Continue}]*|r#[_\p{XID_Start}][_\p{XID_Continue}]*)`,
+  String.raw`(?:[[${xidStart}]--[\x00-\x7f]]${identifierContinue}*|[_a-zA-Z]${identifierContinue}*[[${xidContinue}]--[\x00-\x7f]]${identifierContinue}*|r#${identifierBody})`,
   'v'
 );
 
@@ -62,12 +69,6 @@ const numericTypes = [
   'f64',
   ...extendedFloatTypes,
 ];
-
-// Rust uses Unicode 17, while the parser generator's regex tables are older.
-const rustIdentifier = new RegExp(
-  `(?:r#)?${identifierClass(/\p{XID_Start}/u)}${identifierClass(/\p{XID_Continue}/u)}*`,
-  'u'
-);
 
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
@@ -1835,7 +1836,7 @@ module.exports = grammar({
                 /[0-9][0-9_]*/,
                 optional(seq('.', /[0-9][0-9_]*/)),
                 /[eE][+-]?_*[0-9][0-9_]*/,
-                optional(/\p{XID_Start}[_\p{XID_Continue}]*/u)
+                optional(numericSuffix)
               ),
               seq(/[0-9][0-9_]*/, optional(seq('.', /[0-9][0-9_]*/)), /[eE][+-]?_+/),
               seq(/[0-9][0-9_]*/, '.', /[0-9][0-9_]*/, optional(numericSuffixWithoutExponent))
@@ -1953,7 +1954,7 @@ module.exports = grammar({
     _macro_metavariable: ($) => choice($.metavariable, alias($._spaced_metavariable, $.metavariable)),
     _spaced_metavariable: () =>
       prec.dynamic(1, seq('$', choice(sym('_macro_metavariable_name'), token(prec(1, nonAsciiOrRawMacroName))))),
-    metavariable: () => /\$(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u,
+    metavariable: () => new RegExp(String.raw`\$${rustIdentifier.source}`, 'u'),
 
     frontmatter: ($) =>
       seq(
@@ -1964,7 +1965,7 @@ module.exports = grammar({
         sym('_frontmatter_end')
       ),
 
-    frontmatter_info_string: () => token.immediate(/[_\p{XID_Start}][_.\p{XID_Continue}-]*/u),
+    frontmatter_info_string: () => token.immediate(new RegExp(`${identifierStart}[_.${xidContinue}-]*`, 'u')),
     _generic_type_turbofish: ($) =>
       prec(
         1,
@@ -2129,7 +2130,7 @@ function outerBlockComment(start) {
 
 /** @param {RegExp} property */
 function identifierClass(property) {
-  const ranges = ['_'];
+  const ranges = [];
   let start = -1;
   for (let codePoint = 0; codePoint <= 0x11_00_00; codePoint++) {
     const matches = codePoint <= 0x10_ff_ff && property.test(String.fromCodePoint(codePoint));
@@ -2142,7 +2143,7 @@ function identifierClass(property) {
       start = -1;
     }
   }
-  return `[${ranges.join('')}]`;
+  return ranges.join('');
 }
 
 /** @param {number} codePoint */

@@ -274,7 +274,29 @@ test('preserves repetition separators and following comments', async () => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const operator of ['*', '+']) {
-      for (const separator of [',', 'foo', ';', '=>', '::', '$', '/', '/=', "'if", '<-', '𲎰', "'𖺠"]) {
+      for (const separator of [
+        ',',
+        'foo',
+        ';',
+        '=>',
+        '::',
+        '$',
+        '/',
+        '/=',
+        "'if",
+        '<-',
+        '𲎰',
+        "'𖺠",
+        '0x12tag𲎰',
+        '19𑶰',
+        '1e2tag𐥀',
+        '1.25tag𖺠',
+        "'x'tag𲎰",
+        "b'x'tag𑶰",
+        '"text"tag𲎰',
+        'r"text"tag𲎰',
+        '0x12tag𞛣',
+      ]) {
         for (const comment of ['/* after */', '// after\n']) {
           const gap = separator === '/' ? ` ${comment}` : comment;
           for (const matcher of [true, false]) {
