@@ -840,6 +840,9 @@ module.exports = grammar({
     edition_dependent_trait_bound: ($) =>
       prec.dynamic(2, seq(field('prefix', alias('async', $.identifier)), '::', $._edition_bound_segment)),
 
+    edition_dependent_type: ($) =>
+      prec.dynamic(2, seq(field('prefix', alias('dyn', $.identifier)), '::', $._edition_bound_segment)),
+
     _edition_bound_segment: ($) =>
       prec.right(
         seq(
@@ -893,6 +896,7 @@ module.exports = grammar({
 
     _bound_return_type: ($) =>
       choice(
+        $.edition_dependent_type,
         $._type_identifier_in_type_position,
         alias('_', sym('type_identifier')),
         prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
@@ -1028,6 +1032,7 @@ module.exports = grammar({
 
     _type: ($) =>
       choice(
+        $.edition_dependent_type,
         $.abstract_type,
         $.reference_type,
         $.metavariable,
@@ -1178,7 +1183,16 @@ module.exports = grammar({
         '>'
       ),
 
-    return_type_notation: ($) => seq(field('name', $.identifier), '(', '..', ')'),
+    return_type_notation: ($) =>
+      seq(
+        field(
+          'name',
+          choice($.identifier, $._reserved_identifier, alias(choice('async', 'dyn', ...primitiveTypes), $.identifier))
+        ),
+        '(',
+        '..',
+        ')'
+      ),
 
     type_binding: ($) =>
       seq(
@@ -2222,17 +2236,20 @@ function functionType($, returnType) {
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | 'scoped_type_identifier'>} $ */
 function callableTraitPath($) {
-  return seq(
-    field(
-      'trait',
-      choice(
-        $._type_identifier_in_type_position,
-        prec(-1, alias('async', sym('type_identifier'))),
-        $.scoped_type_identifier,
-        alias(choice(...primitiveTypes), sym('type_identifier'))
-      )
-    ),
-    optional('::')
+  return choice(
+    seq(field('trait', alias('dyn', sym('type_identifier'))), '::'),
+    seq(
+      field(
+        'trait',
+        choice(
+          $._type_identifier_in_type_position,
+          prec(-1, alias('async', sym('type_identifier'))),
+          $.scoped_type_identifier,
+          alias(choice(...primitiveTypes), sym('type_identifier'))
+        )
+      ),
+      optional('::')
+    )
   );
 }
 

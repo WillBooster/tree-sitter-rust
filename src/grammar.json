@@ -5027,6 +5027,36 @@
         ]
       }
     },
+    "edition_dependent_type": {
+      "type": "PREC_DYNAMIC",
+      "value": 2,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "prefix",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "dyn"
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "::"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_edition_bound_segment"
+          }
+        ]
+      }
+    },
     "_edition_bound_segment": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -5403,133 +5433,160 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "FIELD",
-                    "name": "trait",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_type_identifier_in_type_position"
-                        },
-                        {
-                          "type": "PREC",
-                          "value": -1,
-                          "content": {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "STRING",
-                              "value": "async"
-                            },
-                            "named": true,
-                            "value": "type_identifier"
-                          }
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "scoped_type_identifier"
-                        },
-                        {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "trait",
+                        "content": {
                           "type": "ALIAS",
                           "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "u8"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i8"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u16"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i16"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u32"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i32"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u64"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i64"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u128"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i128"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "isize"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "usize"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f32"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f64"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f16"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f128"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "bool"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "str"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "char"
-                              }
-                            ]
+                            "type": "STRING",
+                            "value": "dyn"
                           },
                           "named": true,
                           "value": "type_identifier"
                         }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
+                      },
                       {
                         "type": "STRING",
                         "value": "::"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "trait",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_type_identifier_in_type_position"
+                            },
+                            {
+                              "type": "PREC",
+                              "value": -1,
+                              "content": {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "async"
+                                },
+                                "named": true,
+                                "value": "type_identifier"
+                              }
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "scoped_type_identifier"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "u8"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "i8"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "u16"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "i16"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "u32"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "i32"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "u64"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "i64"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "u128"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "i128"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "isize"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "usize"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "f32"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "f64"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "f16"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "f128"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "bool"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "str"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "char"
+                                  }
+                                ]
+                              },
+                              "named": true,
+                              "value": "type_identifier"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "BLANK"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "::"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -5576,6 +5633,10 @@
     "_bound_return_type": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "edition_dependent_type"
+        },
         {
           "type": "SYMBOL",
           "name": "_type_identifier_in_type_position"
@@ -5899,133 +5960,160 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SEQ",
+                    "type": "CHOICE",
                     "members": [
                       {
-                        "type": "FIELD",
-                        "name": "trait",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "_type_identifier_in_type_position"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": -1,
-                              "content": {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "STRING",
-                                  "value": "async"
-                                },
-                                "named": true,
-                                "value": "type_identifier"
-                              }
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "scoped_type_identifier"
-                            },
-                            {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "FIELD",
+                            "name": "trait",
+                            "content": {
                               "type": "ALIAS",
                               "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "STRING",
-                                    "value": "u8"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i8"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u16"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i16"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u32"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i32"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u64"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i64"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u128"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i128"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "isize"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "usize"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f32"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f64"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f16"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f128"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "bool"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "str"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "char"
-                                  }
-                                ]
+                                "type": "STRING",
+                                "value": "dyn"
                               },
                               "named": true,
                               "value": "type_identifier"
                             }
-                          ]
-                        }
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
+                          },
                           {
                             "type": "STRING",
                             "value": "::"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "FIELD",
+                            "name": "trait",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_type_identifier_in_type_position"
+                                },
+                                {
+                                  "type": "PREC",
+                                  "value": -1,
+                                  "content": {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "STRING",
+                                      "value": "async"
+                                    },
+                                    "named": true,
+                                    "value": "type_identifier"
+                                  }
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "scoped_type_identifier"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "u8"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i8"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u16"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i16"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u32"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i32"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u64"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i64"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u128"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i128"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "isize"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "usize"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f32"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f64"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f16"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f128"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "bool"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "str"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "char"
+                                      }
+                                    ]
+                                  },
+                                  "named": true,
+                                  "value": "type_identifier"
+                                }
+                              ]
+                            }
                           },
                           {
-                            "type": "BLANK"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "::"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -7390,6 +7478,10 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "edition_dependent_type"
+        },
+        {
+          "type": "SYMBOL",
           "name": "abstract_type"
         },
         {
@@ -7873,133 +7965,160 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SEQ",
+                    "type": "CHOICE",
                     "members": [
                       {
-                        "type": "FIELD",
-                        "name": "trait",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "_type_identifier_in_type_position"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": -1,
-                              "content": {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "STRING",
-                                  "value": "async"
-                                },
-                                "named": true,
-                                "value": "type_identifier"
-                              }
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "scoped_type_identifier"
-                            },
-                            {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "FIELD",
+                            "name": "trait",
+                            "content": {
                               "type": "ALIAS",
                               "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "STRING",
-                                    "value": "u8"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i8"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u16"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i16"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u32"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i32"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u64"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i64"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "u128"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "i128"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "isize"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "usize"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f32"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f64"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f16"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "f128"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "bool"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "str"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "char"
-                                  }
-                                ]
+                                "type": "STRING",
+                                "value": "dyn"
                               },
                               "named": true,
                               "value": "type_identifier"
                             }
-                          ]
-                        }
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
+                          },
                           {
                             "type": "STRING",
                             "value": "::"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "FIELD",
+                            "name": "trait",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_type_identifier_in_type_position"
+                                },
+                                {
+                                  "type": "PREC",
+                                  "value": -1,
+                                  "content": {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "STRING",
+                                      "value": "async"
+                                    },
+                                    "named": true,
+                                    "value": "type_identifier"
+                                  }
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "scoped_type_identifier"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "u8"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i8"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u16"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i16"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u32"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i32"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u64"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i64"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "u128"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "i128"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "isize"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "usize"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f32"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f64"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f16"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "f128"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "bool"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "str"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "char"
+                                      }
+                                    ]
+                                  },
+                                  "named": true,
+                                  "value": "type_identifier"
+                                }
+                              ]
+                            }
                           },
                           {
-                            "type": "BLANK"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "::"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -9207,8 +9326,111 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_reserved_identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "async"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "dyn"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "u8"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "i8"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "u16"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "i16"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "u32"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "i32"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "u64"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "i64"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "u128"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "i128"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "isize"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "usize"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "f32"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "f64"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "f16"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "f128"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "bool"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "str"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "char"
+                    }
+                  ]
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
           }
         },
         {
