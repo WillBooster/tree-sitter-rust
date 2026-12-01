@@ -274,7 +274,7 @@ test('preserves repetition separators and following comments', async () => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const operator of ['*', '+']) {
-      for (const separator of [',', 'foo', ';', '=>', '::', '$', '/', '/=']) {
+      for (const separator of [',', 'foo', ';', '=>', '::', '$', '/', '/=', "'if", '<-']) {
         for (const comment of ['/* after */', '// after\n']) {
           const gap = separator === '/' ? ` ${comment}` : comment;
           for (const matcher of [true, false]) {
@@ -290,11 +290,11 @@ test('preserves repetition separators and following comments', async () => {
                 const start = text.indexOf(current);
                 return [current, start, start + current.length];
               });
-              expect(
-                tree.rootNode
-                  .descendantsOfType(['token_repetition_pattern', 'token_repetition'])
-                  .map((node) => [node.text, node.startIndex, node.endIndex])
-              ).toEqual(expected);
+              const repetitions = tree.rootNode.descendantsOfType(['token_repetition_pattern', 'token_repetition']);
+              expect(repetitions.map((node) => [node.text, node.startIndex, node.endIndex])).toEqual(expected);
+              expect(repetitions.map((node) => node.childForFieldName('separator')?.text)).toEqual(
+                matcher ? [separator, undefined] : [',', separator]
+              );
               const currentComment = text.includes(edited) ? '/* edited */' : comment.trim();
               const start = text.indexOf(currentComment);
               const expectedComment = [[currentComment, start, start + currentComment.length]];

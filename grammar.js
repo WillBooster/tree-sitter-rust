@@ -63,6 +63,8 @@ const numericTypes = [
   ...extendedFloatTypes,
 ];
 
+const rustIdentifier = /(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u;
+
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
   '+',
@@ -106,6 +108,7 @@ const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
   ':',
   '::',
   '->',
+  '<-',
   '=>',
   '#',
   '?',
@@ -370,11 +373,13 @@ module.exports = grammar({
     repetition_separator: ($) =>
       choice(
         $._literal,
-        $.lifetime,
+        alias($._token_tree_lifetime, $.lifetime),
         reserved('token_tree', $.identifier),
         '$',
         ...TOKEN_TREE_NON_SPECIAL_PUNCTUATION.filter((operator) => !['+', '*', '?'].includes(operator))
       ),
+
+    _token_tree_lifetime: ($) => seq("'", alias(token.immediate(rustIdentifier), $.identifier)),
 
     fragment_specifier: () =>
       choice(
@@ -1925,7 +1930,7 @@ module.exports = grammar({
         $._reserved_identifier
       ),
 
-    identifier: () => /(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u,
+    identifier: () => rustIdentifier,
 
     _reserved_identifier: ($) => alias(choice(...reservedIdentifiers, 'auto', 'macro_rules'), $.identifier),
 

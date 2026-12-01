@@ -932,8 +932,13 @@
           "name": "_literal"
         },
         {
-          "type": "SYMBOL",
-          "name": "lifetime"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_token_tree_lifetime"
+          },
+          "named": true,
+          "value": "lifetime"
         },
         {
           "type": "RESERVED",
@@ -1105,6 +1110,10 @@
         },
         {
           "type": "STRING",
+          "value": "<-"
+        },
+        {
+          "type": "STRING",
           "value": "=>"
         },
         {
@@ -1114,6 +1123,28 @@
         {
           "type": "STRING",
           "value": "~"
+        }
+      ]
+    },
+    "_token_tree_lifetime": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "'"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "(r#)?[_\\p{XID_Start}][_\\p{XID_Continue}]*",
+              "flags": "u"
+            }
+          },
+          "named": true,
+          "value": "identifier"
         }
       ]
     },
@@ -1659,6 +1690,10 @@
                 {
                   "type": "STRING",
                   "value": "->"
+                },
+                {
+                  "type": "STRING",
+                  "value": "<-"
                 },
                 {
                   "type": "STRING",
