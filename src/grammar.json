@@ -5319,6 +5319,19 @@
           "value": "type_identifier"
         },
         {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "STRING",
+              "value": "dyn"
+            },
+            "named": true,
+            "value": "type_identifier"
+          }
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "CHOICE",
@@ -7143,6 +7156,19 @@
           },
           "named": true,
           "value": "type_identifier"
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "STRING",
+              "value": "dyn"
+            },
+            "named": true,
+            "value": "type_identifier"
+          }
         },
         {
           "type": "SYMBOL",
