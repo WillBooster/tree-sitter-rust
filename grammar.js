@@ -836,21 +836,7 @@ module.exports = grammar({
 
     _callable_bound_path: ($) =>
       seq(
-        prec(
-          PREC.call,
-          seq(
-            field(
-              'trait',
-              choice(
-                $._type_identifier_in_type_position,
-                $.scoped_type_identifier,
-                alias(choice(...primitiveTypes), sym('type_identifier'))
-              )
-            ),
-            optional('::'),
-            field('parameters', $.parameters)
-          )
-        ),
+        prec(PREC.call, seq(callableTraitPath($), field('parameters', $.parameters))),
         optional(seq('->', field('return_type', sym('_bound_return_type'))))
       ),
 
@@ -2172,22 +2158,24 @@ function functionType($, returnType) {
     optional($.for_lifetimes),
     prec(
       PREC.call,
-      seq(
-        choice(
-          field(
-            'trait',
-            choice(
-              $._type_identifier_in_type_position,
-              $.scoped_type_identifier,
-              alias(choice(...primitiveTypes), sym('type_identifier'))
-            )
-          ),
-          seq(optional($.function_modifiers), 'fn')
-        ),
-        field('parameters', $.parameters)
-      )
+      seq(choice(callableTraitPath($), seq(optional($.function_modifiers), 'fn')), field('parameters', $.parameters))
     ),
     optional(seq('->', field('return_type', returnType)))
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | 'scoped_type_identifier'>} $ */
+function callableTraitPath($) {
+  return seq(
+    field(
+      'trait',
+      choice(
+        $._type_identifier_in_type_position,
+        $.scoped_type_identifier,
+        alias(choice(...primitiveTypes), sym('type_identifier'))
+      )
+    ),
+    optional('::')
   );
 }
 
