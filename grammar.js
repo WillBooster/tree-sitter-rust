@@ -249,6 +249,7 @@ module.exports = grammar({
     [$._postfix_operand, $.async_block],
     [$._closure_head, $._pattern],
     [$.never_type, $.macro_invocation],
+    [$.parameters, $.unit_type, $.tuple_struct_pattern],
     [$.parameters, $.unit_type],
     [$.parameters, $.tuple_type],
     [$._callable_bound_path, $.function_type],
@@ -1793,7 +1794,7 @@ module.exports = grammar({
       seq(
         choice(
           $.identifier,
-          alias('Self', $.identifier),
+          alias(choice('Self', 'async', 'dyn'), $.identifier),
           $._reserved_identifier,
           alias(choice(...primitiveTypes), $.identifier),
           $.scoped_identifier
@@ -1813,7 +1814,7 @@ module.exports = grammar({
           'type',
           choice(
             $.identifier,
-            alias('Self', $.identifier),
+            alias(choice('Self', 'async', 'dyn'), $.identifier),
             $._reserved_identifier,
             alias(choice(...primitiveTypes), $.identifier),
             $.scoped_identifier,
@@ -1832,7 +1833,7 @@ module.exports = grammar({
           'type',
           choice(
             $._type_identifier,
-            alias('Self', sym('type_identifier')),
+            alias(choice('Self', 'async', 'dyn'), sym('type_identifier')),
             alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
             $.scoped_type_identifier,
             alias($._generic_struct_pattern_type, $.generic_type)
@@ -1850,7 +1851,7 @@ module.exports = grammar({
           'type',
           choice(
             $._type_identifier,
-            alias('Self', sym('type_identifier')),
+            alias(choice('Self', 'async', 'dyn'), sym('type_identifier')),
             alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
             $.scoped_type_identifier
           )
@@ -1901,7 +1902,7 @@ module.exports = grammar({
 
     captured_pattern: ($) =>
       seq(
-        choice($.identifier, $._reserved_identifier, alias(choice(...primitiveTypes), $.identifier)),
+        choice($.identifier, $._reserved_identifier, alias(choice(...primitiveTypes, 'async', 'dyn'), $.identifier)),
         '@',
         $._pattern
       ),

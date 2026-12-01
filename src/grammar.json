@@ -14753,8 +14753,21 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "STRING",
-                "value": "Self"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "Self"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "async"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "dyn"
+                  }
+                ]
               },
               "named": true,
               "value": "identifier"
@@ -15019,8 +15032,21 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "STRING",
-                  "value": "Self"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "Self"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "async"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "dyn"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "identifier"
@@ -15202,8 +15228,21 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "STRING",
-                  "value": "Self"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "Self"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "async"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "dyn"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "type_identifier"
@@ -15415,8 +15454,21 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "STRING",
-                  "value": "Self"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "Self"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "async"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "dyn"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "type_identifier"
@@ -15918,6 +15970,14 @@
                   {
                     "type": "STRING",
                     "value": "char"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "async"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "dyn"
                   }
                 ]
               },
@@ -17528,6 +17588,11 @@
     [
       "never_type",
       "macro_invocation"
+    ],
+    [
+      "parameters",
+      "unit_type",
+      "tuple_struct_pattern"
     ],
     [
       "parameters",
