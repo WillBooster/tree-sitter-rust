@@ -815,21 +815,42 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "FIELD",
-          "name": "kind",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "attr"
-              },
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "unsafe"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "kind",
+                  "content": {
+                    "type": "STRING",
+                    "value": "attr"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "FIELD",
+              "name": "kind",
+              "content": {
                 "type": "STRING",
                 "value": "derive"
               }
-            ]
-          }
+            }
+          ]
         },
         {
           "type": "FIELD",

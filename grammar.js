@@ -365,7 +365,7 @@ module.exports = grammar({
 
     _decorator_macro_rule: ($) =>
       seq(
-        field('kind', choice('attr', 'derive')),
+        choice(seq(optional('unsafe'), field('kind', 'attr')), field('kind', 'derive')),
         field('arguments', alias($._parenthesized_macro_pattern, $.token_tree_pattern)),
         field('left', $.token_tree_pattern),
         '=>',
