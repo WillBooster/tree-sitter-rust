@@ -15,6 +15,7 @@ const declarationSources = [
   "struct S; impl<'slot> S {}",
   "type Alias<'slot> = &'slot str;",
   "type F = for<'slot> fn(&'slot str);",
+  "type F = for<#[allow(unused)] 'slot:> fn(&'slot str);",
   "trait T<'a> {} type O = dyn Send + for<'slot> T<'slot>;",
   "fn take<T>() where for<'slot> T: Sized {}",
 ];

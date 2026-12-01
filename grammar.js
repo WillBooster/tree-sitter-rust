@@ -493,14 +493,27 @@ module.exports = grammar({
 
     attribute: ($) =>
       choice(
-        seq(
-          $._path,
-          optional(
-            choice(seq('=', field('value', $._expression)), field('arguments', alias($.delim_token_tree, $.token_tree)))
-          )
-        ),
-        seq(alias('unsafe', $.identifier), field('arguments', alias($._parenthesized_token_tree, $.token_tree)))
+        $._attribute_meta,
+        seq(alias('unsafe', $.identifier), field('arguments', alias($._unsafe_attribute_arguments, $.token_tree)))
       ),
+
+    _attribute_meta: ($) =>
+      seq(
+        $._attribute_path,
+        optional(
+          choice(seq('=', field('value', $._expression)), field('arguments', alias($.delim_token_tree, $.token_tree)))
+        )
+      ),
+
+    _attribute_path: ($) => choice($._attribute_path_segment, alias($._scoped_attribute_path, $.scoped_identifier)),
+
+    _scoped_attribute_path: ($) =>
+      seq(field('path', optional($._attribute_path)), '::', field('name', $._attribute_path_segment)),
+
+    _attribute_path_segment: ($) =>
+      choice($.identifier, $._reserved_identifier, $.self, $.super, $.crate, alias('$crate', $.metavariable)),
+
+    _unsafe_attribute_arguments: ($) => seq('(', $._attribute_meta, ')'),
 
     mod_item: ($) =>
       seq(
@@ -938,7 +951,10 @@ module.exports = grammar({
           '<',
           optional(
             seq(
-              sepBy1(',', seq(repeat($.attribute_item), prec(1, alias($._lifetime_declaration, $.lifetime)))),
+              sepBy1(
+                ',',
+                seq(repeat($.attribute_item), prec(1, alias($._lifetime_declaration, $.lifetime)), optional(':'))
+              ),
               optional(',')
             )
           ),
