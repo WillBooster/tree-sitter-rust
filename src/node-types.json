@@ -741,11 +741,15 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "attribute_path_identifier_required",
+          "named": true
+        },
+        {
+          "type": "attribute_syntax_required_for_doc",
           "named": true
         },
         {
@@ -780,11 +784,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "attribute_syntax_required_for_doc",
           "named": true
         },
         {
@@ -800,6 +808,11 @@
   },
   {
     "type": "attribute_path_identifier_required",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "attribute_syntax_required_for_doc",
     "named": true,
     "fields": {}
   },
@@ -2830,11 +2843,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "attribute_syntax_required_for_doc",
           "named": true
         }
       ]
@@ -3922,6 +3939,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute_syntax_required_for_doc",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4487,6 +4514,10 @@
         },
         {
           "type": "attribute_path_identifier_required",
+          "named": true
+        },
+        {
+          "type": "attribute_syntax_required_for_doc",
           "named": true
         },
         {

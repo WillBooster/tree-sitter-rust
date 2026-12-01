@@ -242,6 +242,7 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$.type_parameters, $._function_lifetime_parameter],
+    [$.higher_ranked_trait_bound, $.function_type],
     [$.trait_bounds, $._function_lifetime_parameter],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
@@ -479,7 +480,7 @@ module.exports = grammar({
 
     attribute_item: ($) =>
       choice(
-        seq('#', '[', $.attribute, ']'),
+        seq('#', $._attribute_brackets),
         alias($._outer_line_comment, $.line_comment),
         alias($._outer_block_comment, $.block_comment)
       ),
@@ -493,32 +494,48 @@ module.exports = grammar({
     _orphan_doc_attribute: ($) =>
       choice(alias($._orphan_line_comment, $.line_comment), alias($._orphan_block_comment, $.block_comment)),
 
-    inner_attribute_item: ($) => seq('#', '!', '[', $.attribute, ']'),
+    inner_attribute_item: ($) => seq('#', '!', $._attribute_brackets),
+
+    _attribute_brackets: ($) =>
+      seq('[', repeat($._misplaced_attribute_doc), $.attribute, repeat($._misplaced_attribute_doc), ']'),
 
     attribute: ($) =>
       choice(
         $._attribute_meta,
-        seq(alias('unsafe', $.identifier), field('arguments', alias($._unsafe_attribute_arguments, $.token_tree)))
+        seq(
+          alias('unsafe', $.identifier),
+          repeat($._misplaced_attribute_doc),
+          field('arguments', alias($._unsafe_attribute_arguments, $.token_tree))
+        )
       ),
 
     _attribute_meta: ($) =>
       seq(
         $._attribute_path,
         optional(
-          choice(seq('=', field('value', $._expression)), field('arguments', alias($.delim_token_tree, $.token_tree)))
+          choice(
+            seq('=', repeat($._misplaced_attribute_doc), field('value', $._expression)),
+            field('arguments', alias($.delim_token_tree, $.token_tree))
+          )
         )
       ),
 
     _attribute_path: ($) => choice($._attribute_path_segment, alias($._scoped_attribute_path, $.scoped_identifier)),
 
     _scoped_attribute_path: ($) =>
-      seq(field('path', optional($._attribute_path)), '::', field('name', $._attribute_path_segment)),
+      seq(
+        field('path', optional($._attribute_path)),
+        '::',
+        repeat($._misplaced_attribute_doc),
+        field('name', $._attribute_path_segment)
+      ),
 
     _attribute_path_segment: ($) =>
       choice(
         $.identifier,
         $._reserved_identifier,
         $.self,
+        alias('Self', $.identifier),
         $.super,
         $.crate,
         alias('$crate', $.metavariable),
@@ -527,7 +544,12 @@ module.exports = grammar({
 
     attribute_path_identifier_required: () => token(/[^\s\S]/),
 
-    _unsafe_attribute_arguments: ($) => seq('(', $._attribute_meta, ')'),
+    _misplaced_attribute_doc: ($) => seq(sym('_misplaced_lifetime_doc_comment'), $.attribute_syntax_required_for_doc),
+
+    attribute_syntax_required_for_doc: () => token(/[^\s\S]/),
+
+    _unsafe_attribute_arguments: ($) =>
+      seq('(', repeat($._misplaced_attribute_doc), $._attribute_meta, repeat($._misplaced_attribute_doc), ')'),
 
     mod_item: ($) =>
       seq(
@@ -819,7 +841,14 @@ module.exports = grammar({
       ),
 
     higher_ranked_trait_bound: ($) =>
-      prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type))),
+      prec.dynamic(
+        1,
+        seq(
+          'for',
+          field('type_parameters', $.type_parameters),
+          field('type', choice(prec.dynamic(3, alias($._callable_trait_type, $.function_type)), $._type))
+        )
+      ),
 
     removed_trait_bound: ($) => seq('?', $._type),
 
@@ -950,7 +979,7 @@ module.exports = grammar({
 
     qualified_type: ($) => seq(field('type', $._type), 'as', field('alias', $._type)),
 
-    lifetime: ($) => lifetime($, ['static', '_']),
+    lifetime: ($) => lifetime($, ['static', '_', 'r#static']),
 
     _lifetime_declaration: ($) => lifetime($, []),
 
@@ -979,28 +1008,22 @@ module.exports = grammar({
 
     lifetime_parameter_required_for_doc: () => token(/[^\s\S]/),
 
-    function_type: ($) =>
-      seq(
-        optional($.for_lifetimes),
-        prec(
-          PREC.call,
-          seq(
-            choice(
-              field(
-                'trait',
-                choice(
-                  $._type_identifier_in_type_position,
-                  $.scoped_type_identifier,
-                  alias(choice(...primitiveTypes), sym('type_identifier'))
-                )
-              ),
-              seq(optional($.function_modifiers), 'fn')
-            ),
-            field('parameters', $.parameters)
+    function_type: ($) => seq(optional($.for_lifetimes), choice($._callable_trait_type, $._function_pointer_type)),
+
+    _callable_trait_type: ($) =>
+      functionType(
+        $,
+        field(
+          'trait',
+          choice(
+            $._type_identifier_in_type_position,
+            $.scoped_type_identifier,
+            alias(choice(...primitiveTypes), sym('type_identifier'))
           )
-        ),
-        optional(seq('->', field('return_type', $._type)))
+        )
       ),
+
+    _function_pointer_type: ($) => functionType($, seq(optional($.function_modifiers), 'fn')),
 
     tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
@@ -2196,6 +2219,17 @@ function lifetime($, allowedKeywords) {
         )
       )
     )
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameters' | '_type'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} head
+ */
+function functionType($, head) {
+  return seq(
+    prec(PREC.call, seq(head, field('parameters', $.parameters))),
+    optional(seq('->', field('return_type', $._type)))
   );
 }
 

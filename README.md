@@ -125,7 +125,7 @@ comments remain comment extras. Misplaced outer documentation where attributes a
 remains a comment extra with its `outer` and `doc` fields. At completed block, parameter,
 parenthesized, and array boundaries, orphan outer documentation retains those fields and produces a syntax
 error. Its missing owner cannot take a later item's body as an operand. Recovery after surrounding syntax
-errors may return larger `ERROR` subtrees. Ordinary line comments are leaf nodes; read their `text` rather
+errors may return larger `ERROR` subtrees. A documentation comment misplaced in a function lifetime binder or an attribute path can appear in an error subtree without separate comment fields. Ordinary line comments are leaf nodes; read their `text` rather
 than an anonymous `//` child.
 
 Parameter and list attributes retain their sibling nodes. Attributes inside parentheses also precede

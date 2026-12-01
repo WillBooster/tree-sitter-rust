@@ -38,16 +38,20 @@ test.each([
   }
 });
 
-test.each(['dyn Send', 'impl Send', 'Send'])('preserves the function binder after %s', (prefix) => {
+test.each(
+  ['dyn Send', 'impl Send', 'Send'].flatMap((prefix) =>
+    ["'a", "#[allow(unused)] 'a"].map((parameter) => [prefix, parameter] as const)
+  )
+)('preserves the function binder after %s with %s', (prefix, parameter) => {
   const parser = new Parser().setLanguage(language);
-  const tree = parser.parse(`type Object = ${prefix} + for<'a> Fn(&'a str) -> bool;`)!;
+  const tree = parser.parse(`type Object = ${prefix} + for<${parameter}> Fn(&'a str) -> bool;`)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const bounds = tree.rootNode.descendantsOfType('higher_ranked_trait_bound');
     expect(bounds).toHaveLength(1);
     const bound = bounds[0]!;
     expect(bound.parent?.type).toBe('bounded_type');
-    expect(bound.childForFieldName('type_parameters')?.text).toBe("<'a>");
+    expect(bound.childForFieldName('type_parameters')?.text).toBe(`<${parameter}>`);
     const callable = bound.childForFieldName('type');
     expect(callable?.type).toBe('function_type');
     expect(callable?.text).toBe("Fn(&'a str) -> bool");

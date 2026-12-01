@@ -1698,16 +1698,8 @@
               "value": "#"
             },
             {
-              "type": "STRING",
-              "value": "["
-            },
-            {
               "type": "SYMBOL",
-              "name": "attribute"
-            },
-            {
-              "type": "STRING",
-              "value": "]"
+              "name": "_attribute_brackets"
             }
           ]
         },
@@ -1793,12 +1785,35 @@
           "value": "!"
         },
         {
+          "type": "SYMBOL",
+          "name": "_attribute_brackets"
+        }
+      ]
+    },
+    "_attribute_brackets": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "STRING",
           "value": "["
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "attribute"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
         },
         {
           "type": "STRING",
@@ -1824,6 +1839,13 @@
               },
               "named": true,
               "value": "identifier"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_misplaced_attribute_doc"
+              }
             },
             {
               "type": "FIELD",
@@ -1861,6 +1883,13 @@
                     {
                       "type": "STRING",
                       "value": "="
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_misplaced_attribute_doc"
+                      }
                     },
                     {
                       "type": "FIELD",
@@ -1936,6 +1965,13 @@
           "value": "::"
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
+        },
+        {
           "type": "FIELD",
           "name": "name",
           "content": {
@@ -1959,6 +1995,15 @@
         {
           "type": "SYMBOL",
           "name": "self"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "Self"
+          },
+          "named": true,
+          "value": "identifier"
         },
         {
           "type": "SYMBOL",
@@ -2020,6 +2065,26 @@
         "value": "[^\\s\\S]"
       }
     },
+    "_misplaced_attribute_doc": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_misplaced_lifetime_doc_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attribute_syntax_required_for_doc"
+        }
+      ]
+    },
+    "attribute_syntax_required_for_doc": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s\\S]"
+      }
+    },
     "_unsafe_attribute_arguments": {
       "type": "SEQ",
       "members": [
@@ -2028,8 +2093,22 @@
           "value": "("
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "_attribute_meta"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
         },
         {
           "type": "STRING",
@@ -4877,8 +4956,26 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "SYMBOL",
-              "name": "_type"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "PREC_DYNAMIC",
+                  "value": 3,
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_callable_trait_type"
+                    },
+                    "named": true,
+                    "value": "function_type"
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_type"
+                }
+              ]
             }
           }
         ]
@@ -6341,6 +6438,18 @@
                 "value": "identifier"
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "IMMEDIATE_TOKEN",
+                  "content": {
+                    "type": "STRING",
+                    "value": "r#static"
+                  }
+                },
+                "named": true,
+                "value": "identifier"
+              },
+              {
                 "type": "SEQ",
                 "members": [
                   {
@@ -6701,13 +6810,6 @@
                         "content": {
                           "type": "STRING",
                           "value": "r#_"
-                        }
-                      },
-                      {
-                        "type": "IMMEDIATE_TOKEN",
-                        "content": {
-                          "type": "STRING",
-                          "value": "r#static"
                         }
                       }
                     ]
@@ -7386,137 +7488,197 @@
           ]
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_callable_trait_type"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_function_pointer_type"
+            }
+          ]
+        }
+      ]
+    },
+    "_callable_trait_type": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "PREC",
           "value": 15,
           "content": {
             "type": "SEQ",
             "members": [
               {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "FIELD",
-                    "name": "trait",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_type_identifier_in_type_position"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "scoped_type_identifier"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "u8"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i8"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u16"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i16"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u32"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i32"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u64"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i64"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "u128"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "i128"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "isize"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "usize"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f32"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f64"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f16"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "f128"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "bool"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "str"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "char"
-                              }
-                            ]
-                          },
-                          "named": true,
-                          "value": "type_identifier"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "SEQ",
-                    "members": [
-                      {
+                "type": "FIELD",
+                "name": "trait",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_type_identifier_in_type_position"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "scoped_type_identifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
                         "type": "CHOICE",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "function_modifiers"
+                            "type": "STRING",
+                            "value": "u8"
                           },
                           {
-                            "type": "BLANK"
+                            "type": "STRING",
+                            "value": "i8"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u16"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i16"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u32"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i32"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u64"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i64"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "u128"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "i128"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "isize"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "usize"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f32"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f64"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f16"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "f128"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "bool"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "str"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "char"
                           }
                         ]
                       },
+                      "named": true,
+                      "value": "type_identifier"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "parameters",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "parameters"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "->"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "return_type",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_type"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_function_pointer_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "PREC",
+          "value": 15,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
                       {
-                        "type": "STRING",
-                        "value": "fn"
+                        "type": "SYMBOL",
+                        "name": "function_modifiers"
+                      },
+                      {
+                        "type": "BLANK"
                       }
                     ]
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "fn"
                   }
                 ]
               },
@@ -16849,6 +17011,10 @@
     [
       "type_parameters",
       "_function_lifetime_parameter"
+    ],
+    [
+      "higher_ranked_trait_bound",
+      "function_type"
     ],
     [
       "trait_bounds",
