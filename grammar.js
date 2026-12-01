@@ -63,7 +63,11 @@ const numericTypes = [
   ...extendedFloatTypes,
 ];
 
-const rustIdentifier = /(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u;
+// Rust uses Unicode 17, while the parser generator's regex tables are older.
+const rustIdentifier = new RegExp(
+  `(?:r#)?${identifierClass(/\p{XID_Start}/u)}${identifierClass(/\p{XID_Continue}/u)}*`,
+  'u'
+);
 
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
@@ -2121,4 +2125,27 @@ function outerBlockComment(start) {
     optional(field('doc', alias(sym('_block_comment_content'), sym('doc_comment')))),
     '*/'
   );
+}
+
+/** @param {RegExp} property */
+function identifierClass(property) {
+  const ranges = ['_'];
+  let start = -1;
+  for (let codePoint = 0; codePoint <= 0x11_00_00; codePoint++) {
+    const matches = codePoint <= 0x10_ff_ff && property.test(String.fromCodePoint(codePoint));
+    if (matches) {
+      if (start === -1) start = codePoint;
+    } else if (start !== -1) {
+      const first = escapeCodePoint(start);
+      const last = codePoint - 1;
+      ranges.push(last === start ? first : `${first}-${escapeCodePoint(last)}`);
+      start = -1;
+    }
+  }
+  return `[${ranges.join('')}]`;
+}
+
+/** @param {number} codePoint */
+function escapeCodePoint(codePoint) {
+  return `\\u{${codePoint.toString(16)}}`;
 }
