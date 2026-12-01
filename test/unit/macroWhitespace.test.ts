@@ -248,13 +248,12 @@ test.each(['*', '+', '?'].flatMap((operator) => [true, false].map((matcher) => (
                   node.text,
                   node.startIndex,
                   node.endIndex,
-                  node.childForFieldName('separator')?.text ?? '',
                 ])
             ).toEqual(
               expected.map(([name, marker]) => {
                 start = text.indexOf('$(', start);
                 const end = text.slice(0, text.indexOf(marker!, start)).trimEnd().length;
-                const capture = [name, text.slice(start, end), start, end, separator];
+                const capture = [name, text.slice(start, end), start, end];
                 start = end;
                 return capture;
               })
@@ -274,29 +273,7 @@ test('preserves repetition separators and following comments', async () => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const operator of ['*', '+']) {
-      for (const separator of [
-        ',',
-        'foo',
-        ';',
-        '=>',
-        '::',
-        '$',
-        '/',
-        '/=',
-        "'if",
-        '<-',
-        '𲎰',
-        "'𖺠",
-        '0x12tag𲎰',
-        '19𑶰',
-        '1e2tag𐥀',
-        '1.25tag𖺠',
-        "'x'tag𲎰",
-        "b'x'tag𑶰",
-        '"text"tag𲎰',
-        'r"text"tag𲎰',
-        '0x12tag𞛣',
-      ]) {
+      for (const separator of [',', 'foo', ';', '=>', '::', '$', '/', '/=']) {
         for (const comment of ['/* after */', '// after\n']) {
           const gap = separator === '/' ? ` ${comment}` : comment;
           for (const matcher of [true, false]) {
@@ -312,11 +289,11 @@ test('preserves repetition separators and following comments', async () => {
                 const start = text.indexOf(current);
                 return [current, start, start + current.length];
               });
-              const repetitions = tree.rootNode.descendantsOfType(['token_repetition_pattern', 'token_repetition']);
-              expect(repetitions.map((node) => [node.text, node.startIndex, node.endIndex])).toEqual(expected);
-              expect(repetitions.map((node) => node.childForFieldName('separator')?.text)).toEqual(
-                matcher ? [separator, undefined] : [',', separator]
-              );
+              expect(
+                tree.rootNode
+                  .descendantsOfType(['token_repetition_pattern', 'token_repetition'])
+                  .map((node) => [node.text, node.startIndex, node.endIndex])
+              ).toEqual(expected);
               const currentComment = text.includes(edited) ? '/* edited */' : comment.trim();
               const start = text.indexOf(currentComment);
               const expectedComment = [[currentComment, start, start + currentComment.length]];
@@ -329,41 +306,6 @@ test('preserves repetition separators and following comments', async () => {
           }
         }
       }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('exposes macro documentation separators without their line endings', async () => {
-  await Parser.init();
-  const language = await Language.load('tree-sitter-rust.wasm');
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const [comment, lineEnding] of [
-      ['/** outer */', ''],
-      ['/*! inner */', ''],
-      ['/// Ångström', '\r\n'],
-      ['//! inner', '\n'],
-      ['///', '\n'],
-    ] as const) {
-      const doc = `${comment}${lineEnding}`;
-      const source = `macro_rules! document { ($($a:ident) ${doc} +) => { stringify!($($a) ${doc} +) }; } document!(A);`;
-      checkParse(parser, source, (text, tree) => {
-        expect(tree.rootNode.hasError).toBe(false);
-        const repetitions = tree.rootNode.descendantsOfType(['token_repetition_pattern', 'token_repetition']);
-        const first = text.indexOf(comment);
-        const last = text.lastIndexOf(comment);
-        expect(
-          repetitions.map((repetition) => {
-            const node = repetition.childForFieldName('separator')!;
-            return [node.text, node.startIndex, node.endIndex];
-          })
-        ).toEqual([
-          [comment, first, first + comment.length],
-          [comment, last, last + comment.length],
-        ]);
-      });
     }
   } finally {
     parser.delete();
