@@ -254,6 +254,7 @@ module.exports = grammar({
     [$.lifetime_parameter, $.for_lifetimes],
     [$._token_pattern, $.token_repetition_pattern],
     [$.token_tree, $.token_repetition],
+    [$._braced_macro_transcriber, $.token_repetition],
     [$.field_initializer_list, $.block],
     [$._postfix_operand, $.shorthand_field_initializer],
     [$.function_modifiers, $.modified_trait_bound],
@@ -346,9 +347,16 @@ module.exports = grammar({
         optional($.visibility_modifier),
         'macro',
         field('name', choice($.identifier, $._reserved_identifier)),
-        field('parameters', optional(alias($._parenthesized_token_tree, $.token_tree))),
-        field('body', alias($._braced_token_tree, $.token_tree))
+        choice(
+          seq(
+            field('parameters', alias($._parenthesized_macro_pattern, $.token_tree_pattern)),
+            field('body', alias($._braced_macro_transcriber, $.token_tree))
+          ),
+          field('body', alias($._decl_macro_rules, $.token_tree))
+        )
       ),
+
+    _decl_macro_rules: ($) => seq('{', optional(seq(sepBy1(',', $.macro_rule), optional(','))), '}'),
 
     macro_rule: ($) => seq(field('left', $.token_tree_pattern), '=>', field('right', $.token_tree)),
 
@@ -364,10 +372,12 @@ module.exports = grammar({
 
     token_tree_pattern: ($) =>
       choice(
-        seq('(', repeat($._token_pattern), ')'),
+        $._parenthesized_macro_pattern,
         seq('[', repeat($._token_pattern), ']'),
         seq('{', repeat($._token_pattern), '}')
       ),
+
+    _parenthesized_macro_pattern: ($) => seq('(', repeat($._token_pattern), ')'),
 
     token_binding_pattern: ($) =>
       prec(1, seq(field('name', $._macro_metavariable), ':', field('type', $.fragment_specifier))),
@@ -410,7 +420,9 @@ module.exports = grammar({
     _tokens: ($) => choice($.token_tree, $.token_repetition, $._macro_metavariable, '$', $._non_special_token),
 
     token_tree: ($) =>
-      choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), seq('{', repeat($._tokens), '}')),
+      choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), $._braced_macro_transcriber),
+
+    _braced_macro_transcriber: ($) => seq('{', repeat($._tokens), '}'),
 
     token_repetition: ($) =>
       prec.dynamic(2, seq('$', '(', repeat($._tokens), ')', macroRepetitionEnding($.repetition_separator))),

@@ -103,24 +103,28 @@ fn main() { assert_eq!(identity!(1), choose!(1)); }
   (decl_macro
     (visibility_modifier)
     name: (identifier)
-    parameters: (token_tree
-      (identifier)
-      (identifier))
+    parameters: (token_tree_pattern
+      (token_binding_pattern
+        name: (metavariable)
+        type: (fragment_specifier)))
     body: (token_tree
-      (identifier)))
+      (metavariable)))
   (decl_macro
     (visibility_modifier
       (crate))
     name: (identifier)
     body: (token_tree
-      (token_tree)
-      (token_tree
-        (integer_literal))
-      (token_tree
-        (identifier)
-        (identifier))
-      (token_tree
-        (identifier))))
+      (macro_rule
+        left: (token_tree_pattern)
+        right: (token_tree
+          (integer_literal)))
+      (macro_rule
+        left: (token_tree_pattern
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier)))
+        right: (token_tree
+          (metavariable)))))
   (function_item
     name: (identifier)
     parameters: (parameters)
@@ -204,18 +208,20 @@ fn main() { let _ = r#union!(1); }
   (decl_macro
     (visibility_modifier)
     name: (identifier)
-    parameters: (token_tree
-      (identifier)
-      (identifier))
+    parameters: (token_tree_pattern
+      (token_binding_pattern
+        name: (metavariable)
+        type: (fragment_specifier)))
     body: (token_tree
-      (identifier)))
+      (metavariable)))
   (decl_macro
     (visibility_modifier)
     name: (identifier)
     body: (token_tree
-      (token_tree)
-      (token_tree
-        (integer_literal))))
+      (macro_rule
+        left: (token_tree_pattern)
+        right: (token_tree
+          (integer_literal)))))
   (function_item
     name: (identifier)
     parameters: (parameters)
@@ -225,3 +231,72 @@ fn main() { let _ = r#union!(1); }
           macro: (identifier)
           (token_tree
             (integer_literal)))))))
+
+================================================================================
+Repetition separators in declarative macro matchers and transcribers
+================================================================================
+
+#![feature(decl_macro)]
+macro list($($x:ident),*) { stringify!($($x),*) }
+macro list_rules { ($($x:ident);+) => { stringify!($($x);+) }, }
+pub const EXAMPLE: &str = list!(a,b);
+pub const RULES: &str = list_rules!(a;b);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (inner_attribute_item
+    (attribute
+      (identifier)
+      (token_tree
+        (identifier))))
+  (decl_macro
+    (identifier)
+    (token_tree_pattern
+      (token_repetition_pattern
+        (token_binding_pattern
+          (metavariable)
+          (fragment_specifier))
+        (repetition_separator)))
+    (token_tree
+      (identifier)
+      (token_tree
+        (token_repetition
+          (metavariable)
+          (repetition_separator)))))
+  (decl_macro
+    (identifier)
+    (token_tree
+      (macro_rule
+        (token_tree_pattern
+          (token_repetition_pattern
+            (token_binding_pattern
+              (metavariable)
+              (fragment_specifier))
+            (repetition_separator)))
+        (token_tree
+          (identifier)
+          (token_tree
+            (token_repetition
+              (metavariable)
+              (repetition_separator)))))))
+  (const_item
+    (visibility_modifier)
+    (identifier)
+    (reference_type
+      (primitive_type))
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (identifier)
+        (identifier))))
+  (const_item
+    (visibility_modifier)
+    (identifier)
+    (reference_type
+      (primitive_type))
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (identifier)
+        (identifier)))))
