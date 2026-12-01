@@ -238,6 +238,8 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$.edition_dependent_trait_bound, $.scoped_identifier, $.scoped_type_identifier],
+    [$.edition_dependent_trait_bound, $.scoped_type_identifier],
     [$._bound_path, $.dynamic_type],
     [$._bound_return_function, $.function_type],
     [$._bound_return_type, $._type],
@@ -810,6 +812,7 @@ module.exports = grammar({
     _single_trait_bound: ($) =>
       choice(
         $._bound_path,
+        $.edition_dependent_trait_bound,
         alias($._ranked_trait_path, $.higher_ranked_trait_bound),
         alias($._modified_bound_path, $.modified_trait_bound),
         alias($._removed_bound_path, $.removed_trait_bound)
@@ -821,7 +824,32 @@ module.exports = grammar({
       seq(
         'for',
         field('type_parameters', $.type_parameters),
-        field('type', choice($._bound_path, alias($._modified_bound_path, $.modified_trait_bound)))
+        field(
+          'type',
+          choice($._bound_path, $.edition_dependent_trait_bound, alias($._modified_bound_path, $.modified_trait_bound))
+        )
+      ),
+
+    edition_dependent_trait_bound: ($) =>
+      prec.dynamic(
+        2,
+        seq(
+          field('prefix', alias('async', $.identifier)),
+          repeat1(
+            seq(
+              '::',
+              field('segment', $._type_identifier_in_type_position),
+              optional(seq(optional('::'), $.type_arguments))
+            )
+          ),
+          optional(
+            seq(
+              optional('::'),
+              field('parameters', $.parameters),
+              optional(seq('->', field('return_type', sym('_bound_return_type'))))
+            )
+          )
+        )
       ),
 
     _modified_bound_path: ($) =>
