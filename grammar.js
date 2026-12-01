@@ -245,6 +245,8 @@ module.exports = grammar({
     [$._bound_return_type, $._type],
     [$.scoped_identifier],
     [$.scoped_type_identifier],
+    [$.parameters, $.unit_type],
+    [$.parameters, $.tuple_type],
     [$._callable_bound_path, $.function_type],
     [$.function_modifiers, $._modified_bound_path, $.modified_trait_bound],
     [$._bound_path, $._type],
@@ -2214,6 +2216,7 @@ function callableTraitPath($) {
       'trait',
       choice(
         $._type_identifier_in_type_position,
+        prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
         $.scoped_type_identifier,
         alias(choice(...primitiveTypes), sym('type_identifier'))
       )

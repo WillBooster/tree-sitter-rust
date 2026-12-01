@@ -5394,6 +5394,28 @@
                           "name": "_type_identifier_in_type_position"
                         },
                         {
+                          "type": "PREC",
+                          "value": -1,
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "async"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "dyn"
+                                }
+                              ]
+                            },
+                            "named": true,
+                            "value": "type_identifier"
+                          }
+                        },
+                        {
                           "type": "SYMBOL",
                           "name": "scoped_type_identifier"
                         },
@@ -5875,6 +5897,28 @@
                             {
                               "type": "SYMBOL",
                               "name": "_type_identifier_in_type_position"
+                            },
+                            {
+                              "type": "PREC",
+                              "value": -1,
+                              "content": {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "async"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "dyn"
+                                    }
+                                  ]
+                                },
+                                "named": true,
+                                "value": "type_identifier"
+                              }
                             },
                             {
                               "type": "SYMBOL",
@@ -7836,6 +7880,28 @@
                             {
                               "type": "SYMBOL",
                               "name": "_type_identifier_in_type_position"
+                            },
+                            {
+                              "type": "PREC",
+                              "value": -1,
+                              "content": {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "async"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "dyn"
+                                    }
+                                  ]
+                                },
+                                "named": true,
+                                "value": "type_identifier"
+                              }
                             },
                             {
                               "type": "SYMBOL",
@@ -17371,6 +17437,14 @@
     ],
     [
       "scoped_type_identifier"
+    ],
+    [
+      "parameters",
+      "unit_type"
+    ],
+    [
+      "parameters",
+      "tuple_type"
     ],
     [
       "_callable_bound_path",
