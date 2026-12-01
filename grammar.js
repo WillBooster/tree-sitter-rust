@@ -238,8 +238,8 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$.edition_dependent_trait_bound, $.scoped_identifier, $.scoped_type_identifier],
-    [$.edition_dependent_trait_bound, $.scoped_type_identifier],
+    [$._edition_bound_segment, $.scoped_identifier, $.scoped_type_identifier],
+    [$._edition_bound_segment, $.scoped_type_identifier],
     [$._bound_path, $.dynamic_type],
     [$._bound_return_function, $.function_type],
     [$._bound_return_type, $._type],
@@ -831,26 +831,32 @@ module.exports = grammar({
       ),
 
     edition_dependent_trait_bound: ($) =>
-      prec.dynamic(
-        2,
+      prec.dynamic(2, seq(field('prefix', alias('async', $.identifier)), '::', $._edition_bound_segment)),
+
+    _edition_bound_segment: ($) =>
+      prec.right(
         seq(
-          field('prefix', alias('async', $.identifier)),
-          repeat1(
-            seq(
-              '::',
-              field('segment', $._type_identifier_in_type_position),
-              optional(seq(optional('::'), $.type_arguments))
-            )
-          ),
+          field('segment', $._type_identifier_in_type_position),
           optional(
-            seq(
-              optional('::'),
-              field('parameters', $.parameters),
-              optional(seq('->', field('return_type', sym('_bound_return_type'))))
+            choice(
+              $._edition_bound_arguments,
+              $._edition_bound_call,
+              seq('::', choice($._edition_bound_segment, $._edition_bound_arguments, $._edition_bound_call))
             )
           )
         )
       ),
+
+    _edition_bound_arguments: ($) =>
+      prec.right(
+        seq(
+          $.type_arguments,
+          optional(choice($._edition_bound_call, seq('::', choice($._edition_bound_segment, $._edition_bound_call))))
+        )
+      ),
+
+    _edition_bound_call: ($) =>
+      seq(field('parameters', $.parameters), optional(seq('->', field('return_type', sym('_bound_return_type'))))),
 
     _modified_bound_path: ($) =>
       prec.dynamic(
