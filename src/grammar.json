@@ -5421,17 +5421,8 @@
                           "content": {
                             "type": "ALIAS",
                             "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "STRING",
-                                  "value": "async"
-                                },
-                                {
-                                  "type": "STRING",
-                                  "value": "dyn"
-                                }
-                              ]
+                              "type": "STRING",
+                              "value": "async"
                             },
                             "named": true,
                             "value": "type_identifier"
@@ -5926,17 +5917,8 @@
                               "content": {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "STRING",
-                                      "value": "async"
-                                    },
-                                    {
-                                      "type": "STRING",
-                                      "value": "dyn"
-                                    }
-                                  ]
+                                  "type": "STRING",
+                                  "value": "async"
                                 },
                                 "named": true,
                                 "value": "type_identifier"
@@ -7909,17 +7891,8 @@
                               "content": {
                                 "type": "ALIAS",
                                 "content": {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "STRING",
-                                      "value": "async"
-                                    },
-                                    {
-                                      "type": "STRING",
-                                      "value": "dyn"
-                                    }
-                                  ]
+                                  "type": "STRING",
+                                  "value": "async"
                                 },
                                 "named": true,
                                 "value": "type_identifier"
