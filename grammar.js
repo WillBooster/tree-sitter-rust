@@ -238,6 +238,8 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$.type_parameters, $._function_lifetime_parameter],
+    [$.trait_bounds, $._function_lifetime_parameter],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
     [$.tuple_expression, $._tuple_assignee_expression],
@@ -954,29 +956,24 @@ module.exports = grammar({
 
     array_type: ($) => seq('[', field('element', $._type), optional(seq(';', field('length', $._expression))), ']'),
 
-    for_lifetimes: ($) =>
-      prec(
-        1,
-        seq(
-          'for',
-          '<',
-          optional(
-            seq(
-              sepBy1(
-                ',',
-                seq(
-                  repeat($.attribute_item),
-                  prec(1, alias($._lifetime_declaration, $.lifetime)),
-                  optional(':'),
-                  optional(seq(sym('_misplaced_lifetime_doc_comment'), $.lifetime_parameter_required_for_doc))
-                )
-              ),
-              optional(',')
-            )
-          ),
-          '>'
-        )
+    for_lifetimes: ($) => prec(1, seq('for', '<', optional($._function_lifetime_list), '>')),
+
+    _function_lifetime_list: ($) =>
+      choice(
+        $._function_lifetime_parameter,
+        seq(repeat1($._misplaced_lifetime_doc), optional($._function_lifetime_parameter))
       ),
+
+    _function_lifetime_parameter: ($) =>
+      seq(
+        repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
+        prec(1, alias($._lifetime_declaration, $.lifetime)),
+        optional(':'),
+        repeat($._misplaced_lifetime_doc),
+        optional(seq(',', optional($._function_lifetime_list)))
+      ),
+
+    _misplaced_lifetime_doc: ($) => seq(sym('_misplaced_lifetime_doc_comment'), $.lifetime_parameter_required_for_doc),
 
     lifetime_parameter_required_for_doc: () => token(/[^\s\S]/),
 

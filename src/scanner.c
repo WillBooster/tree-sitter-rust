@@ -681,7 +681,8 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     bool inner = lexer->lookahead == '!';
     bool third_star = !line && lexer->lookahead == '*';
     bool doc = is_outer_comment_prefix(lexer, line);
-    if ((inner || doc) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT] && !valid_symbols[ERROR_SENTINEL]) {
+    bool attached = valid_symbols[line ? OUTER_LINE_COMMENT_START : OUTER_BLOCK_COMMENT_START];
+    if ((inner || (doc && !attached)) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT] && !valid_symbols[ERROR_SENTINEL]) {
         if (line) {
             while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
         } else if (!skip_block_comment_body(lexer)) {

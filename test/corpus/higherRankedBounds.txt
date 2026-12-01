@@ -70,17 +70,19 @@ type Callable = dyn Send + for<'a> Fn(&'a str) -> bool;
     (bounded_type
       (dynamic_type
         (type_identifier))
-      (function_type
-        (for_lifetimes
-          (lifetime
-            (identifier)))
-        (type_identifier)
-        (parameters
-          (reference_type
+      (higher_ranked_trait_bound
+        (type_parameters
+          (lifetime_parameter
             (lifetime
-              (identifier))
-            (primitive_type)))
-        (primitive_type)))))
+              (identifier))))
+        (function_type
+          (type_identifier)
+          (parameters
+            (reference_type
+              (lifetime
+                (identifier))
+              (primitive_type)))
+          (primitive_type))))))
 
 ==================
 Attributes on function type binders
