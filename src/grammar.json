@@ -1976,8 +1976,49 @@
           },
           "named": true,
           "value": "metavariable"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "r#crate"
+                },
+                {
+                  "type": "STRING",
+                  "value": "r#self"
+                },
+                {
+                  "type": "STRING",
+                  "value": "r#super"
+                },
+                {
+                  "type": "STRING",
+                  "value": "r#Self"
+                },
+                {
+                  "type": "STRING",
+                  "value": "r#_"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "attribute_path_identifier_required"
+            }
+          ]
         }
       ]
+    },
+    "attribute_path_identifier_required": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s\\S]"
+      }
     },
     "_unsafe_attribute_arguments": {
       "type": "SEQ",
@@ -6421,6 +6462,27 @@
                                 "type": "BLANK"
                               }
                             ]
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_misplaced_lifetime_doc_comment"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "lifetime_parameter_required_for_doc"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -6467,6 +6529,27 @@
                                       "type": "BLANK"
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_misplaced_lifetime_doc_comment"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "lifetime_parameter_required_for_doc"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "BLANK"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -6499,6 +6582,13 @@
             "value": ">"
           }
         ]
+      }
+    },
+    "lifetime_parameter_required_for_doc": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s\\S]"
       }
     },
     "function_type": {
@@ -16168,6 +16258,10 @@
     {
       "type": "SYMBOL",
       "name": "_ordinary_line_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_misplaced_lifetime_doc_comment"
     },
     {
       "type": "SYMBOL",

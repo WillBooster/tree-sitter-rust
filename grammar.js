@@ -195,6 +195,7 @@ module.exports = grammar({
     sym('_frontmatter_end'),
     sym('_frontmatter_context'),
     sym('_ordinary_line_comment'),
+    sym('_misplaced_lifetime_doc_comment'),
     sym('_extra_line_doc_comment_start'),
     sym('_outer_line_comment_start'),
     sym('_ordinary_block_comment_start'),
@@ -511,7 +512,17 @@ module.exports = grammar({
       seq(field('path', optional($._attribute_path)), '::', field('name', $._attribute_path_segment)),
 
     _attribute_path_segment: ($) =>
-      choice($.identifier, $._reserved_identifier, $.self, $.super, $.crate, alias('$crate', $.metavariable)),
+      choice(
+        $.identifier,
+        $._reserved_identifier,
+        $.self,
+        $.super,
+        $.crate,
+        alias('$crate', $.metavariable),
+        seq(choice('r#crate', 'r#self', 'r#super', 'r#Self', 'r#_'), $.attribute_path_identifier_required)
+      ),
+
+    attribute_path_identifier_required: () => token(/[^\s\S]/),
 
     _unsafe_attribute_arguments: ($) => seq('(', $._attribute_meta, ')'),
 
@@ -953,7 +964,12 @@ module.exports = grammar({
             seq(
               sepBy1(
                 ',',
-                seq(repeat($.attribute_item), prec(1, alias($._lifetime_declaration, $.lifetime)), optional(':'))
+                seq(
+                  repeat($.attribute_item),
+                  prec(1, alias($._lifetime_declaration, $.lifetime)),
+                  optional(':'),
+                  optional(seq(sym('_misplaced_lifetime_doc_comment'), $.lifetime_parameter_required_for_doc))
+                )
               ),
               optional(',')
             )
@@ -961,6 +977,8 @@ module.exports = grammar({
           '>'
         )
       ),
+
+    lifetime_parameter_required_for_doc: () => token(/[^\s\S]/),
 
     function_type: ($) =>
       seq(

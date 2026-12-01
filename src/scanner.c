@@ -28,6 +28,7 @@ enum TokenType {
     FRONTMATTER_END,
     FRONTMATTER_CONTEXT,
     ORDINARY_LINE_COMMENT,
+    MISPLACED_LIFETIME_DOC_COMMENT,
     EXTRA_LINE_DOC_COMMENT_START,
     OUTER_LINE_COMMENT_START,
     ORDINARY_BLOCK_COMMENT_START,
@@ -677,14 +678,25 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     if (!line && lexer->lookahead != '*') return false;
     advance(lexer);
     lexer->mark_end(lexer);
-    if (line && lexer->lookahead == '!') {
+    bool inner = lexer->lookahead == '!';
+    bool third_star = !line && lexer->lookahead == '*';
+    bool doc = is_outer_comment_prefix(lexer, line);
+    if ((inner || doc) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT] && !valid_symbols[ERROR_SENTINEL]) {
+        if (line) {
+            while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
+        } else if (!skip_block_comment_body(lexer)) {
+            return false;
+        }
+        lexer->mark_end(lexer);
+        lexer->result_symbol = MISPLACED_LIFETIME_DOC_COMMENT;
+        return true;
+    }
+    if (line && inner) {
         if (!valid_symbols[EXTRA_LINE_DOC_COMMENT_START]) return false;
         lexer->result_symbol = EXTRA_LINE_DOC_COMMENT_START;
         return true;
     }
     enum TokenType token = line ? ORDINARY_LINE_COMMENT : ORDINARY_BLOCK_COMMENT_START;
-    bool third_star = !line && lexer->lookahead == '*';
-    bool doc = is_outer_comment_prefix(lexer, line);
     if (doc) token = outer_comment_token(lexer, valid_symbols, line);
     if (!valid_symbols[token]) return false;
     if (token == ORDINARY_LINE_COMMENT) {

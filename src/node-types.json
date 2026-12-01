@@ -745,6 +745,10 @@
       "required": true,
       "types": [
         {
+          "type": "attribute_path_identifier_required",
+          "named": true
+        },
+        {
           "type": "crate",
           "named": true
         },
@@ -793,6 +797,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "attribute_path_identifier_required",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "attributed_declaration",
@@ -2247,6 +2256,10 @@
         {
           "type": "lifetime",
           "named": true
+        },
+        {
+          "type": "lifetime_parameter_required_for_doc",
+          "named": true
         }
       ]
     }
@@ -2998,6 +3011,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "lifetime_parameter_required_for_doc",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "line_comment",
@@ -3784,9 +3802,13 @@
     "named": true,
     "fields": {
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "attribute_path_identifier_required",
+            "named": true
+          },
           {
             "type": "crate",
             "named": true
@@ -3800,6 +3822,26 @@
             "named": true
           },
           {
+            "type": "r#Self",
+            "named": false
+          },
+          {
+            "type": "r#_",
+            "named": false
+          },
+          {
+            "type": "r#crate",
+            "named": false
+          },
+          {
+            "type": "r#self",
+            "named": false
+          },
+          {
+            "type": "r#super",
+            "named": false
+          },
+          {
             "type": "self",
             "named": true
           },
@@ -3810,9 +3852,13 @@
         ]
       },
       "path": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "attribute_path_identifier_required",
+            "named": true
+          },
           {
             "type": "bracketed_type",
             "named": true
@@ -3832,6 +3878,26 @@
           {
             "type": "metavariable",
             "named": true
+          },
+          {
+            "type": "r#Self",
+            "named": false
+          },
+          {
+            "type": "r#_",
+            "named": false
+          },
+          {
+            "type": "r#crate",
+            "named": false
+          },
+          {
+            "type": "r#self",
+            "named": false
+          },
+          {
+            "type": "r#super",
+            "named": false
           },
           {
             "type": "scoped_identifier",
@@ -4408,6 +4474,10 @@
       "types": [
         {
           "type": "_literal",
+          "named": true
+        },
+        {
+          "type": "attribute_path_identifier_required",
           "named": true
         },
         {
@@ -5945,6 +6015,26 @@
   },
   {
     "type": "pub",
+    "named": false
+  },
+  {
+    "type": "r#Self",
+    "named": false
+  },
+  {
+    "type": "r#_",
+    "named": false
+  },
+  {
+    "type": "r#crate",
+    "named": false
+  },
+  {
+    "type": "r#self",
+    "named": false
+  },
+  {
+    "type": "r#super",
     "named": false
   },
   {
