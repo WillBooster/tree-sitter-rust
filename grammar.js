@@ -802,11 +802,9 @@ module.exports = grammar({
 
     _type_alias_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
 
-    _trait_bound: ($) => choice($.lifetime, $.use_bounds, $._single_trait_bound),
+    _trait_bound: ($) => choice($.lifetime, $.use_bounds, optionallyParenthesized($._single_trait_bound)),
 
-    _single_trait_bound: ($) => choice($._trait_bound_path, seq('(', $._trait_bound_path, ')')),
-
-    _trait_bound_path: ($) =>
+    _single_trait_bound: ($) =>
       choice(
         $._bound_path,
         alias($._ranked_trait_path, $.higher_ranked_trait_bound),
@@ -882,9 +880,9 @@ module.exports = grammar({
 
     _bound_return_function: ($) => functionType($, sym('_bound_return_type')),
 
-    _bound_return_dynamic: ($) => seq('dyn', field('trait', $._single_trait_bound)),
+    _bound_return_dynamic: ($) => seq('dyn', optionallyParenthesized(field('trait', $._single_trait_bound))),
 
-    _bound_return_abstract: ($) => seq('impl', field('trait', $._single_trait_bound)),
+    _bound_return_abstract: ($) => seq('impl', optionallyParenthesized(field('trait', $._single_trait_bound))),
 
     _const_trait_modifier: () => choice('const', seq('~', 'const'), seq('[', 'const', ']')),
 
@@ -2156,6 +2154,11 @@ function typeItem($, modifier = []) {
     optional($.where_clause),
     ';'
   );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} rule */
+function optionallyParenthesized(rule) {
+  return choice(rule, seq('(', rule, ')'));
 }
 
 /**
