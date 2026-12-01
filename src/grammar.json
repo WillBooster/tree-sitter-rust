@@ -4058,6 +4058,24 @@
                           "members": [
                             {
                               "type": "STRING",
+                              "value": "async"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "dyn"
+                            }
+                          ]
+                        },
+                        "named": true,
+                        "value": "type_identifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
                               "value": "u8"
                             },
                             {
@@ -5022,6 +5040,19 @@
           "name": "_type_identifier_in_type_position"
         },
         {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "STRING",
+              "value": "async"
+            },
+            "named": true,
+            "value": "type_identifier"
+          }
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "CHOICE",
@@ -5324,8 +5355,17 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "STRING",
-              "value": "dyn"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "async"
+                },
+                {
+                  "type": "STRING",
+                  "value": "dyn"
+                }
+              ]
             },
             "named": true,
             "value": "type_identifier"
@@ -7163,8 +7203,17 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "STRING",
-              "value": "dyn"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "async"
+                },
+                {
+                  "type": "STRING",
+                  "value": "dyn"
+                }
+              ]
             },
             "named": true,
             "value": "type_identifier"

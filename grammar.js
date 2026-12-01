@@ -746,6 +746,7 @@ module.exports = grammar({
               'trait',
               choice(
                 $._type_identifier_in_type_position,
+                alias(choice('async', 'dyn'), sym('type_identifier')),
                 alias(choice(...primitiveTypes), sym('type_identifier')),
                 $.scoped_type_identifier,
                 $.generic_type,
@@ -827,6 +828,7 @@ module.exports = grammar({
     _bound_path: ($) =>
       choice(
         $._type_identifier_in_type_position,
+        prec(-1, alias('async', sym('type_identifier'))),
         alias(choice(...primitiveTypes), sym('type_identifier')),
         $.scoped_type_identifier,
         $.generic_type,
@@ -844,7 +846,7 @@ module.exports = grammar({
       choice(
         $._type_identifier_in_type_position,
         alias('_', sym('type_identifier')),
-        prec(-1, alias('dyn', sym('type_identifier'))),
+        prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
         alias(choice(...primitiveTypes), sym('primitive_type')),
         alias($._ranked_trait_path, $.higher_ranked_trait_bound),
         $.metavariable,
@@ -990,7 +992,7 @@ module.exports = grammar({
         $.function_type,
         $._type_identifier_in_type_position,
         alias('_', sym('type_identifier')),
-        prec(-1, alias('dyn', sym('type_identifier'))),
+        prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
         $.macro_invocation,
         $.never_type,
         $.dynamic_type,
