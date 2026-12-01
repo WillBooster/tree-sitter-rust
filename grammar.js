@@ -164,6 +164,9 @@ const globalKeywords = [
   'virtual',
   'yield',
 ];
+const rustIdentifier = /(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u;
+const forbiddenRawIdentifiers = ['r#crate', 'r#self', 'r#super', 'r#Self', 'r#_'];
+const lifetimeDeclarationKeywords = [...globalKeywords, ...forbiddenRawIdentifiers, 'r#static'];
 const fieldIdentifierKeywords = [...reservedIdentifiers, ...primitiveTypes, 'auto'];
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
@@ -246,7 +249,6 @@ module.exports = grammar({
     [$.arguments, $._assignee_arguments],
     [$._attributed_block_statement, $._postfix_operand],
     [$.type_parameters, $.for_lifetimes],
-    [$.lifetime_parameter, $.for_lifetimes],
     [$._token_pattern, $.token_repetition_pattern],
     [$.token_tree, $.token_repetition],
     [$.field_initializer_list, $.block],
@@ -272,7 +274,6 @@ module.exports = grammar({
   reserved: {
     global: () => globalKeywords,
     token_tree: () => [],
-    lifetime_declaration: () => [...globalKeywords, 'r#static', 'r#_'],
     associated_const_name: () => [...globalKeywords, 'r#_'],
   },
 
@@ -521,7 +522,7 @@ module.exports = grammar({
         $.super,
         $.crate,
         alias('$crate', $.metavariable),
-        seq(choice('r#crate', 'r#self', 'r#super', 'r#Self', 'r#_'), $.attribute_path_identifier_required)
+        seq(choice(...forbiddenRawIdentifiers), $.attribute_path_identifier_required)
       ),
 
     attribute_path_identifier_required: () => token(/[^\s\S]/),
@@ -949,10 +950,9 @@ module.exports = grammar({
 
     qualified_type: ($) => seq(field('type', $._type), 'as', field('alias', $._type)),
 
-    lifetime: ($) =>
-      prec(1, seq("'", choice($.identifier, alias(choice('static', '_', 'r#static', 'r#_'), $.identifier)))),
+    lifetime: ($) => lifetime($, ['static', '_', 'r#static', 'r#_']),
 
-    _lifetime_declaration: ($) => prec(1, seq("'", reserved('lifetime_declaration', $.identifier))),
+    _lifetime_declaration: ($) => lifetime($, []),
 
     array_type: ($) => seq('[', field('element', $._type), optional(seq(';', field('length', $._expression))), ']'),
 
@@ -972,6 +972,8 @@ module.exports = grammar({
         repeat($._misplaced_lifetime_doc),
         optional(seq(',', optional($._function_lifetime_list)))
       ),
+
+    lifetime_name: () => token(/[^\s\S]/),
 
     _misplaced_lifetime_doc: ($) => seq(sym('_misplaced_lifetime_doc_comment'), $.lifetime_parameter_required_for_doc),
 
@@ -1985,7 +1987,7 @@ module.exports = grammar({
         $._reserved_identifier
       ),
 
-    identifier: () => /(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u,
+    identifier: () => rustIdentifier,
 
     _reserved_identifier: ($) => alias(choice(...reservedIdentifiers, 'auto', 'macro_rules'), $.identifier),
 
@@ -2169,6 +2171,31 @@ function outerLineComment(start) {
     alias(sym(start), '//'),
     field('outer', alias(sym('_outer_line_doc_comment_marker'), sym('outer_doc_comment_marker'))),
     field('doc', alias(sym('_line_doc_content'), sym('doc_comment')))
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'lifetime_name'>} $
+ * @param {string[]} allowedKeywords
+ */
+function lifetime($, allowedKeywords) {
+  return prec(
+    1,
+    seq(
+      "'",
+      choice(
+        alias(token.immediate(rustIdentifier), $.identifier),
+        ...allowedKeywords.map((name) => alias(token.immediate(name), $.identifier)),
+        seq(
+          choice(
+            ...lifetimeDeclarationKeywords
+              .filter((name) => !allowedKeywords.includes(name))
+              .map((name) => token.immediate(name))
+          ),
+          $.lifetime_name
+        )
+      )
+    )
   );
 }
 

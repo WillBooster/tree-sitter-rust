@@ -2982,9 +2982,18 @@
         {
           "type": "identifier",
           "named": true
+        },
+        {
+          "type": "lifetime_name",
+          "named": true
         }
       ]
     }
+  },
+  {
+    "type": "lifetime_name",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "lifetime_parameter",
@@ -5790,6 +5799,10 @@
     "named": false
   },
   {
+    "type": "Self",
+    "named": false
+  },
+  {
     "type": "[",
     "named": false
   },
@@ -5807,6 +5820,10 @@
   },
   {
     "type": "_",
+    "named": false
+  },
+  {
+    "type": "abstract",
     "named": false
   },
   {
@@ -5855,10 +5872,18 @@
   },
   {
     "type": "crate",
+    "named": false
+  },
+  {
+    "type": "crate",
     "named": true
   },
   {
     "type": "default",
+    "named": false
+  },
+  {
+    "type": "do",
     "named": false
   },
   {
@@ -5900,6 +5925,10 @@
   {
     "type": "field_identifier",
     "named": true
+  },
+  {
+    "type": "final",
+    "named": false
   },
   {
     "type": "fn",
@@ -5990,12 +6019,20 @@
     "named": false
   },
   {
+    "type": "mut",
+    "named": false
+  },
+  {
     "type": "mutable_specifier",
     "named": true
   },
   {
     "type": "outer_doc_comment_marker",
     "named": true
+  },
+  {
+    "type": "override",
+    "named": false
   },
   {
     "type": "pat",
@@ -6012,6 +6049,10 @@
   {
     "type": "primitive_type",
     "named": true
+  },
+  {
+    "type": "priv",
+    "named": false
   },
   {
     "type": "pub",
@@ -6034,6 +6075,10 @@
     "named": false
   },
   {
+    "type": "r#static",
+    "named": false
+  },
+  {
     "type": "r#super",
     "named": false
   },
@@ -6051,6 +6096,10 @@
   },
   {
     "type": "safe",
+    "named": false
+  },
+  {
+    "type": "self",
     "named": false
   },
   {
@@ -6079,6 +6128,10 @@
   },
   {
     "type": "struct",
+    "named": false
+  },
+  {
+    "type": "super",
     "named": false
   },
   {
@@ -6114,6 +6167,10 @@
     "named": true
   },
   {
+    "type": "typeof",
+    "named": false
+  },
+  {
     "type": "union",
     "named": false
   },
@@ -6122,7 +6179,15 @@
     "named": false
   },
   {
+    "type": "unsized",
+    "named": false
+  },
+  {
     "type": "use",
+    "named": false
+  },
+  {
+    "type": "virtual",
     "named": false
   },
   {
