@@ -242,7 +242,6 @@ module.exports = grammar({
     [$._bound_return_function, $.function_type],
     [$._bound_return_type, $._type],
     [$._callable_bound_path, $.function_type],
-    [$.trait_bounds, $._trait_bound],
     [$.function_modifiers, $._modified_bound_path, $.modified_trait_bound],
     [$._bound_path, $._type],
     [$.trait_bounds, $._type_alias_bounds],
@@ -800,9 +799,10 @@ module.exports = grammar({
         seq(':', optional(seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+'))))
       ),
 
-    _type_alias_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
-
-    _trait_bound: ($) => choice($.lifetime, $.use_bounds, optionallyParenthesized($._single_trait_bound)),
+    _type_alias_bounds: ($) => {
+      const bound = choice($.lifetime, $.use_bounds, optionallyParenthesized($._single_trait_bound));
+      return prec.right(seq(':', optional(seq(sepBy1('+', bound), optional('+')))));
+    },
 
     _single_trait_bound: ($) =>
       choice(
