@@ -252,6 +252,7 @@ module.exports = grammar({
     [$.parameters, $.unit_type, $.tuple_struct_pattern],
     [$.parameters, $.unit_type],
     [$.parameters, $.tuple_type],
+    [$._bound_return_dynamic, $.dynamic_type],
     [$._callable_bound_path, $.function_type],
     [$.function_modifiers, $._modified_bound_path, $.modified_trait_bound],
     [$._bound_path, $._type],
@@ -924,9 +925,11 @@ module.exports = grammar({
 
     _bound_return_function: ($) => functionType($, sym('_bound_return_type')),
 
-    _bound_return_dynamic: ($) => seq('dyn', optionallyParenthesized(field('trait', $._single_trait_bound))),
+    _bound_return_dynamic: ($) =>
+      seq('dyn', optionallyParenthesized(field('trait', choice($._single_trait_bound, $.lifetime, $.use_bounds)))),
 
-    _bound_return_abstract: ($) => seq('impl', optionallyParenthesized(field('trait', $._single_trait_bound))),
+    _bound_return_abstract: ($) =>
+      seq('impl', optionallyParenthesized(field('trait', choice($._single_trait_bound, $.lifetime, $.use_bounds)))),
 
     _const_trait_modifier: () => choice('const', seq('~', 'const'), seq('[', 'const', ']')),
 

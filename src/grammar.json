@@ -6194,8 +6194,21 @@
               "type": "FIELD",
               "name": "trait",
               "content": {
-                "type": "SYMBOL",
-                "name": "_single_trait_bound"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_single_trait_bound"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "lifetime"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "use_bounds"
+                  }
+                ]
               }
             },
             {
@@ -6209,8 +6222,21 @@
                   "type": "FIELD",
                   "name": "trait",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_single_trait_bound"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_single_trait_bound"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "lifetime"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "use_bounds"
+                      }
+                    ]
                   }
                 },
                 {
@@ -6237,8 +6263,21 @@
               "type": "FIELD",
               "name": "trait",
               "content": {
-                "type": "SYMBOL",
-                "name": "_single_trait_bound"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_single_trait_bound"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "lifetime"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "use_bounds"
+                  }
+                ]
               }
             },
             {
@@ -6252,8 +6291,21 @@
                   "type": "FIELD",
                   "name": "trait",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_single_trait_bound"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_single_trait_bound"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "lifetime"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "use_bounds"
+                      }
+                    ]
                   }
                 },
                 {
@@ -17858,6 +17910,10 @@
     [
       "parameters",
       "tuple_type"
+    ],
+    [
+      "_bound_return_dynamic",
+      "dynamic_type"
     ],
     [
       "_callable_bound_path",
