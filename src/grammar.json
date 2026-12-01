@@ -6341,30 +6341,6 @@
                 "value": "identifier"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "IMMEDIATE_TOKEN",
-                  "content": {
-                    "type": "STRING",
-                    "value": "r#static"
-                  }
-                },
-                "named": true,
-                "value": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "IMMEDIATE_TOKEN",
-                  "content": {
-                    "type": "STRING",
-                    "value": "r#_"
-                  }
-                },
-                "named": true,
-                "value": "identifier"
-              },
-              {
                 "type": "SEQ",
                 "members": [
                   {
@@ -6718,6 +6694,20 @@
                         "content": {
                           "type": "STRING",
                           "value": "r#Self"
+                        }
+                      },
+                      {
+                        "type": "IMMEDIATE_TOKEN",
+                        "content": {
+                          "type": "STRING",
+                          "value": "r#_"
+                        }
+                      },
+                      {
+                        "type": "IMMEDIATE_TOKEN",
+                        "content": {
+                          "type": "STRING",
+                          "value": "r#static"
                         }
                       }
                     ]

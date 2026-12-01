@@ -950,7 +950,7 @@ module.exports = grammar({
 
     qualified_type: ($) => seq(field('type', $._type), 'as', field('alias', $._type)),
 
-    lifetime: ($) => lifetime($, ['static', '_', 'r#static', 'r#_']),
+    lifetime: ($) => lifetime($, ['static', '_']),
 
     _lifetime_declaration: ($) => lifetime($, []),
 
