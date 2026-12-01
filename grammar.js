@@ -867,7 +867,7 @@ module.exports = grammar({
     _bound_path: ($) =>
       choice(
         $._type_identifier_in_type_position,
-        prec(-1, alias('async', sym('type_identifier'))),
+        prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
         alias(choice(...primitiveTypes), sym('type_identifier')),
         $.scoped_type_identifier,
         $.generic_type,
