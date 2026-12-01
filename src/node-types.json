@@ -3118,6 +3118,30 @@
     "type": "macro_rule",
     "named": true,
     "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "token_tree_pattern",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attr",
+            "named": false
+          },
+          {
+            "type": "derive",
+            "named": false
+          }
+        ]
+      },
       "left": {
         "multiple": false,
         "required": true,
@@ -5760,6 +5784,10 @@
     "named": false
   },
   {
+    "type": "attr",
+    "named": false
+  },
+  {
     "type": "auto",
     "named": false
   },
@@ -5801,6 +5829,10 @@
   },
   {
     "type": "default",
+    "named": false
+  },
+  {
+    "type": "derive",
     "named": false
   },
   {

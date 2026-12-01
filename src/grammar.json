@@ -737,8 +737,22 @@
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "macro_rule"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "macro_rule"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_decorator_macro_rule"
+                          },
+                          "named": true,
+                          "value": "macro_rule"
+                        }
+                      ]
                     },
                     {
                       "type": "REPEAT",
@@ -750,8 +764,22 @@
                             "value": ","
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "macro_rule"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "macro_rule"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_decorator_macro_rule"
+                                },
+                                "named": true,
+                                "value": "macro_rule"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -780,6 +808,61 @@
         {
           "type": "STRING",
           "value": "}"
+        }
+      ]
+    },
+    "_decorator_macro_rule": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "kind",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "attr"
+              },
+              {
+                "type": "STRING",
+                "value": "derive"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parenthesized_macro_pattern"
+            },
+            "named": true,
+            "value": "token_tree_pattern"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "left",
+          "content": {
+            "type": "SYMBOL",
+            "name": "token_tree_pattern"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "=>"
+        },
+        {
+          "type": "FIELD",
+          "name": "right",
+          "content": {
+            "type": "SYMBOL",
+            "name": "token_tree"
+          }
         }
       ]
     },

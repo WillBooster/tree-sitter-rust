@@ -356,7 +356,21 @@ module.exports = grammar({
         )
       ),
 
-    _decl_macro_rules: ($) => seq('{', optional(seq(sepBy1(',', $.macro_rule), optional(','))), '}'),
+    _decl_macro_rules: ($) =>
+      seq(
+        '{',
+        optional(seq(sepBy1(',', choice($.macro_rule, alias($._decorator_macro_rule, $.macro_rule))), optional(','))),
+        '}'
+      ),
+
+    _decorator_macro_rule: ($) =>
+      seq(
+        field('kind', choice('attr', 'derive')),
+        field('arguments', alias($._parenthesized_macro_pattern, $.token_tree_pattern)),
+        field('left', $.token_tree_pattern),
+        '=>',
+        field('right', $.token_tree)
+      ),
 
     macro_rule: ($) => seq(field('left', $.token_tree_pattern), '=>', field('right', $.token_tree)),
 
