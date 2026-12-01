@@ -3447,6 +3447,10 @@
           {
             "type": "_type",
             "named": true
+          },
+          {
+            "type": "edition_dependent_trait_bound",
+            "named": true
           }
         ]
       }
@@ -3921,6 +3925,22 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "return_type_notation",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -4934,6 +4954,10 @@
         },
         {
           "type": "lifetime",
+          "named": true
+        },
+        {
+          "type": "return_type_notation",
           "named": true
         },
         {

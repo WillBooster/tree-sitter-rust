@@ -5185,45 +5185,67 @@
       "type": "PREC_DYNAMIC",
       "value": -1,
       "content": {
-        "type": "SEQ",
+        "type": "CHOICE",
         "members": [
           {
-            "type": "CHOICE",
+            "type": "SEQ",
             "members": [
               {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_const_trait_modifier"
-                  },
-                  {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "async"
+                        "type": "SYMBOL",
+                        "name": "_const_trait_modifier"
                       },
                       {
-                        "type": "BLANK"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "async"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
                       }
                     ]
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "async"
                   }
                 ]
               },
               {
-                "type": "STRING",
-                "value": "async"
+                "type": "FIELD",
+                "name": "type",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_bound_path"
+                }
               }
             ]
           },
           {
-            "type": "FIELD",
-            "name": "type",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_bound_path"
-            }
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_const_trait_modifier"
+              },
+              {
+                "type": "FIELD",
+                "name": "type",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "edition_dependent_trait_bound"
+                }
+              }
+            ]
           }
         ]
       }
@@ -8894,6 +8916,19 @@
                           ]
                         },
                         {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "return_type_notation"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "trait_bounds"
+                            }
+                          ]
+                        },
+                        {
                           "type": "PREC",
                           "value": 1,
                           "content": {
@@ -9049,6 +9084,19 @@
                                 ]
                               },
                               {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "return_type_notation"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "trait_bounds"
+                                  }
+                                ]
+                              },
+                              {
                                 "type": "PREC",
                                 "value": 1,
                                 "content": {
@@ -9176,6 +9224,31 @@
         {
           "type": "STRING",
           "value": ">"
+        }
+      ]
+    },
+    "return_type_notation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "STRING",
+          "value": ".."
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },
@@ -9827,6 +9900,14 @@
               {
                 "type": "STRING",
                 "value": "Self"
+              },
+              {
+                "type": "STRING",
+                "value": "async"
+              },
+              {
+                "type": "STRING",
+                "value": "dyn"
               }
             ]
           },
@@ -10181,6 +10262,14 @@
                     {
                       "type": "STRING",
                       "value": "char"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "async"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "dyn"
                     }
                   ]
                 },
@@ -14585,8 +14674,21 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "Self"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "Self"
+              },
+              {
+                "type": "STRING",
+                "value": "async"
+              },
+              {
+                "type": "STRING",
+                "value": "dyn"
+              }
+            ]
           },
           "named": true,
           "value": "identifier"
@@ -17437,6 +17539,22 @@
     ],
     [
       "scoped_type_identifier"
+    ],
+    [
+      "_postfix_operand",
+      "_closure_head"
+    ],
+    [
+      "_postfix_operand",
+      "async_block"
+    ],
+    [
+      "_closure_head",
+      "_pattern"
+    ],
+    [
+      "never_type",
+      "macro_invocation"
     ],
     [
       "parameters",

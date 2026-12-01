@@ -245,6 +245,10 @@ module.exports = grammar({
     [$._bound_return_type, $._type],
     [$.scoped_identifier],
     [$.scoped_type_identifier],
+    [$._postfix_operand, $._closure_head],
+    [$._postfix_operand, $.async_block],
+    [$._closure_head, $._pattern],
+    [$.never_type, $.macro_invocation],
     [$.parameters, $.unit_type],
     [$.parameters, $.tuple_type],
     [$._callable_bound_path, $.function_type],
@@ -863,7 +867,10 @@ module.exports = grammar({
     _modified_bound_path: ($) =>
       prec.dynamic(
         -1,
-        seq(choice(seq($._const_trait_modifier, optional('async')), 'async'), field('type', $._bound_path))
+        choice(
+          seq(choice(seq($._const_trait_modifier, optional('async')), 'async'), field('type', $._bound_path)),
+          seq($._const_trait_modifier, field('type', $.edition_dependent_trait_bound))
+        )
       ),
 
     _bound_path: ($) =>
@@ -1160,6 +1167,7 @@ module.exports = grammar({
               ',',
               choice(
                 seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds)),
+                seq($.return_type_notation, $.trait_bounds),
                 prec(1, seq(alias(choice(...primitiveTypes), sym('type_identifier')), $.trait_bounds))
               )
             ),
@@ -1168,6 +1176,8 @@ module.exports = grammar({
         ),
         '>'
       ),
+
+    return_type_notation: ($) => seq(field('name', $.identifier), '(', '..', ')'),
 
     type_binding: ($) =>
       seq(
@@ -1255,7 +1265,7 @@ module.exports = grammar({
         $.call_expression,
         $._literal,
         prec.left($.identifier),
-        alias(choice('_', 'Self'), $.identifier),
+        alias(choice('_', 'Self', 'async', 'dyn'), $.identifier),
         alias(choice(...primitiveTypes), $.identifier),
         prec.left($._reserved_identifier),
         $.self,
@@ -1302,7 +1312,7 @@ module.exports = grammar({
           choice(
             $.scoped_identifier,
             $.identifier,
-            alias(choice(...primitiveTypes), $.identifier),
+            alias(choice(...primitiveTypes, 'async', 'dyn'), $.identifier),
             $._reserved_identifier
           )
         ),
@@ -1758,7 +1768,7 @@ module.exports = grammar({
         $._literal_pattern,
         alias(choice(...primitiveTypes), $.identifier),
         $.identifier,
-        alias('Self', $.identifier),
+        alias(choice('Self', 'async', 'dyn'), $.identifier),
         $.scoped_identifier,
         $.generic_pattern,
         $.tuple_pattern,
