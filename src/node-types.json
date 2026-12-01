@@ -3761,6 +3761,29 @@
     }
   },
   {
+    "type": "repetition_separator",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "lifetime",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "return_expression",
     "named": true,
     "fields": {},
@@ -4242,7 +4265,18 @@
   {
     "type": "token_repetition",
     "named": true,
-    "fields": {},
+    "fields": {
+      "separator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "repetition_separator",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -4301,7 +4335,18 @@
   {
     "type": "token_repetition_pattern",
     "named": true,
-    "fields": {},
+    "fields": {
+      "separator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "repetition_separator",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,

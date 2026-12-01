@@ -365,22 +365,15 @@ module.exports = grammar({
       prec(1, seq(field('name', $._macro_metavariable), ':', field('type', $.fragment_specifier))),
 
     token_repetition_pattern: ($) =>
-      prec.dynamic(
-        2,
-        seq(
-          '$',
-          '(',
-          repeat($._token_pattern),
-          ')',
-          optional(
-            macroRepetitionSeparator(
-              sym('_raw_string_literal_start'),
-              sym('_raw_string_literal_content'),
-              sym('_raw_string_literal_end')
-            )
-          ),
-          choice('+', '*', '?')
-        )
+      prec.dynamic(2, seq('$', '(', repeat($._token_pattern), ')', macroRepetitionEnding($))),
+
+    repetition_separator: ($) =>
+      choice(
+        $._literal,
+        $.lifetime,
+        reserved('token_tree', $.identifier),
+        '$',
+        ...TOKEN_TREE_NON_SPECIAL_PUNCTUATION.filter((operator) => !['+', '*', '?'].includes(operator))
       ),
 
     fragment_specifier: () =>
@@ -407,24 +400,7 @@ module.exports = grammar({
     token_tree: ($) =>
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), seq('{', repeat($._tokens), '}')),
 
-    token_repetition: ($) =>
-      prec.dynamic(
-        2,
-        seq(
-          '$',
-          '(',
-          repeat($._tokens),
-          ')',
-          optional(
-            macroRepetitionSeparator(
-              sym('_raw_string_literal_start'),
-              sym('_raw_string_literal_content'),
-              sym('_raw_string_literal_end')
-            )
-          ),
-          choice('+', '*', '?')
-        )
-      ),
+    token_repetition: ($) => prec.dynamic(2, seq('$', '(', repeat($._tokens), ')', macroRepetitionEnding($))),
 
     _non_special_token: ($) =>
       choice(
@@ -2086,17 +2062,10 @@ function typeItem($, modifier = []) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} start
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} content
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} end
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'repetition_separator'>} $
  */
-function macroRepetitionSeparator(start, content, end) {
-  return choice(
-    /[^\s\u0085\u200E\u200F\u2028\u2029/+*?$"][^/+*?$"]*|\/(?:[^/*+*?$"][^/+*?$"]*)?|\$/,
-    /[bc]?"(?:[^"\\]|\\[\s\S])*"/,
-    /b?'(?:\\(?:[^xu]|u[0-9a-fA-F]{4}|u\{[0-9a-fA-F][0-9a-fA-F_]*\}|x[0-9a-fA-F]{2})|[^\\'])'/,
-    seq(start, content, end)
-  );
+function macroRepetitionEnding($) {
+  return choice('?', seq(optional(field('separator', $.repetition_separator)), choice('+', '*')));
 }
 
 /**

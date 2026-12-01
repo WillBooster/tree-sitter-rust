@@ -248,12 +248,13 @@ test.each(['*', '+', '?'].flatMap((operator) => [true, false].map((matcher) => (
                   node.text,
                   node.startIndex,
                   node.endIndex,
+                  node.childForFieldName('separator')?.text ?? '',
                 ])
             ).toEqual(
               expected.map(([name, marker]) => {
                 start = text.indexOf('$(', start);
                 const end = text.slice(0, text.indexOf(marker!, start)).trimEnd().length;
-                const capture = [name, text.slice(start, end), start, end];
+                const capture = [name, text.slice(start, end), start, end, separator];
                 start = end;
                 return capture;
               })
