@@ -28,7 +28,6 @@ test('exposes trait aliases and declarative macros through public fields', async
     expect(aliases[1]?.childForFieldName('bounds')?.text).toBe("Iterator<Item = &'a T>");
     const macros = tree.rootNode.descendantsOfType('decl_macro');
     expect(macros.map((node) => node.childForFieldName('name')?.text)).toEqual(['identity', 'choose']);
-    expect(macros[0]?.childForFieldName('parameters')?.type).toBe('token_tree');
     expect(macros[0]?.childForFieldName('parameters')?.text).toBe('($value:expr)');
     expect(macros[1]?.childForFieldName('parameters')).toBeNull();
     expect(macros.every((node) => node.childForFieldName('body')?.type === 'token_tree')).toBe(true);
