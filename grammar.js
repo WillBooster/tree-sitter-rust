@@ -242,7 +242,7 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$.type_parameters, $._function_lifetime_parameter],
-    [$.higher_ranked_trait_bound, $.function_type],
+    [$._higher_ranked_callable_trait_bound, $.function_type],
     [$.trait_bounds, $._function_lifetime_parameter],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
@@ -480,7 +480,7 @@ module.exports = grammar({
 
     attribute_item: ($) =>
       choice(
-        seq('#', $._attribute_brackets),
+        seq('#', repeat($._misplaced_attribute_doc), $._attribute_brackets),
         alias($._outer_line_comment, $.line_comment),
         alias($._outer_block_comment, $.block_comment)
       ),
@@ -494,7 +494,8 @@ module.exports = grammar({
     _orphan_doc_attribute: ($) =>
       choice(alias($._orphan_line_comment, $.line_comment), alias($._orphan_block_comment, $.block_comment)),
 
-    inner_attribute_item: ($) => seq('#', '!', $._attribute_brackets),
+    inner_attribute_item: ($) =>
+      seq('#', repeat($._misplaced_attribute_doc), '!', repeat($._misplaced_attribute_doc), $._attribute_brackets),
 
     _attribute_brackets: ($) =>
       seq('[', repeat($._misplaced_attribute_doc), $.attribute, repeat($._misplaced_attribute_doc), ']'),
@@ -829,7 +830,13 @@ module.exports = grammar({
       ),
 
     trait_alias_bounds: ($) =>
-      seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+')),
+      seq(
+        sepBy1(
+          '+',
+          choice($._type, $.lifetime, $.higher_ranked_trait_bound, alias($._grouped_callable_trait_bound, $.tuple_type))
+        ),
+        optional('+')
+      ),
 
     associated_type: ($) => associatedType($),
 
@@ -837,17 +844,36 @@ module.exports = grammar({
 
     trait_bounds: ($) =>
       prec.right(
-        seq(':', optional(seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+'))))
+        seq(
+          ':',
+          optional(
+            seq(
+              sepBy1(
+                '+',
+                choice(
+                  $._type,
+                  $.lifetime,
+                  $.higher_ranked_trait_bound,
+                  alias($._grouped_callable_trait_bound, $.tuple_type)
+                )
+              ),
+              optional('+')
+            )
+          )
+        )
       ),
 
     higher_ranked_trait_bound: ($) =>
-      prec.dynamic(
-        1,
-        seq(
-          'for',
-          field('type_parameters', $.type_parameters),
-          field('type', choice(prec.dynamic(3, alias($._callable_trait_type, $.function_type)), $._type))
-        )
+      choice(
+        prec.dynamic(4, $._higher_ranked_callable_trait_bound),
+        prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type)))
+      ),
+
+    _higher_ranked_callable_trait_bound: ($) =>
+      seq(
+        'for',
+        field('type_parameters', $.type_parameters),
+        field('type', alias($._callable_trait_type, $.function_type))
       ),
 
     removed_trait_bound: ($) => seq('?', $._type),
@@ -1027,6 +1053,19 @@ module.exports = grammar({
 
     tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
+    _grouped_callable_trait_bound: ($) =>
+      prec.dynamic(
+        4,
+        seq(
+          '(',
+          choice(
+            alias($._higher_ranked_callable_trait_bound, $.higher_ranked_trait_bound),
+            alias($._grouped_callable_trait_bound, $.tuple_type)
+          ),
+          ')'
+        )
+      ),
+
     unit_type: () => seq('(', ')'),
 
     generic_function: ($) =>
@@ -1088,14 +1127,31 @@ module.exports = grammar({
         seq(
           choice($.lifetime, $._type, $.use_bounds),
           '+',
-          choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound))
+          choice(
+            $.lifetime,
+            $._type,
+            $.use_bounds,
+            prec.dynamic(-2, $.higher_ranked_trait_bound),
+            alias($._grouped_callable_trait_bound, $.tuple_type)
+          )
         )
       ),
 
     _trailing_bounded_type: ($) =>
       seq(
         choice($.dynamic_type, $.abstract_type),
-        repeat(seq('+', choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound)))),
+        repeat(
+          seq(
+            '+',
+            choice(
+              $.lifetime,
+              $._type,
+              $.use_bounds,
+              prec.dynamic(-2, $.higher_ranked_trait_bound),
+              alias($._grouped_callable_trait_bound, $.tuple_type)
+            )
+          )
+        ),
         alias(sym('_trailing_type_bound_plus'), '+')
       ),
 
@@ -1183,7 +1239,8 @@ module.exports = grammar({
             $.generic_type,
             alias($._generic_type_turbofish, $.generic_type),
             $.function_type,
-            $.tuple_type
+            $.tuple_type,
+            alias($._grouped_callable_trait_bound, $.tuple_type)
           )
         )
       ),

@@ -4903,6 +4903,10 @@
         {
           "type": "_type",
           "named": true
+        },
+        {
+          "type": "higher_ranked_trait_bound",
+          "named": true
         }
       ]
     }

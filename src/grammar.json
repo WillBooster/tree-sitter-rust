@@ -1698,6 +1698,13 @@
               "value": "#"
             },
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_misplaced_attribute_doc"
+              }
+            },
+            {
               "type": "SYMBOL",
               "name": "_attribute_brackets"
             }
@@ -1781,8 +1788,22 @@
           "value": "#"
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
+        },
+        {
           "type": "STRING",
           "value": "!"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_attribute_doc"
+          }
         },
         {
           "type": "SYMBOL",
@@ -4631,6 +4652,15 @@
                 {
                   "type": "SYMBOL",
                   "name": "higher_ranked_trait_bound"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_grouped_callable_trait_bound"
+                  },
+                  "named": true,
+                  "value": "tuple_type"
                 }
               ]
             },
@@ -4657,6 +4687,15 @@
                       {
                         "type": "SYMBOL",
                         "name": "higher_ranked_trait_bound"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_grouped_callable_trait_bound"
+                        },
+                        "named": true,
+                        "value": "tuple_type"
                       }
                     ]
                   }
@@ -4878,6 +4917,15 @@
                           {
                             "type": "SYMBOL",
                             "name": "higher_ranked_trait_bound"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_grouped_callable_trait_bound"
+                            },
+                            "named": true,
+                            "value": "tuple_type"
                           }
                         ]
                       },
@@ -4904,6 +4952,15 @@
                                 {
                                   "type": "SYMBOL",
                                   "name": "higher_ranked_trait_bound"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_grouped_callable_trait_bound"
+                                  },
+                                  "named": true,
+                                  "value": "tuple_type"
                                 }
                               ]
                             }
@@ -4935,51 +4992,76 @@
       }
     },
     "higher_ranked_trait_bound": {
-      "type": "PREC_DYNAMIC",
-      "value": 1,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "for"
-          },
-          {
-            "type": "FIELD",
-            "name": "type_parameters",
-            "content": {
-              "type": "SYMBOL",
-              "name": "type_parameters"
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "type",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": 3,
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_callable_trait_type"
-                    },
-                    "named": true,
-                    "value": "function_type"
-                  }
-                },
-                {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 4,
+          "content": {
+            "type": "SYMBOL",
+            "name": "_higher_ranked_callable_trait_bound"
+          }
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "for"
+              },
+              {
+                "type": "FIELD",
+                "name": "type_parameters",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "type_parameters"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "type",
+                "content": {
                   "type": "SYMBOL",
                   "name": "_type"
                 }
-              ]
-            }
+              }
+            ]
           }
-        ]
-      }
+        }
+      ]
+    },
+    "_higher_ranked_callable_trait_bound": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "FIELD",
+          "name": "type_parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_parameters"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_callable_trait_type"
+            },
+            "named": true,
+            "value": "function_type"
+          }
+        }
+      ]
     },
     "removed_trait_bound": {
       "type": "SEQ",
@@ -7770,6 +7852,46 @@
         }
       ]
     },
+    "_grouped_callable_trait_bound": {
+      "type": "PREC_DYNAMIC",
+      "value": 4,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "("
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_higher_ranked_callable_trait_bound"
+                },
+                "named": true,
+                "value": "higher_ranked_trait_bound"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_grouped_callable_trait_bound"
+                },
+                "named": true,
+                "value": "tuple_type"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": ")"
+          }
+        ]
+      }
+    },
     "unit_type": {
       "type": "SEQ",
       "members": [
@@ -8273,6 +8395,15 @@
                   "type": "SYMBOL",
                   "name": "higher_ranked_trait_bound"
                 }
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_grouped_callable_trait_bound"
+                },
+                "named": true,
+                "value": "tuple_type"
               }
             ]
           }
@@ -8326,6 +8457,15 @@
                       "type": "SYMBOL",
                       "name": "higher_ranked_trait_bound"
                     }
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_grouped_callable_trait_bound"
+                    },
+                    "named": true,
+                    "value": "tuple_type"
                   }
                 ]
               }
@@ -9343,6 +9483,15 @@
               {
                 "type": "SYMBOL",
                 "name": "tuple_type"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_grouped_callable_trait_bound"
+                },
+                "named": true,
+                "value": "tuple_type"
               }
             ]
           }
@@ -17013,7 +17162,7 @@
       "_function_lifetime_parameter"
     ],
     [
-      "higher_ranked_trait_bound",
+      "_higher_ranked_callable_trait_bound",
       "function_type"
     ],
     [
