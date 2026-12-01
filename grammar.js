@@ -238,6 +238,14 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$._bound_path, $.dynamic_type],
+    [$._bound_return_function, $.function_type],
+    [$._bound_return_type, $._type],
+    [$._callable_bound_path, $.function_type],
+    [$.trait_bounds, $._trait_bound],
+    [$.function_modifiers, $._modified_bound_path, $.modified_trait_bound],
+    [$._bound_path, $._type],
+    [$.trait_bounds, $._type_alias_bounds],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
     [$.tuple_expression, $._tuple_assignee_expression],
@@ -2096,7 +2104,7 @@ function attributableDeclaration($, constant, typeAlias = $.type_item, typeDecla
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | '_type_alias_bounds' | 'trait_bounds' | 'where_clause'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
  */
 function associatedType($, modifier = []) {
@@ -2106,7 +2114,7 @@ function associatedType($, modifier = []) {
     'type',
     field('name', $._type_identifier),
     field('type_parameters', optional($.type_parameters)),
-    field('bounds', optional(alias($._type_alias_bounds, $.trait_bounds))),
+    field('bounds', optional($.trait_bounds)),
     optional($.where_clause),
     ';'
   );

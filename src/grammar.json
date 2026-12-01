@@ -4545,13 +4545,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_type_alias_bounds"
-                },
-                "named": true,
-                "value": "trait_bounds"
+                "type": "SYMBOL",
+                "name": "trait_bounds"
               },
               {
                 "type": "BLANK"
@@ -4639,13 +4634,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_type_alias_bounds"
-                },
-                "named": true,
-                "value": "trait_bounds"
+                "type": "SYMBOL",
+                "name": "trait_bounds"
               },
               {
                 "type": "BLANK"
@@ -16884,6 +16874,39 @@
     }
   ],
   "conflicts": [
+    [
+      "_bound_path",
+      "dynamic_type"
+    ],
+    [
+      "_bound_return_function",
+      "function_type"
+    ],
+    [
+      "_bound_return_type",
+      "_type"
+    ],
+    [
+      "_callable_bound_path",
+      "function_type"
+    ],
+    [
+      "trait_bounds",
+      "_trait_bound"
+    ],
+    [
+      "function_modifiers",
+      "_modified_bound_path",
+      "modified_trait_bound"
+    ],
+    [
+      "_bound_path",
+      "_type"
+    ],
+    [
+      "trait_bounds",
+      "_type_alias_bounds"
+    ],
     [
       "break_expression"
     ],
