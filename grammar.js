@@ -788,7 +788,28 @@ module.exports = grammar({
     trait_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._trait_bound), optional('+'))))),
 
     _trait_bound: ($) =>
-      choice($._type, $.lifetime, $.higher_ranked_trait_bound, seq('(', $.higher_ranked_trait_bound, ')')),
+      choice(
+        $._type,
+        $.lifetime,
+        $.higher_ranked_trait_bound,
+        seq('(', alias($._ranked_trait_path, $.higher_ranked_trait_bound), ')')
+      ),
+
+    _ranked_trait_path: ($) =>
+      seq(
+        'for',
+        field('type_parameters', $.type_parameters),
+        field(
+          'type',
+          choice(
+            $._type_identifier_in_type_position,
+            $.scoped_type_identifier,
+            $.generic_type,
+            alias($._generic_type_turbofish, $.generic_type),
+            $.function_type
+          )
+        )
+      ),
 
     higher_ranked_trait_bound: ($) =>
       prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type))),

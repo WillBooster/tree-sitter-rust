@@ -4711,14 +4711,70 @@
               "value": "("
             },
             {
-              "type": "SYMBOL",
-              "name": "higher_ranked_trait_bound"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_ranked_trait_path"
+              },
+              "named": true,
+              "value": "higher_ranked_trait_bound"
             },
             {
               "type": "STRING",
               "value": ")"
             }
           ]
+        }
+      ]
+    },
+    "_ranked_trait_path": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "FIELD",
+          "name": "type_parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_parameters"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_type_identifier_in_type_position"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "scoped_type_identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "generic_type"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_generic_type_turbofish"
+                },
+                "named": true,
+                "value": "generic_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "function_type"
+              }
+            ]
+          }
         }
       ]
     },
