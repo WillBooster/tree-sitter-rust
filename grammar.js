@@ -368,7 +368,7 @@ module.exports = grammar({
       prec(1, seq(field('name', $._macro_metavariable), ':', field('type', $.fragment_specifier))),
 
     token_repetition_pattern: ($) =>
-      prec.dynamic(2, seq('$', '(', repeat($._token_pattern), ')', macroRepetitionEnding($))),
+      prec.dynamic(2, seq('$', '(', repeat($._token_pattern), ')', macroRepetitionEnding($.repetition_separator))),
 
     repetition_separator: ($) =>
       choice(
@@ -405,7 +405,23 @@ module.exports = grammar({
     token_tree: ($) =>
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), seq('{', repeat($._tokens), '}')),
 
-    token_repetition: ($) => prec.dynamic(2, seq('$', '(', repeat($._tokens), ')', macroRepetitionEnding($))),
+    token_repetition: ($) =>
+      prec.dynamic(
+        2,
+        seq(
+          '$',
+          '(',
+          repeat($._tokens),
+          ')',
+          macroRepetitionEnding(
+            choice(
+              $.repetition_separator,
+              alias($._outer_line_comment, $.line_comment),
+              alias($._outer_block_comment, $.block_comment)
+            )
+          )
+        )
+      ),
 
     _non_special_token: ($) =>
       choice(
@@ -2067,10 +2083,10 @@ function typeItem($, modifier = []) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'repetition_separator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} separator
  */
-function macroRepetitionEnding($) {
-  return choice('?', seq(optional(field('separator', $.repetition_separator)), choice('+', '*')));
+function macroRepetitionEnding(separator) {
+  return choice('?', seq(optional(field('separator', separator)), choice('+', '*')));
 }
 
 /**

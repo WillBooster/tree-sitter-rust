@@ -313,6 +313,29 @@ test('preserves repetition separators and following comments', async () => {
   }
 });
 
+test('exposes documentation emitted between transcriber iterations', async () => {
+  await Parser.init();
+  const language = await Language.load('tree-sitter-rust.wasm');
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const comment of ['/** docs */', '/// docs\n']) {
+      const source = `macro_rules! document { ($($name:ident),+) => { $(pub struct $name;) ${comment} + }; } document!(A, B);`;
+      checkParse(parser, source, (text, tree) => {
+        expect(tree.rootNode.hasError).toBe(false);
+        const separator = tree.rootNode.descendantsOfType('token_repetition')[0]!.childForFieldName('separator')!;
+        const start = text.indexOf(comment);
+        expect([separator.text, separator.startIndex, separator.endIndex]).toEqual([
+          comment,
+          start,
+          start + comment.length,
+        ]);
+      });
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 function checkMacroRulesInvocations(_source: string, tree: Tree): void {
   const captures = sortTaggedNodes([
     ...fieldNodes(tree.rootNode, 'macro_definition', 'name', 'identifier').map((node) => ({

@@ -4271,6 +4271,14 @@
         "required": false,
         "types": [
           {
+            "type": "block_comment",
+            "named": true
+          },
+          {
+            "type": "line_comment",
+            "named": true
+          },
+          {
             "type": "repetition_separator",
             "named": true
           }

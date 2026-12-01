@@ -1345,8 +1345,31 @@
                         "type": "FIELD",
                         "name": "separator",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "repetition_separator"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "repetition_separator"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_outer_line_comment"
+                              },
+                              "named": true,
+                              "value": "line_comment"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_outer_block_comment"
+                              },
+                              "named": true,
+                              "value": "block_comment"
+                            }
+                          ]
                         }
                       },
                       {
