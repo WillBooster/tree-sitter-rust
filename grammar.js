@@ -2067,7 +2067,7 @@ function constItem($, name, modifier = []) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'where_clause' | '_type'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause' | '_type'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
  */
 function typeItem($, modifier = []) {
@@ -2077,6 +2077,7 @@ function typeItem($, modifier = []) {
     'type',
     field('name', $._type_identifier),
     field('type_parameters', optional($.type_parameters)),
+    field('bounds', optional($.trait_bounds)),
     optional($.where_clause),
     '=',
     field('type', $._type),

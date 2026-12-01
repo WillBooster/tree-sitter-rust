@@ -1194,3 +1194,34 @@ fn conditions(f16: bool, u8: bool, f128: [u8; 1], x: ()) {
             (identifier))))
       (expression_statement
         (block)))))
+
+================================================================================
+Bounded type alias definitions
+================================================================================
+
+#[cfg(any())]
+type Alias<T>: Copy where T: Copy = T;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (attributed_declaration
+    (attribute_item
+      (attribute
+        (identifier)
+        (token_tree
+          (identifier)
+          (token_tree))))
+    (type_item
+      (type_identifier)
+      (type_parameters
+        (type_parameter
+          (type_identifier)))
+      (trait_bounds
+        (type_identifier))
+      (where_clause
+        (where_predicate
+          (type_identifier)
+          (trait_bounds
+            (type_identifier))))
+      (type_identifier))))
