@@ -61,13 +61,18 @@ test.each(
   }
 });
 
-test('requires a complete higher-ranked bound', () => {
+test('requires a well-formed higher-ranked bound', () => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const source of [
       "type Object = dyn Send + for<'a>;",
       "type Object = dyn Send + for<'a Trait<'a>;",
       "#[cfg(any())] type Object = dyn for<'static: Copy> Fn();",
+      "#[cfg(any())] type Object = dyn Send + ((for<#[allow(unused)] 'a> Fn(&'a str)));",
+      "#[cfg(any())] fn f() -> impl ((for<#[allow(unused)] 'a> Fn(&'a str))) {}",
+      "#[cfg(any())] fn f<T: ((for<#[allow(unused)] 'a> Fn(&'a str)))>() {}",
+      "#[cfg(any())] type Object = dyn async for<#[allow(unused)] 'a> Fn(&'a str);",
+      "#[cfg(any())] fn f<T: ?for<#[allow(unused)] 'a> Fn(&'a str)>() {}",
     ]) {
       const tree = parser.parse(source)!;
       try {

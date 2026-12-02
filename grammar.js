@@ -255,7 +255,6 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$._higher_ranked_callable_trait_bound, $.function_type],
     [$._higher_ranked_lifetime_parameter, $._function_lifetime_parameter],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
@@ -795,28 +794,31 @@ module.exports = grammar({
       seq(
         field(
           'left',
-          choice(
-            $.lifetime,
-            $._type_identifier_in_type_position,
-            $.scoped_type_identifier,
-            $.generic_type,
-            alias($._generic_type_turbofish, $.generic_type),
-            $.reference_type,
-            $.pointer_type,
-            $.tuple_type,
-            $.unit_type,
-            $.function_type,
-            $.dynamic_type,
-            $.bounded_type,
-            alias($._trailing_bounded_type, $.bounded_type),
-            $.macro_invocation,
-            $.never_type,
-            $.array_type,
-            $.higher_ranked_trait_bound,
-            alias(choice(...primitiveTypes), sym('primitive_type'))
-          )
+          choice($.lifetime, $._where_predicate_type, alias($._higher_ranked_where_type, $.higher_ranked_trait_bound))
         ),
         field('bounds', $.trait_bounds)
+      ),
+
+    _higher_ranked_where_type: ($) => seq($._higher_ranked_binder, field('type', $._where_predicate_type)),
+
+    _where_predicate_type: ($) =>
+      choice(
+        $._type_identifier_in_type_position,
+        $.scoped_type_identifier,
+        $.generic_type,
+        alias($._generic_type_turbofish, $.generic_type),
+        $.reference_type,
+        $.pointer_type,
+        $.tuple_type,
+        $.unit_type,
+        $.function_type,
+        $.dynamic_type,
+        $.bounded_type,
+        alias($._trailing_bounded_type, $.bounded_type),
+        $.macro_invocation,
+        $.never_type,
+        $.array_type,
+        alias(choice(...primitiveTypes), sym('primitive_type'))
       ),
 
     impl_item: ($) =>
@@ -873,58 +875,60 @@ module.exports = grammar({
         ';'
       ),
 
-    trait_alias_bounds: ($) =>
-      seq(
-        sepBy1(
-          '+',
-          choice($._type, $.lifetime, $.higher_ranked_trait_bound, alias($._grouped_callable_trait_bound, $.tuple_type))
-        ),
-        optional('+')
-      ),
+    trait_alias_bounds: ($) => seq(sepBy1('+', $._bound), optional('+')),
 
     associated_type: ($) => associatedType($),
 
     _associated_type_declaration: ($) => associatedType($, [optional('default')]),
 
-    trait_bounds: ($) =>
-      prec.right(
-        seq(
-          ':',
-          optional(
-            seq(
-              sepBy1(
-                '+',
-                choice(
-                  $._type,
-                  $.lifetime,
-                  $.higher_ranked_trait_bound,
-                  alias($._grouped_callable_trait_bound, $.tuple_type)
-                )
-              ),
-              optional('+')
-            )
-          )
-        )
-      ),
+    trait_bounds: ($) => prec.right(seq(':', optional(seq(sepBy1('+', $._bound), optional('+'))))),
 
-    higher_ranked_trait_bound: ($) =>
+    _bound: ($) => choice($.lifetime, $.use_bounds, $._trait_bound),
+
+    _trait_bound: ($) => choice($._ungrouped_trait_bound, alias($._grouped_trait_bound, $.tuple_type)),
+
+    _grouped_trait_bound: ($) => seq('(', $._ungrouped_trait_bound, ')'),
+
+    _ungrouped_trait_bound: ($) => choice($._unquantified_trait_bound, $.higher_ranked_trait_bound),
+
+    _unquantified_trait_bound: ($) => choice($._quantified_trait_path, $.removed_trait_bound),
+
+    _quantified_trait_path: ($) => choice($._trait_path, $.modified_trait_bound),
+
+    _trait_path: ($) => choice($._nonprimitive_trait_path, alias(choice(...primitiveTypes), sym('primitive_type'))),
+
+    _nonprimitive_trait_path: ($) =>
       choice(
-        prec.dynamic(4, $._higher_ranked_callable_trait_bound),
-        prec.dynamic(1, seq($._higher_ranked_binder, field('type', $._type)))
+        $._type_identifier_in_type_position,
+        $.scoped_type_identifier,
+        $.generic_type,
+        alias($._generic_type_turbofish, $.generic_type),
+        alias($._callable_trait_type, $.function_type)
       ),
 
-    _higher_ranked_callable_trait_bound: ($) =>
-      seq($._higher_ranked_binder, field('type', alias($._callable_trait_type, $.function_type))),
+    _initial_trait_bound: ($) =>
+      choice(
+        $._nonprimitive_trait_path,
+        alias(choice(...primitiveTypes), sym('type_identifier')),
+        $.removed_trait_bound,
+        $.modified_trait_bound,
+        alias($._grouped_trait_bound, $.tuple_type)
+      ),
+
+    higher_ranked_trait_bound: ($) => seq($._higher_ranked_binder, field('type', $._quantified_trait_path)),
 
     _higher_ranked_binder: ($) =>
       higherRankedBinder($, field('type_parameters', alias($._higher_ranked_type_parameters, $.type_parameters))),
 
-    removed_trait_bound: ($) => seq('?', $._type),
+    removed_trait_bound: ($) => seq('?', $._trait_path),
 
     modified_trait_bound: ($) =>
       prec.dynamic(
         -1,
-        seq(choice('const', seq('~', 'const'), seq('[', 'const', ']'), 'async'), field('type', $._type))
+        seq(
+          choice(seq(choice('const', seq('~', 'const'), seq('[', 'const', ']')), optional('async')), 'async'),
+          field('type', $._trait_path)
+        )
       ),
 
     type_parameters: ($) =>
@@ -1159,19 +1163,6 @@ module.exports = grammar({
 
     tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
-    _grouped_callable_trait_bound: ($) =>
-      prec.dynamic(
-        4,
-        seq(
-          '(',
-          choice(
-            alias($._higher_ranked_callable_trait_bound, $.higher_ranked_trait_bound),
-            alias($._grouped_callable_trait_bound, $.tuple_type)
-          ),
-          ')'
-        )
-      ),
-
     unit_type: () => seq('(', ')'),
 
     generic_function: ($) =>
@@ -1227,37 +1218,12 @@ module.exports = grammar({
         field('type_arguments', $.type_arguments)
       ),
 
-    bounded_type: ($) =>
-      prec.left(
-        -1,
-        seq(
-          choice($.lifetime, $._type, $.use_bounds),
-          '+',
-          choice(
-            $.lifetime,
-            $._type,
-            $.use_bounds,
-            prec.dynamic(-2, $.higher_ranked_trait_bound),
-            alias($._grouped_callable_trait_bound, $.tuple_type)
-          )
-        )
-      ),
+    bounded_type: ($) => prec.left(-1, seq(choice($.lifetime, $._type, $.use_bounds), '+', $._bound)),
 
     _trailing_bounded_type: ($) =>
       seq(
         choice($.dynamic_type, $.abstract_type),
-        repeat(
-          seq(
-            '+',
-            choice(
-              $.lifetime,
-              $._type,
-              $.use_bounds,
-              prec.dynamic(-2, $.higher_ranked_trait_bound),
-              alias($._grouped_callable_trait_bound, $.tuple_type)
-            )
-          )
-        ),
+        repeat(seq('+', $._bound)),
         alias(sym('_trailing_type_bound_plus'), '+')
       ),
 
@@ -1309,47 +1275,23 @@ module.exports = grammar({
     abstract_type: ($) =>
       seq(
         'impl',
-        optional(prec.dynamic(1, higherRankedBinder($, alias($._higher_ranked_type_parameters, $.type_parameters)))),
-        field(
-          'trait',
-          prec(
-            1,
-            choice(
-              $._type_identifier_in_type_position,
-              alias(choice(...primitiveTypes), sym('type_identifier')),
-              $.scoped_type_identifier,
-              $.removed_trait_bound,
-              $.modified_trait_bound,
-              $.generic_type,
-              alias($._generic_type_turbofish, $.generic_type),
-              $.function_type,
-              $.tuple_type,
-              alias($._grouped_callable_trait_bound, $.tuple_type),
-              $.bounded_type
-            )
+        choice(
+          field('trait', prec(1, choice($._initial_trait_bound, alias($._lifetime_first_impl_bounds, $.bounded_type)))),
+          seq(
+            higherRankedBinder($, alias($._higher_ranked_type_parameters, $.type_parameters)),
+            field('trait', prec(1, $._quantified_trait_path))
           )
         )
       ),
+
+    _lifetime_first_impl_bounds: ($) =>
+      prec.left(-1, seq(choice($.lifetime, alias($._lifetime_first_impl_bounds, $.bounded_type)), '+', $._bound)),
 
     dynamic_type: ($) =>
       seq(
         'dyn',
         repeat(seq($.lifetime, '+')),
-        field(
-          'trait',
-          choice(
-            $.higher_ranked_trait_bound,
-            $.modified_trait_bound,
-            $._type_identifier_in_type_position,
-            alias(choice(...primitiveTypes), sym('type_identifier')),
-            $.scoped_type_identifier,
-            $.generic_type,
-            alias($._generic_type_turbofish, $.generic_type),
-            $.function_type,
-            $.tuple_type,
-            alias($._grouped_callable_trait_bound, $.tuple_type)
-          )
-        )
+        field('trait', choice($._initial_trait_bound, $.higher_ranked_trait_bound))
       ),
 
     mutable_specifier: () => 'mut',
