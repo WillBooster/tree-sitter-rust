@@ -162,6 +162,10 @@
         "named": true
       },
       {
+        "type": "edition_dependent_expression",
+        "named": true
+      },
+      {
         "type": "field_expression",
         "named": true
       },
@@ -1896,6 +1900,21 @@
       "types": [
         {
           "type": "lifetime",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "edition_dependent_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "closure_expression",
           "named": true
         }
       ]

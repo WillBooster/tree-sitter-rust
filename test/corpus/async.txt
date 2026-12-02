@@ -97,9 +97,10 @@ let _ = async || ();
 
 (source_file
   (let_declaration
-    (closure_expression
-      (closure_parameters)
-      (unit_expression))))
+    (edition_dependent_expression
+      (closure_expression
+        (closure_parameters)
+        (unit_expression)))))
 
 ================================================================================
 Async move async move closure
@@ -161,3 +162,70 @@ gen move {}
   (expression_statement
     (gen_block
       (block))))
+
+================================================================================
+Async pipe expressions across Rust editions
+================================================================================
+
+fn flags(async: bool, x: bool, y: bool) {
+    let _ = async || y || false;
+    let _ = async |x| y | true;
+    let _ = async | x;
+}
+
+fn closures() {
+    let _ = async move || true;
+    let _ = async |x: bool| !x;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (block
+      (let_declaration
+        (edition_dependent_expression
+          (closure_expression
+            (closure_parameters)
+            (binary_expression
+              (identifier)
+              (boolean_literal)))))
+      (let_declaration
+        (edition_dependent_expression
+          (closure_expression
+            (closure_parameters
+              (identifier))
+            (binary_expression
+              (identifier)
+              (boolean_literal)))))
+      (let_declaration
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (closure_expression
+          (closure_parameters)
+          (boolean_literal)))
+      (let_declaration
+        (closure_expression
+          (closure_parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (unary_expression
+            (identifier)))))))

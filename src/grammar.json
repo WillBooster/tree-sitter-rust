@@ -12192,6 +12192,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "edition_dependent_expression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "_postfix_operand"
         }
       ]
@@ -16353,6 +16357,92 @@
         }
       ]
     },
+    "edition_dependent_expression": {
+      "type": "PREC_DYNAMIC",
+      "value": 2,
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_ambiguous_async_closure"
+        },
+        "named": true,
+        "value": "closure_expression"
+      }
+    },
+    "_ambiguous_async_closure": {
+      "type": "PREC",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_ambiguous_async_head"
+          },
+          {
+            "type": "FIELD",
+            "name": "body",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_expression"
+            }
+          }
+        ]
+      }
+    },
+    "_ambiguous_async_head": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "STRING",
+            "value": "async"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_pipe_expression_parameters"
+            },
+            "named": true,
+            "value": "closure_parameters"
+          }
+        }
+      ]
+    },
+    "_pipe_expression_parameters": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "||"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "|"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "STRING",
+              "value": "|"
+            }
+          ]
+        }
+      ]
+    },
     "closure_expression": {
       "type": "PREC",
       "value": -1,
@@ -19953,6 +20043,19 @@
   ],
   "conflicts": [
     [
+      "_postfix_operand",
+      "_ambiguous_async_head",
+      "_closure_head"
+    ],
+    [
+      "_pipe_expression_parameters",
+      "_pattern"
+    ],
+    [
+      "_pipe_expression_parameters",
+      "closure_parameters"
+    ],
+    [
       "_bound_return_type",
       "_alias_bound_item"
     ],
@@ -19968,24 +20071,8 @@
       "_alias_bound_item"
     ],
     [
-      "_bound_return_type",
-      "_trailing_bounded_type"
-    ],
-    [
-      "_callable_bound_path",
-      "_bound_return_function"
-    ],
-    [
-      "_single_trait_bound",
-      "_bound_return_type"
-    ],
-    [
       "function_modifiers",
       "_modified_bound_path"
-    ],
-    [
-      "_bound_path",
-      "_bound_return_type"
     ],
     [
       "_bound_return_type",
@@ -20000,17 +20087,6 @@
       "_alias_type_binding"
     ],
     [
-      "_alias_scoped_type",
-      "visibility_modifier",
-      "return_type_notation",
-      "scoped_identifier",
-      "scoped_type_identifier"
-    ],
-    [
-      "visibility_modifier",
-      "return_type_notation"
-    ],
-    [
       "lifetime",
       "_lifetime_declaration"
     ],
@@ -20018,10 +20094,6 @@
       "_alias_scoped_type"
     ],
     [
-      "return_type_notation",
-      "remaining_field_pattern"
-    ],
-    [
       "_edition_bound_segment",
       "_alias_scoped_type",
       "scoped_identifier"
@@ -20053,11 +20125,6 @@
     [
       "_alias_scoped_type",
       "scoped_type_identifier"
-    ],
-    [
-      "_alias_parameters",
-      "unit_type",
-      "tuple_struct_pattern"
     ],
     [
       "_alias_parameters",
@@ -20080,10 +20147,6 @@
       "scoped_identifier"
     ],
     [
-      "_alias_parameters",
-      "unit_type"
-    ],
-    [
       "parameters",
       "_alias_parameters",
       "unit_type",
@@ -20109,10 +20172,6 @@
       "_pattern"
     ],
     [
-      "_bound_return_function",
-      "function_type"
-    ],
-    [
       "_bound_return_type",
       "_alias_type_arguments"
     ],
@@ -20129,10 +20188,6 @@
     [
       "type_arguments",
       "_alias_type_arguments"
-    ],
-    [
-      "_alias_delimited_type",
-      "_type"
     ],
     [
       "parameters",
@@ -20160,10 +20215,6 @@
     ],
     [
       "scoped_type_identifier"
-    ],
-    [
-      "_postfix_operand",
-      "_closure_head"
     ],
     [
       "_postfix_operand",

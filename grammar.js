@@ -247,29 +247,19 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$._postfix_operand, $._ambiguous_async_head, $._closure_head],
+    [$._pipe_expression_parameters, $._pattern],
+    [$._pipe_expression_parameters, $.closure_parameters],
     [$._bound_return_type, $._alias_bound_item],
     [$._ranked_trait_path, $.higher_ranked_trait_bound],
     [$._modified_bound_path, $.modified_trait_bound],
     [$._alias_bound_item],
-    [$._bound_return_type, $._trailing_bounded_type],
-    [$._callable_bound_path, $._bound_return_function],
-    [$._single_trait_bound, $._bound_return_type],
     [$.function_modifiers, $._modified_bound_path],
-    [$._bound_path, $._bound_return_type],
     [$._bound_return_type, $.self_parameter],
     [$._elided_type_arguments, $.remaining_field_pattern],
     [$.type_binding, $._alias_type_binding],
-    [
-      $._alias_scoped_type,
-      $.visibility_modifier,
-      $.return_type_notation,
-      $.scoped_identifier,
-      $.scoped_type_identifier,
-    ],
-    [$.visibility_modifier, $.return_type_notation],
     [$.lifetime, $._lifetime_declaration],
     [$._alias_scoped_type],
-    [$.return_type_notation, $.remaining_field_pattern],
     [$._edition_bound_segment, $._alias_scoped_type, $.scoped_identifier],
     [$._edition_bound_segment, $._alias_scoped_type, $.scoped_identifier, $.scoped_type_identifier],
     [$._edition_bound_segment, $._alias_scoped_type],
@@ -277,24 +267,20 @@ module.exports = grammar({
     [$._alias_scoped_type, $.scoped_identifier],
     [$._alias_scoped_type, $.scoped_identifier, $.scoped_type_identifier],
     [$._alias_scoped_type, $.scoped_type_identifier],
-    [$._alias_parameters, $.unit_type, $.tuple_struct_pattern],
     [$._alias_parameters, $.tuple_struct_pattern],
     [$._bound_path, $._pattern],
     [$._bound_return_dynamic, $.dynamic_type],
     [$._bound_return_type, $._pattern],
     [$._edition_bound_segment, $.scoped_identifier],
-    [$._alias_parameters, $.unit_type],
     [$.parameters, $._alias_parameters, $.unit_type, $.tuple_struct_pattern],
     [$.parameters, $._alias_parameters, $.tuple_struct_pattern],
     [$._bound_path, $._type, $._pattern],
     [$._bound_path, $.dynamic_type],
     [$._bound_return_type, $._type, $._pattern],
-    [$._bound_return_function, $.function_type],
     [$._bound_return_type, $._alias_type_arguments],
     [$.parameters, $._alias_parameters, $.unit_type],
     [$._bound_return_type, $.type_arguments, $._alias_type_arguments],
     [$.type_arguments, $._alias_type_arguments],
-    [$._alias_delimited_type, $._type],
     [$.parameters, $._alias_parameters],
     [$._bound_return_type, $._type],
     [$._bound_return_type, $._bound_return_reference],
@@ -302,7 +288,6 @@ module.exports = grammar({
     [$._edition_bound_segment, $.scoped_type_identifier],
     [$.scoped_identifier],
     [$.scoped_type_identifier],
-    [$._postfix_operand, $._closure_head],
     [$._postfix_operand, $.async_block],
     [$._closure_head, $._pattern],
     [$.never_type, $.macro_invocation],
@@ -1363,6 +1348,7 @@ module.exports = grammar({
         $.yield_expression,
         $.break_expression,
         $.closure_expression,
+        $.edition_dependent_expression,
         $._postfix_operand
       ),
 
@@ -1811,6 +1797,15 @@ module.exports = grammar({
       ),
 
     const_block: ($) => seq('const', field('body', $.block)),
+
+    edition_dependent_expression: ($) => prec.dynamic(2, alias($._ambiguous_async_closure, $.closure_expression)),
+
+    _ambiguous_async_closure: ($) => prec(PREC.closure, seq($._ambiguous_async_head, field('body', $._expression))),
+
+    _ambiguous_async_head: ($) =>
+      seq(prec.dynamic(1, 'async'), field('parameters', alias($._pipe_expression_parameters, $.closure_parameters))),
+
+    _pipe_expression_parameters: ($) => choice('||', seq('|', $.identifier, '|')),
 
     closure_expression: ($) =>
       prec(

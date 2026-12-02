@@ -179,16 +179,18 @@ fn use_callbacks() { accept(async || {}); opaque(async || {}); }
         (call_expression
           function: (identifier)
           arguments: (arguments
-            (closure_expression
-              parameters: (closure_parameters)
-              body: (block)))))
+            (edition_dependent_expression
+              (closure_expression
+                parameters: (closure_parameters)
+                body: (block))))))
       (expression_statement
         (call_expression
           function: (identifier)
           arguments: (arguments
-            (closure_expression
-              parameters: (closure_parameters)
-              body: (block))))))))
+            (edition_dependent_expression
+              (closure_expression
+                parameters: (closure_parameters)
+                body: (block)))))))))
 
 ==================
 Function-type modifier recovery
