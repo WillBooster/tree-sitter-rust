@@ -219,6 +219,11 @@ module.exports = grammar({
     sym('shebang'),
     sym('_break_before_brace'),
     sym('_macro_escaped_dollar_prefix'),
+    sym('_higher_ranked_binder_open'),
+    sym('_higher_ranked_binder_close'),
+    // These context markers only make their validity visible to the scanner.
+    sym('_macro_inner_doc_context'),
+    sym('_leading_inner_doc_context'),
   ],
 
   supertypes: ($) => [
@@ -463,6 +468,7 @@ module.exports = grammar({
       choice(
         alias($._outer_line_comment, $.line_comment),
         alias($._outer_block_comment, $.block_comment),
+        sym('_macro_inner_doc_context'),
         $._literal,
         reserved('token_tree', $.identifier),
         $.mutable_specifier,
@@ -594,10 +600,16 @@ module.exports = grammar({
         choice(';', field('body', alias($._foreign_declaration_list, $.declaration_list)))
       ),
 
-    declaration_list: ($) => seq('{', repeat($._declaration_statement), '}'),
+    declaration_list: ($) =>
+      seq('{', optional(sym('_leading_inner_doc_context')), repeat($._declaration_statement), '}'),
 
     _associated_declaration_list: ($) =>
-      seq('{', repeat(alias($._associated_declaration_statement, $._declaration_statement)), '}'),
+      seq(
+        '{',
+        optional(sym('_leading_inner_doc_context')),
+        repeat(alias($._associated_declaration_statement, $._declaration_statement)),
+        '}'
+      ),
 
     // The scanner never emits `_foreign_declaration_context`: its validity enables the zero-width
     // `_foreign_declaration_start` required by qualified extern items. Keep this context marker so `safe` remains
@@ -605,6 +617,7 @@ module.exports = grammar({
     _foreign_declaration_list: ($) =>
       seq(
         '{',
+        optional(sym('_leading_inner_doc_context')),
         repeat(
           seq(
             optional(sym('_foreign_declaration_context')),
@@ -931,7 +944,15 @@ module.exports = grammar({
         )
       ),
 
-    _higher_ranked_type_parameters: ($) => prec(1, seq('<', optional($._higher_ranked_type_parameter_list), '>')),
+    _higher_ranked_type_parameters: ($) =>
+      prec(
+        1,
+        seq(
+          alias(sym('_higher_ranked_binder_open'), '<'),
+          optional($._higher_ranked_type_parameter_list),
+          alias(sym('_higher_ranked_binder_close'), '>')
+        )
+      ),
 
     _higher_ranked_type_parameter_list: ($) =>
       choice(
@@ -1044,9 +1065,9 @@ module.exports = grammar({
         seq(
           'for',
           repeat($._misplaced_lifetime_doc),
-          '<',
+          alias(sym('_higher_ranked_binder_open'), '<'),
           optional($._function_lifetime_list),
-          '>',
+          alias(sym('_higher_ranked_binder_close'), '>'),
           repeat($._misplaced_lifetime_doc)
         )
       ),
@@ -1719,7 +1740,13 @@ module.exports = grammar({
 
     match_expression: ($) => seq('match', field('value', $._expression), field('body', $.match_block)),
 
-    match_block: ($) => seq('{', optional(seq(repeat($.match_arm), alias($.last_match_arm, $.match_arm))), '}'),
+    match_block: ($) =>
+      seq(
+        '{',
+        optional(sym('_leading_inner_doc_context')),
+        optional(seq(repeat($.match_arm), alias($.last_match_arm, $.match_arm))),
+        '}'
+      ),
 
     match_arm: ($) =>
       prec.right(
@@ -1820,6 +1847,7 @@ module.exports = grammar({
       seq(
         optional(seq($.label, ':')),
         '{',
+        optional(sym('_leading_inner_doc_context')),
         repeat($._statement),
         optional($._expression),
         optional(alias($._orphan_doc_expression, $.attributed_expression)),

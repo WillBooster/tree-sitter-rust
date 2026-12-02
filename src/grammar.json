@@ -1613,6 +1613,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_macro_inner_doc_context"
+        },
+        {
+          "type": "SYMBOL",
           "name": "_literal"
         },
         {
@@ -2633,6 +2637,18 @@
           "value": "{"
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_leading_inner_doc_context"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
@@ -2651,6 +2667,18 @@
         {
           "type": "STRING",
           "value": "{"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_leading_inner_doc_context"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "REPEAT",
@@ -2676,6 +2704,18 @@
         {
           "type": "STRING",
           "value": "{"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_leading_inner_doc_context"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "REPEAT",
@@ -5687,7 +5727,12 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "STRING",
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_higher_ranked_binder_open"
+            },
+            "named": false,
             "value": "<"
           },
           {
@@ -5703,7 +5748,12 @@
             ]
           },
           {
-            "type": "STRING",
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_higher_ranked_binder_close"
+            },
+            "named": false,
             "value": ">"
           }
         ]
@@ -7961,7 +8011,12 @@
             }
           },
           {
-            "type": "STRING",
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_higher_ranked_binder_open"
+            },
+            "named": false,
             "value": "<"
           },
           {
@@ -7977,7 +8032,12 @@
             ]
           },
           {
-            "type": "STRING",
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_higher_ranked_binder_close"
+            },
+            "named": false,
             "value": ">"
           },
           {
@@ -14329,6 +14389,18 @@
           "type": "CHOICE",
           "members": [
             {
+              "type": "SYMBOL",
+              "name": "_leading_inner_doc_context"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
               "type": "SEQ",
               "members": [
                 {
@@ -15230,6 +15302,18 @@
         {
           "type": "STRING",
           "value": "{"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_leading_inner_doc_context"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "REPEAT",
@@ -18448,6 +18532,22 @@
     {
       "type": "SYMBOL",
       "name": "_macro_escaped_dollar_prefix"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_higher_ranked_binder_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_higher_ranked_binder_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_macro_inner_doc_context"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_leading_inner_doc_context"
     }
   ],
   "inline": [

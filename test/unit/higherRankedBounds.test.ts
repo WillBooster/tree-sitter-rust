@@ -76,3 +76,39 @@ test('requires a complete higher-ranked bound', () => {
     parser.delete();
   }
 });
+
+test.each([
+  {
+    declarations: "T = Vec<for<'b> fn(&'b u8)>, U = &/** misplaced */ u8",
+    attributes: '#[cfg(any())] ',
+    hasError: true,
+  },
+  {
+    declarations: '#[cfg(any())] const N: i32 = -/*! misplaced */ 1',
+    attributes: '',
+    hasError: true,
+  },
+  {
+    declarations: 'const N: usize = { /*! block docs */ 1 }, T = Vec</* ordinary */ u8>',
+    attributes: '#[cfg(any())] ',
+    hasError: false,
+  },
+  {
+    declarations: 'T = opaque! { //! raw macro docs\n u8 }',
+    attributes: '#[cfg(any())] ',
+    hasError: false,
+  },
+])(
+  'diagnoses unowned documentation inside binder declarations: $declarations',
+  ({ declarations, attributes, hasError }) => {
+    const parser = new Parser().setLanguage(language);
+    const tree = parser.parse(`${attributes}type Callback = for<${declarations}, 'a> fn(&'a str); fn following() {}`)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(hasError);
+      expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('following');
+    } finally {
+      tree.delete();
+      parser.delete();
+    }
+  }
+);
