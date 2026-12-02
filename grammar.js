@@ -1218,6 +1218,7 @@ module.exports = grammar({
           'name',
           choice($.identifier, $._reserved_identifier, alias(choice('async', 'dyn', ...primitiveTypes), $.identifier))
         ),
+        optional('::'),
         '(',
         '..',
         ')'
