@@ -2035,15 +2035,6 @@
           "name": "crate"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "STRING",
-            "value": "$crate"
-          },
-          "named": true,
-          "value": "metavariable"
-        },
-        {
           "type": "SEQ",
           "members": [
             {

@@ -765,10 +765,6 @@
           "named": true
         },
         {
-          "type": "metavariable",
-          "named": true
-        },
-        {
           "type": "scoped_identifier",
           "named": true
         },
@@ -3855,10 +3851,6 @@
           },
           {
             "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "metavariable",
             "named": true
           },
           {

@@ -539,7 +539,6 @@ module.exports = grammar({
         alias('Self', $.identifier),
         $.super,
         $.crate,
-        alias('$crate', $.metavariable),
         seq(choice(...forbiddenRawIdentifiers), $.attribute_path_identifier_required)
       ),
 
