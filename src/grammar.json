@@ -1415,13 +1415,8 @@
           "name": "token_repetition"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_spaced_metavariable"
-          },
-          "named": true,
-          "value": "metavariable"
+          "type": "SYMBOL",
+          "name": "_macro_metavariable"
         },
         {
           "type": "SYMBOL",
@@ -1438,21 +1433,22 @@
       ]
     },
     "_escaped_macro_dollar": {
-      "type": "PREC",
-      "value": 2,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "$"
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_macro_escaped_dollar_prefix"
           },
-          {
-            "type": "STRING",
-            "value": "$"
-          }
-        ]
-      }
+          "named": false,
+          "value": "$"
+        },
+        {
+          "type": "STRING",
+          "value": "$"
+        }
+      ]
     },
     "token_tree": {
       "type": "CHOICE",
@@ -16482,6 +16478,10 @@
     {
       "type": "SYMBOL",
       "name": "_break_before_brace"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_macro_escaped_dollar_prefix"
     }
   ],
   "inline": [

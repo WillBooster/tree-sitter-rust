@@ -215,6 +215,7 @@ module.exports = grammar({
     sym('_trailing_type_bound_plus'),
     sym('shebang'),
     sym('_break_before_brace'),
+    sym('_macro_escaped_dollar_prefix'),
   ],
 
   supertypes: ($) => [
@@ -435,13 +436,13 @@ module.exports = grammar({
       choice(
         $.token_tree,
         $.token_repetition,
-        alias($._spaced_metavariable, $.metavariable),
+        $._macro_metavariable,
         $._escaped_macro_dollar,
         '$',
         $._non_special_token
       ),
 
-    _escaped_macro_dollar: () => prec(2, seq('$', '$')),
+    _escaped_macro_dollar: () => seq(alias(sym('_macro_escaped_dollar_prefix'), '$'), '$'),
 
     token_tree: ($) =>
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), $._braced_macro_transcriber),
