@@ -929,6 +929,18 @@
           {
             "type": "_expression",
             "named": true
+          },
+          {
+            "type": "crate",
+            "named": true
+          },
+          {
+            "type": "negative_literal",
+            "named": true
+          },
+          {
+            "type": "super",
+            "named": true
           }
         ]
       }
@@ -1630,7 +1642,19 @@
             "named": true
           },
           {
+            "type": "attributed_expression",
+            "named": true
+          },
+          {
             "type": "block",
+            "named": true
+          },
+          {
+            "type": "const_block",
+            "named": true
+          },
+          {
+            "type": "crate",
             "named": true
           },
           {
@@ -1639,6 +1663,18 @@
           },
           {
             "type": "negative_literal",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
+            "named": true
+          },
+          {
+            "type": "unsafe_block",
             "named": true
           }
         ]
@@ -3444,11 +3480,11 @@
       "required": true,
       "types": [
         {
-          "type": "float_literal",
+          "type": "_literal",
           "named": true
         },
         {
-          "type": "integer_literal",
+          "type": "attributed_expression",
           "named": true
         }
       ]

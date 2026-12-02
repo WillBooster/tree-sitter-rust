@@ -974,6 +974,30 @@ module.exports = grammar({
 
     const_parameter: ($) => constParameter($),
 
+    _const_parameter_default: ($) =>
+      choice($._const_default_value, alias($._attributed_const_default, $.attributed_expression)),
+
+    _const_default_value: ($) =>
+      choice(
+        $.block,
+        $.unsafe_block,
+        $.const_block,
+        $.identifier,
+        alias('Self', $.identifier),
+        $.self,
+        $.crate,
+        $.super,
+        $._literal,
+        alias($._negative_const_default, $.negative_literal)
+      ),
+
+    _attributed_const_default: ($) => attributedConstDefault($, $._const_default_value),
+
+    _negative_const_default: ($) =>
+      seq('-', choice($._literal, alias($._attributed_const_default_literal, $.attributed_expression))),
+
+    _attributed_const_default_literal: ($) => attributedConstDefault($, $._literal),
+
     type_parameter: ($) => typeParameter($),
 
     lifetime_parameter: ($) => lifetimeParameter(alias($._lifetime_declaration, $.lifetime), optional($.trait_bounds)),
@@ -2207,7 +2231,7 @@ function leadingInnerAttributes($) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | '_type' | 'block' | '_literal' | 'negative_literal'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | '_type' | '_const_parameter_default'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} docs
  */
 function constParameter($, docs = []) {
@@ -2219,8 +2243,16 @@ function constParameter($, docs = []) {
     ':',
     ...docs,
     field('type', $._type),
-    optional(seq(...docs, '=', ...docs, field('value', choice($.block, $.identifier, $._literal, $.negative_literal))))
+    optional(seq(...docs, '=', ...docs, field('value', $._const_parameter_default)))
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_outer_attributes'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} value
+ */
+function attributedConstDefault($, value) {
+  return seq($._outer_attributes, field('value', value));
 }
 
 /**

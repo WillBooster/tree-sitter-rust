@@ -112,3 +112,29 @@ test.each([
     }
   }
 );
+
+test('retains attributes on restricted const defaults in higher-ranked binders', () => {
+  const parser = new Parser().setLanguage(language);
+  const source = `#[cfg(any())] type Callable = dyn for<const N: usize = /** size */ { 0 }> Fn();
+#[cfg(any())] type Pointer = for<const N: i32 = #[allow(unused)] -/** literal */ 1> fn();
+#[cfg(any())] type Invalid = for<const N: i32 = #[allow(unused)] 1 + 2> fn();`;
+  const tree = parser.parse(source)!;
+  try {
+    const aliases = tree.rootNode.descendantsOfType('type_item');
+    expect(aliases.map((alias) => alias.hasError)).toEqual([false, false, true]);
+    const defaults = aliases
+      .slice(0, 2)
+      .map((alias) => alias.descendantsOfType('const_parameter')[0]?.childForFieldName('value'));
+    expect(defaults.map((node) => node?.type)).toEqual(['attributed_expression', 'attributed_expression']);
+    expect(defaults[0]?.childForFieldName('value')?.text).toBe('{ 0 }');
+    expect(
+      defaults[1]
+        ?.childForFieldName('value')
+        ?.descendantsOfType('attributed_expression')
+        .map((node) => node.childForFieldName('value')?.text)
+    ).toEqual(['1']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
