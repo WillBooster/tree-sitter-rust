@@ -230,8 +230,8 @@ macro_rules! o_O {
 }
 
 macro_rules! zero_or_one {
-    ($($e:expr),?) => {
-        $($e),?
+    ($($e:expr)?) => {
+        $($e)?
     };
 }
 
@@ -296,12 +296,16 @@ macro_rules! empty [
             (token_repetition_pattern
               (token_binding_pattern
                 name: (metavariable)
-                type: (fragment_specifier))))))
+                type: (fragment_specifier))
+              separator: (repetition_separator)))
+          separator: (repetition_separator)))
       right: (token_tree
         (token_repetition
           (token_repetition
             (metavariable)
-            (metavariable))))))
+            (metavariable)
+            separator: (repetition_separator))
+          separator: (repetition_separator)))))
   (macro_definition
     name: (identifier)
     (macro_rule
