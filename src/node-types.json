@@ -48,10 +48,6 @@
         "named": true
       },
       {
-        "type": "inner_attribute_item",
-        "named": true
-      },
-      {
         "type": "let_declaration",
         "named": true
       },
@@ -1145,6 +1141,10 @@
           "named": true
         },
         {
+          "type": "inner_attribute_item",
+          "named": true
+        },
+        {
           "type": "label",
           "named": true
         }
@@ -1805,6 +1805,10 @@
       "types": [
         {
           "type": "_declaration_statement",
+          "named": true
+        },
+        {
+          "type": "inner_attribute_item",
           "named": true
         }
       ]
@@ -4286,6 +4290,10 @@
         },
         {
           "type": "frontmatter",
+          "named": true
+        },
+        {
+          "type": "inner_attribute_item",
           "named": true
         },
         {

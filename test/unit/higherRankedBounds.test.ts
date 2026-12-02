@@ -98,6 +98,11 @@ test.each([
     hasError: false,
   },
   {
+    declarations: 'const N: usize = { let _ = 0; #![allow(unused)] 1 }',
+    attributes: '#[cfg(any())] ',
+    hasError: true,
+  },
+  {
     declarations: 'T = opaque! { //! raw macro docs\n u8 }',
     attributes: '#[cfg(any())] ',
     hasError: false,

@@ -1220,6 +1220,8 @@ fn main() {
 Attributes
 ================================================================================
 
+#![allow(clippy::useless_transmute)]
+
 #[test]
 fn test_foo() {}
 
@@ -1232,14 +1234,18 @@ struct Foo;
 #[cfg(target_os = "macos")]
 mod macos_only {}
 
-#![allow(clippy::useless_transmute)]
-
 #[clippy::cyclomatic_complexity = "100"]
 fn complex() {}
 
 --------------------------------------------------------------------------------
 
 (source_file
+  (inner_attribute_item
+    (attribute
+      (identifier)
+      arguments: (token_tree
+        (identifier)
+        (identifier))))
   (attributed_declaration
     (attribute_item
       (attribute
@@ -1276,12 +1282,6 @@ fn complex() {}
     declaration: (mod_item
       name: (identifier)
       body: (declaration_list)))
-  (inner_attribute_item
-    (attribute
-      (identifier)
-      arguments: (token_tree
-        (identifier)
-        (identifier))))
   (attributed_declaration
     (attribute_item
       (attribute

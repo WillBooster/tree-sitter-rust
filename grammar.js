@@ -298,7 +298,13 @@ module.exports = grammar({
 
   rules: {
     source_file: ($) =>
-      seq(sym('_frontmatter_context'), optional(sym('shebang')), optional($.frontmatter), repeat($._statement)),
+      seq(
+        sym('_frontmatter_context'),
+        optional(sym('shebang')),
+        optional($.frontmatter),
+        leadingInnerAttributes($),
+        repeat($._statement)
+      ),
 
     _statement: ($) => choice($.expression_statement, $._declaration_statement),
 
@@ -317,8 +323,7 @@ module.exports = grammar({
 
     _attributed_block_statement: ($) => seq($._outer_attributes, field('value', $._expression_ending_with_block)),
 
-    _declaration_statement: ($) =>
-      choice($.empty_statement, $.inner_attribute_item, $._attributable_declaration, $.attributed_declaration),
+    _declaration_statement: ($) => choice($.empty_statement, $._attributable_declaration, $.attributed_declaration),
 
     attributed_declaration: ($) => seq($._outer_attributes, field('declaration', $._attributable_declaration)),
 
@@ -327,7 +332,6 @@ module.exports = grammar({
     _associated_declaration_statement: ($) =>
       choice(
         $.empty_statement,
-        $.inner_attribute_item,
         $._associated_attributable_declaration,
         alias($._associated_attributed_declaration, $.attributed_declaration)
       ),
@@ -630,7 +634,6 @@ module.exports = grammar({
     _foreign_declaration_statement: ($) =>
       choice(
         $.empty_statement,
-        $.inner_attribute_item,
         $._attributable_declaration,
         alias($._foreign_attributed_declaration, $.attributed_declaration)
       ),
@@ -2230,7 +2233,7 @@ module.exports = grammar({
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'inner_attribute_item'>} $
  */
 function leadingInnerAttributes($) {
-  return repeat(prec(1, choice($.inner_attribute_item, sym('_leading_inner_doc_context'))));
+  return repeat(choice($.inner_attribute_item, sym('_leading_inner_doc_context')));
 }
 
 /**
