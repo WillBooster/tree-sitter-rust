@@ -94,7 +94,8 @@ fields. The final `else` exposes only `consequence`.
 
 `box_pattern` exposes its operand through the `pattern` field, including anonymous `_` patterns.
 Nested `box` patterns produce nested nodes; `box 6 | box 7` produces two boxed alternatives.
-The `box` keyword is an anonymous token, including inside macro token trees; `r#box` remains an identifier.
+The `box` keyword is anonymous in patterns and ordinary macro tokens. A repetition separator spelled `box`
+contains an `identifier` child. `r#box` remains an identifier.
 The grammar parses this feature-gated syntax without evaluating Rust's feature attributes.
 
 ## Macros
