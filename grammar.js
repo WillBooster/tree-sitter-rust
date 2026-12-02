@@ -1724,7 +1724,12 @@ module.exports = grammar({
     _closure_with_return_type: ($) => seq($._closure_head, '->', field('return_type', $._type), field('body', $.block)),
 
     _closure_head: ($) =>
-      seq(optional('static'), optional('async'), optional('move'), field('parameters', $.closure_parameters)),
+      seq(
+        optional('static'),
+        optional(prec.dynamic(1, 'async')),
+        optional('move'),
+        field('parameters', $.closure_parameters)
+      ),
 
     closure_parameters: ($) =>
       choice(
