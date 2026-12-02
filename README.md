@@ -121,19 +121,20 @@ the item. In declaration and statement positions, outer attributes without a fol
 expression produce a syntax error. In attribute positions, outer documentation comments (`///` and `/** ... */`) are
 `attribute_item` nodes containing a `line_comment` or `block_comment`, with their existing `outer` and
 `doc` fields. Inside macro token trees, outer documentation is a direct `line_comment` or
-`block_comment` token child without an `attribute_item` wrapper. Inner documentation and ordinary
-comments remain comment extras. For documentation used as a macro repetition separator, the
-`separator` field contains a `repetition_separator` node. A line documentation separator's range
-ends before the line ending. Misplaced outer documentation where attributes are unavailable also
-remains a comment extra with its `outer` and `doc` fields. At completed block, parameter,
-parenthesized, and array boundaries, orphan outer documentation retains those fields and produces a syntax
-error. Its missing owner cannot take a later item's body as an operand. Recovery after surrounding syntax
-errors may return larger `ERROR` subtrees. A documentation comment misplaced in a function lifetime binder or attribute syntax, including an unsafe wrapper, can appear in an error subtree without separate comment fields. Ordinary line comments are leaf nodes; read their `text` rather
-than an anonymous `//` child.
+`block_comment` token child. The `separator` field can contain a `repetition_separator` for a document comment.
+The range of a line documentation separator ends before the line ending. Macro token trees preserve inner
+documentation as a comment extra.
+
+Inner documentation appears as a comment extra when it precedes the items or statements of its owner. A late
+inner doc comment produces a syntax error. Unowned outer documentation may appear as a comment extra with
+its `outer` and `doc` fields. At completed block, parameter, parenthesized, and array boundaries, orphan outer
+documentation retains those fields and produces a syntax error. Misplaced documentation in a function
+lifetime binder, attribute, or direct jump operand can appear in an error subtree without separate comment
+fields. Ordinary line comments are leaf nodes. Read their `text` for the full comment.
 
 Parameter and list attributes retain their sibling nodes. Attributes inside parentheses also precede
 the operand as siblings. List and parenthesized operands remain in the
-`_expression` supertype. Compiler feature gates and attribute-placement diagnostics remain the compiler's responsibility.
+`_expression` supertype. The compiler applies feature gates and validates where particular attributes may be used.
 
 ## Development
 

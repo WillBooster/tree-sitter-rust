@@ -401,7 +401,7 @@ static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *bou
 static bool skip_break_comment(TSLexer *lexer, bool line, bool third_star);
 static bool scan_full_doc_comment(TSLexer *lexer, bool line, enum TokenType token);
 static enum TokenType doc_comment_diagnostic(const bool *valid_symbols, bool inner, bool doc, bool attached);
-static bool binder_doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer);
+static bool doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer);
 static bool look_past_break_comment(Scanner *scanner, TSLexer *lexer, const TSLexerCheckpoint *boundary,
                                     bool line, bool third_star);
 static inline bool is_outer_comment_prefix(TSLexer *lexer, bool line);
@@ -733,7 +733,7 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     bool attached = valid_symbols[line ? OUTER_LINE_COMMENT_START : OUTER_BLOCK_COMMENT_START];
     enum TokenType diagnostic = doc_comment_diagnostic(valid_symbols, inner, doc, attached);
     if (diagnostic != ERROR_SENTINEL) return scan_full_doc_comment(lexer, line, diagnostic);
-    if (scanner->binder_depth && binder_doc_has_no_owner(valid_symbols, inner, doc && !attached)) return false;
+    if (doc_has_no_owner(valid_symbols, inner, scanner->binder_depth && doc && !attached)) return false;
     if (line && inner) {
         if (!valid_symbols[EXTRA_LINE_DOC_COMMENT_START]) return false;
         lexer->result_symbol = EXTRA_LINE_DOC_COMMENT_START;
@@ -759,7 +759,7 @@ static enum TokenType doc_comment_diagnostic(const bool *valid_symbols, bool inn
     return ERROR_SENTINEL;
 }
 
-static bool binder_doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer) {
+static bool doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer) {
     if (valid_symbols[ERROR_SENTINEL] || valid_symbols[MACRO_INNER_DOC_CONTEXT]) return false;
     return inner ? !valid_symbols[LEADING_INNER_DOC_CONTEXT] : unattached_outer;
 }

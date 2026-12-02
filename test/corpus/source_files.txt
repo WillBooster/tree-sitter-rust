@@ -8,11 +8,11 @@ Block comments
 
 /* Comment with asterisks **/
 
+/*! Inner block comment */
+
 /** Outer block comment */
 fn documented() {}
 
-
-/*! Inner block comment */
 /**/
 
 ----
@@ -20,6 +20,9 @@ fn documented() {}
 (source_file
   (block_comment)
   (block_comment)
+  (block_comment
+    inner: (inner_doc_comment_marker)
+    doc: (doc_comment))
   (attributed_declaration
     (attribute_item
       (block_comment
@@ -29,9 +32,6 @@ fn documented() {}
       name: (identifier)
       parameters: (parameters)
       body: (block)))
-  (block_comment
-    inner: (inner_doc_comment_marker)
-    doc: (doc_comment))
   (block_comment))
 
 ============================================
@@ -71,15 +71,18 @@ Line comments
 
 // Comment
 
+//! Inner line doc comment
+
 /// Outer line doc comment
 fn documented() {}
-
-//! Inner line doc comment
 
 ----
 
 (source_file
   (line_comment)
+  (line_comment
+    inner: (inner_doc_comment_marker)
+    doc: (doc_comment))
   (attributed_declaration
     (attribute_item
       (line_comment
@@ -88,10 +91,7 @@ fn documented() {}
     declaration: (function_item
       name: (identifier)
       parameters: (parameters)
-      body: (block)))
-  (line_comment
-    inner: (inner_doc_comment_marker)
-    doc: (doc_comment)))
+      body: (block))))
 
 ====================================
 Line doc comments
@@ -315,8 +315,8 @@ Unicode characters in block comments
 /*Īī is a comment*/
 /*‡foo*/
 /* Īį /* nested */ */
-/** Īį 是 */
 /*! Īį 是 */
+/** Īį 是 */
 fn after_comments() {}
 
 --------------------------------------------------------------------------------
@@ -326,14 +326,14 @@ fn after_comments() {}
   (block_comment)
   (block_comment)
   (block_comment)
+  (block_comment
+    (inner_doc_comment_marker)
+    (doc_comment))
   (attributed_declaration
     (attribute_item
       (block_comment
         (outer_doc_comment_marker)
         (doc_comment)))
-    (block_comment
-      (inner_doc_comment_marker)
-      (doc_comment))
     (function_item
       (identifier)
       (parameters)

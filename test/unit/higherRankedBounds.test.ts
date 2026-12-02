@@ -181,3 +181,25 @@ test.each([
     parser.delete();
   }
 });
+
+test.each(['//! owner\n', '/*! owner */'])('recognizes the leading inner documentation in a signature: %s', (doc) => {
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const [body, hasError] of [
+      [`${doc} let n = 1; n`, false],
+      [`let n = 1; ${doc} n`, true],
+    ] as const) {
+      const tree = parser.parse(
+        `#[cfg(any())] type Callback = for<#[allow(unused)] 'a> fn(&'a [u8; { ${body} }]); fn following() {}`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(hasError);
+        expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('following');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
