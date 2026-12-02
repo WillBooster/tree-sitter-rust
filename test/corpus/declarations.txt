@@ -1325,18 +1325,18 @@ match ty {
     (match_expression
       value: (identifier)
       body: (match_block
-        (match_arm
-          (inner_attribute_item
-            (attribute
+        (inner_attribute_item
+          (attribute
+            (identifier)
+            arguments: (token_tree
               (identifier)
-              arguments: (token_tree
+              (token_tree
                 (identifier)
-                (token_tree
-                  (identifier)
-                  (identifier))
-                (identifier)
-                (token_tree
-                  (identifier)))))
+                (identifier))
+              (identifier)
+              (token_tree
+                (identifier)))))
+        (match_arm
           pattern: (match_pattern
             (tuple_struct_pattern
               type: (scoped_identifier

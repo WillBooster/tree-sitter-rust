@@ -89,7 +89,7 @@ test.each([
     hasError: true,
   },
   {
-    declarations: 'const N: usize = { /*! block docs */ 1 }, T = Vec</* ordinary */ u8>',
+    declarations: 'const N: usize = { #![allow(unused)] /*! block docs */ 1 }, T = Vec</* ordinary */ u8>',
     attributes: '#[cfg(any())] ',
     hasError: false,
   },

@@ -3276,10 +3276,6 @@
         {
           "type": "attribute_item",
           "named": true
-        },
-        {
-          "type": "inner_attribute_item",
-          "named": true
         }
       ]
     }
@@ -3292,6 +3288,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "inner_attribute_item",
+          "named": true
+        },
         {
           "type": "match_arm",
           "named": true

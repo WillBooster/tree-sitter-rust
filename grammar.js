@@ -600,13 +600,12 @@ module.exports = grammar({
         choice(';', field('body', alias($._foreign_declaration_list, $.declaration_list)))
       ),
 
-    declaration_list: ($) =>
-      seq('{', optional(sym('_leading_inner_doc_context')), repeat($._declaration_statement), '}'),
+    declaration_list: ($) => seq('{', leadingInnerAttributes($), repeat($._declaration_statement), '}'),
 
     _associated_declaration_list: ($) =>
       seq(
         '{',
-        optional(sym('_leading_inner_doc_context')),
+        leadingInnerAttributes($),
         repeat(alias($._associated_declaration_statement, $._declaration_statement)),
         '}'
       ),
@@ -617,7 +616,7 @@ module.exports = grammar({
     _foreign_declaration_list: ($) =>
       seq(
         '{',
-        optional(sym('_leading_inner_doc_context')),
+        leadingInnerAttributes($),
         repeat(
           seq(
             optional(sym('_foreign_declaration_context')),
@@ -1743,7 +1742,7 @@ module.exports = grammar({
     match_block: ($) =>
       seq(
         '{',
-        optional(sym('_leading_inner_doc_context')),
+        leadingInnerAttributes($),
         optional(seq(repeat($.match_arm), alias($.last_match_arm, $.match_arm))),
         '}'
       ),
@@ -1751,7 +1750,7 @@ module.exports = grammar({
     match_arm: ($) =>
       prec.right(
         seq(
-          repeat(choice($.attribute_item, $.inner_attribute_item)),
+          repeat($.attribute_item),
           field('pattern', $.match_pattern),
           '=>',
           choice(seq(field('value', $._expression), ','), field('value', prec(1, $._expression_ending_with_block)))
@@ -1760,7 +1759,7 @@ module.exports = grammar({
 
     last_match_arm: ($) =>
       seq(
-        repeat(choice($.attribute_item, $.inner_attribute_item)),
+        repeat($.attribute_item),
         field('pattern', $.match_pattern),
         '=>',
         field('value', $._expression),
@@ -1847,7 +1846,7 @@ module.exports = grammar({
       seq(
         optional(seq($.label, ':')),
         '{',
-        optional(sym('_leading_inner_doc_context')),
+        leadingInnerAttributes($),
         repeat($._statement),
         optional($._expression),
         optional(alias($._orphan_doc_expression, $.attributed_expression)),
@@ -2201,6 +2200,13 @@ module.exports = grammar({
       ),
   },
 });
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'inner_attribute_item'>} $
+ */
+function leadingInnerAttributes($) {
+  return repeat(prec(1, choice($.inner_attribute_item, sym('_leading_inner_doc_context'))));
+}
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | '_type' | 'block' | '_literal' | 'negative_literal'>} $
