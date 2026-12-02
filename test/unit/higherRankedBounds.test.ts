@@ -117,11 +117,12 @@ test('retains attributes on restricted const defaults in higher-ranked binders',
   const parser = new Parser().setLanguage(language);
   const source = `#[cfg(any())] type Callable = dyn for<const N: usize = /** size */ { 0 }> Fn();
 #[cfg(any())] type Pointer = for<const N: i32 = #[allow(unused)] -/** literal */ 1> fn();
-#[cfg(any())] type Invalid = for<const N: i32 = #[allow(unused)] 1 + 2> fn();`;
+#[cfg(any())] type Invalid = for<const N: i32 = #[allow(unused)] 1 + 2> fn();
+#[cfg(any())] type Raw = for<const N: i32 = #[allow(unused)] r#_> fn();`;
   const tree = parser.parse(source)!;
   try {
     const aliases = tree.rootNode.descendantsOfType('type_item');
-    expect(aliases.map((alias) => alias.hasError)).toEqual([false, false, true]);
+    expect(tree.rootNode.namedChildren.map((item) => item.hasError)).toEqual([false, false, true, true]);
     const defaults = aliases
       .slice(0, 2)
       .map((alias) => alias.descendantsOfType('const_parameter')[0]?.childForFieldName('value'));

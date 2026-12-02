@@ -573,10 +573,12 @@ module.exports = grammar({
         alias('Self', $.identifier),
         $.super,
         $.crate,
-        seq(choice(...forbiddenRawIdentifiers), $.attribute_path_identifier_required)
+        $._forbidden_raw_identifier
       ),
 
-    attribute_path_identifier_required: () => token(/[^\s\S]/),
+    _forbidden_raw_identifier: ($) => seq(choice(...forbiddenRawIdentifiers), $.raw_identifier_required),
+
+    raw_identifier_required: () => token(/[^\s\S]/),
 
     _misplaced_attribute_doc: ($) => seq(sym('_misplaced_lifetime_doc_comment'), $.attribute_syntax_required_for_doc),
 
@@ -983,6 +985,7 @@ module.exports = grammar({
         $.unsafe_block,
         $.const_block,
         $.identifier,
+        $._forbidden_raw_identifier,
         alias('Self', $.identifier),
         $.self,
         $.crate,

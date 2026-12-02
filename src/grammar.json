@@ -2447,42 +2447,46 @@
           "name": "crate"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "r#crate"
-                },
-                {
-                  "type": "STRING",
-                  "value": "r#self"
-                },
-                {
-                  "type": "STRING",
-                  "value": "r#super"
-                },
-                {
-                  "type": "STRING",
-                  "value": "r#Self"
-                },
-                {
-                  "type": "STRING",
-                  "value": "r#_"
-                }
-              ]
-            },
-            {
-              "type": "SYMBOL",
-              "name": "attribute_path_identifier_required"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_forbidden_raw_identifier"
         }
       ]
     },
-    "attribute_path_identifier_required": {
+    "_forbidden_raw_identifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "r#crate"
+            },
+            {
+              "type": "STRING",
+              "value": "r#self"
+            },
+            {
+              "type": "STRING",
+              "value": "r#super"
+            },
+            {
+              "type": "STRING",
+              "value": "r#Self"
+            },
+            {
+              "type": "STRING",
+              "value": "r#_"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "raw_identifier_required"
+        }
+      ]
+    },
+    "raw_identifier_required": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
@@ -5992,6 +5996,10 @@
         {
           "type": "SYMBOL",
           "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_forbidden_raw_identifier"
         },
         {
           "type": "ALIAS",

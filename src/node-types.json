@@ -749,10 +749,6 @@
       "required": true,
       "types": [
         {
-          "type": "attribute_path_identifier_required",
-          "named": true
-        },
-        {
           "type": "attribute_syntax_required_for_doc",
           "named": true
         },
@@ -762,6 +758,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "raw_identifier_required",
           "named": true
         },
         {
@@ -805,11 +805,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "attribute_path_identifier_required",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "attribute_syntax_required_for_doc",
@@ -923,7 +918,7 @@
     "named": true,
     "fields": {
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -936,6 +931,30 @@
           },
           {
             "type": "negative_literal",
+            "named": true
+          },
+          {
+            "type": "r#Self",
+            "named": false
+          },
+          {
+            "type": "r#_",
+            "named": false
+          },
+          {
+            "type": "r#crate",
+            "named": false
+          },
+          {
+            "type": "r#self",
+            "named": false
+          },
+          {
+            "type": "r#super",
+            "named": false
+          },
+          {
+            "type": "raw_identifier_required",
             "named": true
           },
           {
@@ -1634,7 +1653,7 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1663,6 +1682,30 @@
           },
           {
             "type": "negative_literal",
+            "named": true
+          },
+          {
+            "type": "r#Self",
+            "named": false
+          },
+          {
+            "type": "r#_",
+            "named": false
+          },
+          {
+            "type": "r#crate",
+            "named": false
+          },
+          {
+            "type": "r#self",
+            "named": false
+          },
+          {
+            "type": "r#super",
+            "named": false
+          },
+          {
+            "type": "raw_identifier_required",
             "named": true
           },
           {
@@ -3776,6 +3819,11 @@
     }
   },
   {
+    "type": "raw_identifier_required",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "raw_string_literal",
     "named": true,
     "fields": {},
@@ -3947,10 +3995,6 @@
         "required": true,
         "types": [
           {
-            "type": "attribute_path_identifier_required",
-            "named": true
-          },
-          {
             "type": "crate",
             "named": true
           },
@@ -3979,6 +4023,10 @@
             "named": false
           },
           {
+            "type": "raw_identifier_required",
+            "named": true
+          },
+          {
             "type": "self",
             "named": true
           },
@@ -3992,10 +4040,6 @@
         "multiple": true,
         "required": false,
         "types": [
-          {
-            "type": "attribute_path_identifier_required",
-            "named": true
-          },
           {
             "type": "bracketed_type",
             "named": true
@@ -4035,6 +4079,10 @@
           {
             "type": "r#super",
             "named": false
+          },
+          {
+            "type": "raw_identifier_required",
+            "named": true
           },
           {
             "type": "scoped_identifier",
@@ -4646,10 +4694,6 @@
           "named": true
         },
         {
-          "type": "attribute_path_identifier_required",
-          "named": true
-        },
-        {
           "type": "attribute_syntax_required_for_doc",
           "named": true
         },
@@ -4683,6 +4727,10 @@
         },
         {
           "type": "primitive_type",
+          "named": true
+        },
+        {
+          "type": "raw_identifier_required",
           "named": true
         },
         {
