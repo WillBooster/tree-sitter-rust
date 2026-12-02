@@ -248,55 +248,55 @@ pub const RULES: &str = list_rules!(a;b);
   (inner_attribute_item
     (attribute
       (identifier)
-      (token_tree
+      arguments: (token_tree
         (identifier))))
   (decl_macro
-    (identifier)
-    (token_tree_pattern
+    name: (identifier)
+    parameters: (token_tree_pattern
       (token_repetition_pattern
         (token_binding_pattern
-          (metavariable)
-          (fragment_specifier))
-        (repetition_separator)))
-    (token_tree
+          name: (metavariable)
+          type: (fragment_specifier))
+        separator: (repetition_separator)))
+    body: (token_tree
       (identifier)
       (token_tree
         (token_repetition
           (metavariable)
-          (repetition_separator)))))
+          separator: (repetition_separator)))))
   (decl_macro
-    (identifier)
-    (token_tree
+    name: (identifier)
+    body: (token_tree
       (macro_rule
-        (token_tree_pattern
+        left: (token_tree_pattern
           (token_repetition_pattern
             (token_binding_pattern
-              (metavariable)
-              (fragment_specifier))
-            (repetition_separator)))
-        (token_tree
+              name: (metavariable)
+              type: (fragment_specifier))
+            separator: (repetition_separator)))
+        right: (token_tree
           (identifier)
           (token_tree
             (token_repetition
               (metavariable)
-              (repetition_separator)))))))
+              separator: (repetition_separator)))))))
   (const_item
     (visibility_modifier)
-    (identifier)
-    (reference_type
-      (primitive_type))
-    (macro_invocation
-      (identifier)
+    name: (identifier)
+    type: (reference_type
+      type: (primitive_type))
+    value: (macro_invocation
+      macro: (identifier)
       (token_tree
         (identifier)
         (identifier))))
   (const_item
     (visibility_modifier)
-    (identifier)
-    (reference_type
-      (primitive_type))
-    (macro_invocation
-      (identifier)
+    name: (identifier)
+    type: (reference_type
+      type: (primitive_type))
+    value: (macro_invocation
+      macro: (identifier)
       (token_tree
         (identifier)
         (identifier)))))
