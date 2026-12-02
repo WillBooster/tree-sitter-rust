@@ -431,7 +431,17 @@ module.exports = grammar({
         'vis'
       ),
 
-    _tokens: ($) => choice($.token_tree, $.token_repetition, $._macro_metavariable, '$', $._non_special_token),
+    _tokens: ($) =>
+      choice(
+        $.token_tree,
+        $.token_repetition,
+        $._macro_metavariable,
+        $._escaped_macro_dollar,
+        '$',
+        $._non_special_token
+      ),
+
+    _escaped_macro_dollar: () => choice('$$', prec(2, seq('$', '$'))),
 
     token_tree: ($) =>
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), $._braced_macro_transcriber),

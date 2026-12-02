@@ -1419,12 +1419,42 @@
           "name": "_macro_metavariable"
         },
         {
+          "type": "SYMBOL",
+          "name": "_escaped_macro_dollar"
+        },
+        {
           "type": "STRING",
           "value": "$"
         },
         {
           "type": "SYMBOL",
           "name": "_non_special_token"
+        }
+      ]
+    },
+    "_escaped_macro_dollar": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "$$"
+        },
+        {
+          "type": "PREC",
+          "value": 2,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "$"
+              },
+              {
+                "type": "STRING",
+                "value": "$"
+              }
+            ]
+          }
         }
       ]
     },
