@@ -247,6 +247,7 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$._alias_bound_item],
     [$._bound_return_type, $._trailing_bounded_type],
     [$._callable_bound_path, $._bound_return_function],
     [$._single_trait_bound, $._bound_return_type],
@@ -1008,41 +1009,26 @@ module.exports = grammar({
 
     _bound_return_type: ($) => typeRule($, true),
 
-    _alias_delimited_type: ($) =>
+    _alias_delimited_type: ($) => choice($._alias_bound_item, alias($._alias_bounded_type, $.bounded_type)),
+
+    _alias_bound_item: ($) =>
       choice(
         sym('_bound_return_type'),
-        alias($._alias_bounded_type, $.bounded_type),
-        $.abstract_type,
-        $.dynamic_type,
-        $.removed_trait_bound,
-        $.modified_trait_bound
+        optionallyParenthesized(
+          choice(
+            $.edition_dependent_trait_bound,
+            alias($._removed_bound_path, $.removed_trait_bound),
+            alias($._modified_bound_path, $.modified_trait_bound)
+          )
+        )
       ),
 
     _alias_bounded_type: ($) =>
       prec.left(
         -1,
         seq(
-          choice(
-            sym('_bound_return_type'),
-            $.abstract_type,
-            $.dynamic_type,
-            alias($._alias_bounded_type, $.bounded_type)
-          ),
-          choice(
-            seq(
-              '+',
-              choice(
-                sym('_bound_return_type'),
-                optionallyParenthesized(
-                  choice(
-                    alias($._removed_bound_path, $.removed_trait_bound),
-                    alias($._modified_bound_path, $.modified_trait_bound)
-                  )
-                )
-              )
-            ),
-            alias(sym('_trailing_type_bound_plus'), '+')
-          )
+          choice($._alias_bound_item, alias($._alias_bounded_type, $.bounded_type)),
+          choice(seq('+', $._alias_bound_item), alias(sym('_trailing_type_bound_plus'), '+'))
         )
       ),
 

@@ -643,15 +643,27 @@
     "named": true,
     "fields": {
       "element": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "_type",
             "named": true
           },
           {
             "type": "crate",
+            "named": true
+          },
+          {
+            "type": "edition_dependent_trait_bound",
             "named": true
           },
           {
@@ -1221,6 +1233,10 @@
           "named": true
         },
         {
+          "type": "edition_dependent_trait_bound",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
@@ -1273,6 +1289,10 @@
         },
         {
           "type": "crate",
+          "named": true
+        },
+        {
+          "type": "edition_dependent_trait_bound",
           "named": true
         },
         {
@@ -3967,15 +3987,27 @@
         ]
       },
       "type": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "_type",
             "named": true
           },
           {
             "type": "crate",
+            "named": true
+          },
+          {
+            "type": "edition_dependent_trait_bound",
             "named": true
           },
           {
@@ -4034,6 +4066,10 @@
         },
         {
           "type": "crate",
+          "named": true
+        },
+        {
+          "type": "edition_dependent_trait_bound",
           "named": true
         },
         {
@@ -4145,15 +4181,27 @@
     "named": true,
     "fields": {
       "alias": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "_type",
             "named": true
           },
           {
             "type": "crate",
+            "named": true
+          },
+          {
+            "type": "edition_dependent_trait_bound",
             "named": true
           },
           {
@@ -4179,15 +4227,27 @@
         ]
       },
       "type": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "_type",
             "named": true
           },
           {
             "type": "crate",
+            "named": true
+          },
+          {
+            "type": "edition_dependent_trait_bound",
             "named": true
           },
           {
@@ -5587,6 +5647,10 @@
           "named": true
         },
         {
+          "type": "edition_dependent_trait_bound",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
@@ -5631,6 +5695,10 @@
         },
         {
           "type": "crate",
+          "named": true
+        },
+        {
+          "type": "edition_dependent_trait_bound",
           "named": true
         },
         {
@@ -5683,15 +5751,27 @@
         ]
       },
       "type": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "_type",
             "named": true
           },
           {
             "type": "crate",
+            "named": true
+          },
+          {
+            "type": "edition_dependent_trait_bound",
             "named": true
           },
           {
