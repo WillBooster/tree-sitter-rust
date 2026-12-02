@@ -6663,6 +6663,15 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
+                    "name": "_ranked_trait_path"
+                  },
+                  "named": true,
+                  "value": "higher_ranked_trait_bound"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
                     "name": "_removed_bound_path"
                   },
                   "named": true,
@@ -6692,6 +6701,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "edition_dependent_trait_bound"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_ranked_trait_path"
+                      },
+                      "named": true,
+                      "value": "higher_ranked_trait_bound"
                     },
                     {
                       "type": "ALIAS",
@@ -7145,8 +7163,17 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "SYMBOL",
-              "name": "_type"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "edition_dependent_trait_bound"
+                }
+              ]
             }
           }
         ]
@@ -7188,8 +7215,17 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "SYMBOL",
-              "name": "_type"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "edition_dependent_trait_bound"
+                }
+              ]
             }
           }
         ]
@@ -10092,16 +10128,64 @@
                 "name": "use_bounds"
               },
               {
-                "type": "SYMBOL",
-                "name": "edition_dependent_trait_bound"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "edition_dependent_trait_bound"
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "("
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "edition_dependent_trait_bound"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ")"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "type": "PREC_DYNAMIC",
-                "value": -2,
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "higher_ranked_trait_bound"
-                }
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": -2,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "higher_ranked_trait_bound"
+                    }
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "("
+                      },
+                      {
+                        "type": "PREC_DYNAMIC",
+                        "value": -2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "higher_ranked_trait_bound"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ")"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -10149,16 +10233,64 @@
                     "name": "use_bounds"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "edition_dependent_trait_bound"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "edition_dependent_trait_bound"
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "("
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "edition_dependent_trait_bound"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": ")"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "PREC_DYNAMIC",
-                    "value": -2,
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "higher_ranked_trait_bound"
-                    }
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "PREC_DYNAMIC",
+                        "value": -2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "higher_ranked_trait_bound"
+                        }
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "("
+                          },
+                          {
+                            "type": "PREC_DYNAMIC",
+                            "value": -2,
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "higher_ranked_trait_bound"
+                            }
+                          },
+                          {
+                            "type": "STRING",
+                            "value": ")"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -19820,6 +19952,18 @@
     }
   ],
   "conflicts": [
+    [
+      "_bound_return_type",
+      "_alias_bound_item"
+    ],
+    [
+      "_ranked_trait_path",
+      "higher_ranked_trait_bound"
+    ],
+    [
+      "_modified_bound_path",
+      "modified_trait_bound"
+    ],
     [
       "_alias_bound_item"
     ],

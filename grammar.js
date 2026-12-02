@@ -247,6 +247,9 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$._bound_return_type, $._alias_bound_item],
+    [$._ranked_trait_path, $.higher_ranked_trait_bound],
+    [$._modified_bound_path, $.modified_trait_bound],
     [$._alias_bound_item],
     [$._bound_return_type, $._trailing_bounded_type],
     [$._callable_bound_path, $._bound_return_function],
@@ -1017,6 +1020,7 @@ module.exports = grammar({
         optionallyParenthesized(
           choice(
             $.edition_dependent_trait_bound,
+            alias($._ranked_trait_path, $.higher_ranked_trait_bound),
             alias($._removed_bound_path, $.removed_trait_bound),
             alias($._modified_bound_path, $.modified_trait_bound)
           )
@@ -1053,12 +1057,22 @@ module.exports = grammar({
     _const_trait_modifier: () => choice('const', seq('~', 'const'), seq('[', 'const', ']')),
 
     higher_ranked_trait_bound: ($) =>
-      prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type))),
+      prec.dynamic(
+        1,
+        seq(
+          'for',
+          field('type_parameters', $.type_parameters),
+          field('type', choice($._type, $.edition_dependent_trait_bound))
+        )
+      ),
 
     removed_trait_bound: ($) => seq('?', $._type),
 
     modified_trait_bound: ($) =>
-      prec.dynamic(-1, seq(choice($._const_trait_modifier, 'async'), field('type', $._type))),
+      prec.dynamic(
+        -1,
+        seq(choice($._const_trait_modifier, 'async'), field('type', choice($._type, $.edition_dependent_trait_bound)))
+      ),
 
     type_parameters: ($) =>
       prec(
@@ -2480,8 +2494,8 @@ function additionalTraitBound($) {
     $.lifetime,
     $._type,
     $.use_bounds,
-    $.edition_dependent_trait_bound,
-    prec.dynamic(-2, $.higher_ranked_trait_bound)
+    optionallyParenthesized($.edition_dependent_trait_bound),
+    optionallyParenthesized(prec.dynamic(-2, $.higher_ranked_trait_bound))
   );
 }
 
