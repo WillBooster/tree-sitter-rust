@@ -1228,7 +1228,19 @@
           "named": true
         },
         {
+          "type": "higher_ranked_trait_bound",
+          "named": true
+        },
+        {
+          "type": "lifetime",
+          "named": true
+        },
+        {
           "type": "qualified_type",
+          "named": true
+        },
+        {
+          "type": "use_bounds",
           "named": true
         }
       ]
@@ -3797,6 +3809,18 @@
           {
             "type": "_type",
             "named": true
+          },
+          {
+            "type": "higher_ranked_trait_bound",
+            "named": true
+          },
+          {
+            "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "use_bounds",
+            "named": true
           }
         ]
       }
@@ -3927,6 +3951,18 @@
           {
             "type": "_type",
             "named": true
+          },
+          {
+            "type": "higher_ranked_trait_bound",
+            "named": true
+          },
+          {
+            "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "use_bounds",
+            "named": true
           }
         ]
       },
@@ -3936,6 +3972,18 @@
         "types": [
           {
             "type": "_type",
+            "named": true
+          },
+          {
+            "type": "higher_ranked_trait_bound",
+            "named": true
+          },
+          {
+            "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "use_bounds",
             "named": true
           }
         ]
