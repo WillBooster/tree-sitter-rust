@@ -243,6 +243,7 @@ module.exports = grammar({
   conflicts: ($) => [
     [$._higher_ranked_callable_trait_bound, $.function_type],
     [$.trait_bounds, $._function_lifetime_parameter],
+    [$.trait_bounds, $._conditional_lifetime_bounds],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
     [$.tuple_expression, $._tuple_assignee_expression],
@@ -250,6 +251,7 @@ module.exports = grammar({
     [$._attributed_block_statement, $._postfix_operand],
     [$._higher_ranked_type_parameters, $.for_lifetimes],
     [$._higher_ranked_type_parameter_list, $._function_lifetime_list],
+    [$._higher_ranked_type_parameter, $._function_lifetime_parameter],
     [$._token_pattern, $.token_repetition_pattern],
     [$.token_tree, $.token_repetition],
     [$.field_initializer_list, $.block],
@@ -1044,14 +1046,31 @@ module.exports = grammar({
         seq(repeat1($._misplaced_lifetime_doc), optional($._function_lifetime_parameter))
       ),
 
-    _function_lifetime_parameter: ($) =>
-      seq(
-        repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
-        prec(1, alias($._lifetime_declaration, $.lifetime)),
-        optional(':'),
+    _function_lifetime_parameter: ($) => {
+      const attribute = seq($.attribute_item, repeat($._misplaced_lifetime_doc));
+      return seq(
+        choice(
+          seq(repeat(attribute), prec(1, alias($._lifetime_declaration, $.lifetime)), optional(':')),
+          seq(
+            repeat1(attribute),
+            choice(alias($._conditional_bounded_lifetime, $.lifetime_parameter), $.type_parameter, $.const_parameter)
+          )
+        ),
         repeat($._misplaced_lifetime_doc),
         optional(seq(',', optional($._function_lifetime_list)))
+      );
+    },
+
+    _conditional_bounded_lifetime: ($) =>
+      prec(
+        1,
+        seq(
+          field('name', alias($._lifetime_declaration, $.lifetime)),
+          field('bounds', alias($._conditional_lifetime_bounds, $.trait_bounds))
+        )
       ),
+
+    _conditional_lifetime_bounds: ($) => seq(':', sepBy1('+', $.lifetime), optional('+')),
 
     lifetime_name: () => token(/[^\s\S]/),
 

@@ -2267,11 +2267,23 @@
           "named": true
         },
         {
+          "type": "const_parameter",
+          "named": true
+        },
+        {
           "type": "lifetime",
           "named": true
         },
         {
+          "type": "lifetime_parameter",
+          "named": true
+        },
+        {
           "type": "lifetime_parameter_required_for_doc",
+          "named": true
+        },
+        {
+          "type": "type_parameter",
           "named": true
         }
       ]
