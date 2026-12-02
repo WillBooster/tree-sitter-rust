@@ -435,13 +435,13 @@ module.exports = grammar({
       choice(
         $.token_tree,
         $.token_repetition,
-        $._macro_metavariable,
+        alias($._spaced_metavariable, $.metavariable),
         $._escaped_macro_dollar,
         '$',
         $._non_special_token
       ),
 
-    _escaped_macro_dollar: () => choice('$$', prec(2, seq('$', '$'))),
+    _escaped_macro_dollar: () => prec(2, seq('$', '$')),
 
     token_tree: ($) =>
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), $._braced_macro_transcriber),
