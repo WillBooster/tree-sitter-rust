@@ -539,9 +539,13 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "lifetime_parameter_required_for_doc",
+          "named": true
+        },
         {
           "type": "type_parameters",
           "named": true
@@ -2713,6 +2717,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "lifetime_parameter_required_for_doc",
+          "named": true
+        }
+      ]
     }
   },
   {

@@ -5009,21 +5009,8 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "STRING",
-                "value": "for"
-              },
-              {
-                "type": "FIELD",
-                "name": "type_parameters",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_higher_ranked_type_parameters"
-                  },
-                  "named": true,
-                  "value": "type_parameters"
-                }
+                "type": "SYMBOL",
+                "name": "_higher_ranked_binder"
               },
               {
                 "type": "FIELD",
@@ -5042,8 +5029,37 @@
       "type": "SEQ",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "_higher_ranked_binder"
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_callable_trait_type"
+            },
+            "named": true,
+            "value": "function_type"
+          }
+        }
+      ]
+    },
+    "_higher_ranked_binder": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "STRING",
           "value": "for"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_lifetime_doc"
+          }
         },
         {
           "type": "FIELD",
@@ -5059,16 +5075,10 @@
           }
         },
         {
-          "type": "FIELD",
-          "name": "type",
+          "type": "REPEAT",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_callable_trait_type"
-            },
-            "named": true,
-            "value": "function_type"
+            "type": "SYMBOL",
+            "name": "_misplaced_lifetime_doc"
           }
         }
       ]
@@ -7540,6 +7550,13 @@
             "value": "for"
           },
           {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_misplaced_lifetime_doc"
+            }
+          },
+          {
             "type": "STRING",
             "value": "<"
           },
@@ -7558,6 +7575,13 @@
           {
             "type": "STRING",
             "value": ">"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_misplaced_lifetime_doc"
+            }
           }
         ]
       }
@@ -9332,6 +9356,13 @@
                     "value": "for"
                   },
                   {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_misplaced_lifetime_doc"
+                    }
+                  },
+                  {
                     "type": "ALIAS",
                     "content": {
                       "type": "SYMBOL",
@@ -9339,6 +9370,13 @@
                     },
                     "named": true,
                     "value": "type_parameters"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_misplaced_lifetime_doc"
+                    }
                   }
                 ]
               }

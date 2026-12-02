@@ -866,22 +866,14 @@ module.exports = grammar({
     higher_ranked_trait_bound: ($) =>
       choice(
         prec.dynamic(4, $._higher_ranked_callable_trait_bound),
-        prec.dynamic(
-          1,
-          seq(
-            'for',
-            field('type_parameters', alias($._higher_ranked_type_parameters, $.type_parameters)),
-            field('type', $._type)
-          )
-        )
+        prec.dynamic(1, seq($._higher_ranked_binder, field('type', $._type)))
       ),
 
     _higher_ranked_callable_trait_bound: ($) =>
-      seq(
-        'for',
-        field('type_parameters', alias($._higher_ranked_type_parameters, $.type_parameters)),
-        field('type', alias($._callable_trait_type, $.function_type))
-      ),
+      seq($._higher_ranked_binder, field('type', alias($._callable_trait_type, $.function_type))),
+
+    _higher_ranked_binder: ($) =>
+      higherRankedBinder($, field('type_parameters', alias($._higher_ranked_type_parameters, $.type_parameters))),
 
     removed_trait_bound: ($) => seq('?', $._type),
 
@@ -1034,7 +1026,18 @@ module.exports = grammar({
 
     array_type: ($) => seq('[', field('element', $._type), optional(seq(';', field('length', $._expression))), ']'),
 
-    for_lifetimes: ($) => prec(1, seq('for', '<', optional($._function_lifetime_list), '>')),
+    for_lifetimes: ($) =>
+      prec(
+        1,
+        seq(
+          'for',
+          repeat($._misplaced_lifetime_doc),
+          '<',
+          optional($._function_lifetime_list),
+          '>',
+          repeat($._misplaced_lifetime_doc)
+        )
+      ),
 
     _function_lifetime_list: ($) =>
       choice(
@@ -1226,7 +1229,7 @@ module.exports = grammar({
     abstract_type: ($) =>
       seq(
         'impl',
-        optional(prec.dynamic(1, seq('for', alias($._higher_ranked_type_parameters, $.type_parameters)))),
+        optional(prec.dynamic(1, higherRankedBinder($, alias($._higher_ranked_type_parameters, $.type_parameters)))),
         field(
           'trait',
           prec(
@@ -2301,6 +2304,14 @@ function lifetime($, allowedKeywords) {
       )
     )
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_misplaced_lifetime_doc'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} parameters
+ */
+function higherRankedBinder($, parameters) {
+  return seq('for', repeat($._misplaced_lifetime_doc), parameters, repeat($._misplaced_lifetime_doc));
 }
 
 /**
