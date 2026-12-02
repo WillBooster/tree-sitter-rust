@@ -28,6 +28,7 @@ enum TokenType {
     FRONTMATTER_END,
     FRONTMATTER_CONTEXT,
     ORDINARY_LINE_COMMENT,
+    MACRO_DOC_SEPARATOR,
     MISPLACED_LIFETIME_DOC_COMMENT,
     EXTRA_LINE_DOC_COMMENT_START,
     OUTER_LINE_COMMENT_START,
@@ -40,7 +41,8 @@ enum TokenType {
     ORPHAN_DOC_MISSING_OWNER,
     TRAILING_TYPE_BOUND_PLUS,
     SHEBANG,
-    BREAK_BEFORE_BRACE
+    BREAK_BEFORE_BRACE,
+    MACRO_ESCAPED_DOLLAR_PREFIX
 };
 
 #include "frontmatter.h"
@@ -389,6 +391,7 @@ static enum TokenType outer_comment_token(TSLexer *lexer, const bool *valid_symb
 static bool outer_comment_has_following_token(TSLexer *lexer, bool line);
 static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only);
 static bool scan_trailing_type_bound_plus(TSLexer *lexer);
+static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer);
 static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 
 // code-gauge-allow functionCognitiveComplexity -- flat external-token dispatch entrypoint
@@ -435,6 +438,9 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (valid_symbols[FRONTMATTER_START] && lexer->lookahead == '-') {
         return scan_frontmatter_start(&scanner->frontmatter, lexer);
     }
+    if (valid_symbols[MACRO_ESCAPED_DOLLAR_PREFIX] && lexer->lookahead == '$') {
+        return scan_macro_escaped_dollar_prefix(lexer);
+    }
     if (lexer->lookahead == '/') return scan_comment_start(scanner, lexer, valid_symbols, break_boundary);
     if (break_boundary && mark_break_before_brace(lexer, break_boundary)) return true;
     if (valid_symbols[FOREIGN_DECLARATION_CONTEXT] && valid_symbols[FOREIGN_DECLARATION_START]) {
@@ -452,6 +458,14 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
 
     return scan_literal_start_or_end(scanner, lexer, valid_symbols);
+}
+
+static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    if (!scan_trivia(lexer, true) || lexer->lookahead != '$') return false;
+    lexer->result_symbol = MACRO_ESCAPED_DOLLAR_PREFIX;
+    return true;
 }
 
 static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -682,14 +696,16 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     bool third_star = !line && lexer->lookahead == '*';
     bool doc = is_outer_comment_prefix(lexer, line);
     bool attached = valid_symbols[line ? OUTER_LINE_COMMENT_START : OUTER_BLOCK_COMMENT_START];
-    if ((inner || (doc && !attached)) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT] && !valid_symbols[ERROR_SENTINEL]) {
+    bool macro_separator = (inner || doc) && valid_symbols[MACRO_DOC_SEPARATOR];
+    bool misplaced = (inner || (doc && !attached)) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT];
+    if ((macro_separator || misplaced) && !valid_symbols[ERROR_SENTINEL]) {
         if (line) {
-            while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
+            while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
         } else if (!skip_block_comment_body(lexer)) {
             return false;
         }
         lexer->mark_end(lexer);
-        lexer->result_symbol = MISPLACED_LIFETIME_DOC_COMMENT;
+        lexer->result_symbol = macro_separator ? MACRO_DOC_SEPARATOR : MISPLACED_LIFETIME_DOC_COMMENT;
         return true;
     }
     if (line && inner) {

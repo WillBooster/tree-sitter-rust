@@ -94,7 +94,8 @@ fields. The final `else` exposes only `consequence`.
 
 `box_pattern` exposes its operand through the `pattern` field, including anonymous `_` patterns.
 Nested `box` patterns produce nested nodes; `box 6 | box 7` produces two boxed alternatives.
-The `box` keyword is an anonymous token, including inside macro token trees; `r#box` remains an identifier.
+The `box` keyword is anonymous in patterns and ordinary macro tokens. A repetition separator spelled `box`
+contains an `identifier` child. `r#box` remains an identifier.
 The grammar parses this feature-gated syntax without evaluating Rust's feature attributes.
 
 ## Macros
@@ -121,7 +122,9 @@ expression produce a syntax error. In attribute positions, outer documentation c
 `attribute_item` nodes containing a `line_comment` or `block_comment`, with their existing `outer` and
 `doc` fields. Inside macro token trees, outer documentation is a direct `line_comment` or
 `block_comment` token child without an `attribute_item` wrapper. Inner documentation and ordinary
-comments remain comment extras. Misplaced outer documentation where attributes are unavailable also
+comments remain comment extras. For documentation used as a macro repetition separator, the
+`separator` field contains a `repetition_separator` node. A line documentation separator's range
+ends before the line ending. Misplaced outer documentation where attributes are unavailable also
 remains a comment extra with its `outer` and `doc` fields. At completed block, parameter,
 parenthesized, and array boundaries, orphan outer documentation retains those fields and produces a syntax
 error. Its missing owner cannot take a later item's body as an operand. Recovery after surrounding syntax
