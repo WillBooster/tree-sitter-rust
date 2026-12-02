@@ -482,6 +482,10 @@
         "named": true
       },
       {
+        "type": "return_type_notation",
+        "named": true
+      },
+      {
         "type": "scoped_type_identifier",
         "named": true
       },
@@ -1894,6 +1898,10 @@
             "named": true
           },
           {
+            "type": "return_type_notation",
+            "named": true
+          },
+          {
             "type": "scoped_type_identifier",
             "named": true
           },
@@ -2031,6 +2039,10 @@
           },
           {
             "type": "reference_type",
+            "named": true
+          },
+          {
+            "type": "return_type_notation",
             "named": true
           },
           {
@@ -4263,7 +4275,23 @@
         "required": true,
         "types": [
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           }
         ]
@@ -4380,6 +4408,10 @@
           },
           {
             "type": "metavariable",
+            "named": true
+          },
+          {
+            "type": "return_type_notation",
             "named": true
           },
           {
@@ -5346,10 +5378,6 @@
           "named": true
         },
         {
-          "type": "return_type_notation",
-          "named": true
-        },
-        {
           "type": "trait_bounds",
           "named": true
         },
@@ -5384,7 +5412,7 @@
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "_type",
@@ -5410,6 +5438,24 @@
         "types": [
           {
             "type": "type_arguments",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_literal",
+            "named": true
+          },
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "negative_literal",
             "named": true
           }
         ]
