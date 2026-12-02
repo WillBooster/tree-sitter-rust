@@ -2256,16 +2256,21 @@ function parameterList($, type) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | 'type_arguments'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | 'return_type_notation' | 'type_arguments'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} value
  */
 function typeBinding($, value) {
   return seq(
-    field(
-      'name',
-      choice($._type_identifier_in_type_position, alias(choice(...primitiveTypes), sym('type_identifier')))
+    choice(
+      field('name', $.return_type_notation),
+      seq(
+        field(
+          'name',
+          choice($._type_identifier_in_type_position, alias(choice(...primitiveTypes), sym('type_identifier')))
+        ),
+        field('type_arguments', optional($.type_arguments))
+      )
     ),
-    field('type_arguments', optional($.type_arguments)),
     '=',
     value
   );
@@ -2284,8 +2289,10 @@ function typeArguments($, type, binding) {
         sepBy1(
           ',',
           choice(
-            seq(choice(type, binding, $.lifetime, $._literal, $.block), optional($.trait_bounds)),
-            seq($.return_type_notation, $.trait_bounds),
+            seq(
+              choice(type, binding, $.lifetime, $._literal, $.block, $.return_type_notation),
+              optional($.trait_bounds)
+            ),
             prec(1, seq(alias(choice(...primitiveTypes), sym('type_identifier')), $.trait_bounds))
           )
         ),
