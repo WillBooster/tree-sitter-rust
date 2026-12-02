@@ -1643,6 +1643,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "lifetime_parameter_required_for_doc",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5110,6 +5120,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "lifetime_parameter_required_for_doc",
+          "named": true
+        }
+      ]
     }
   },
   {
