@@ -1667,7 +1667,7 @@
         "required": false,
         "types": [
           {
-            "type": "token_tree",
+            "type": "token_tree_pattern",
             "named": true
           }
         ]
@@ -3118,6 +3118,30 @@
     "type": "macro_rule",
     "named": true,
     "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "token_tree_pattern",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attr",
+            "named": false
+          },
+          {
+            "type": "derive",
+            "named": false
+          }
+        ]
+      },
       "left": {
         "multiple": false,
         "required": true,
@@ -3761,6 +3785,29 @@
     }
   },
   {
+    "type": "repetition_separator",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "lifetime",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "return_expression",
     "named": true,
     "fields": {},
@@ -4242,7 +4289,18 @@
   {
     "type": "token_repetition",
     "named": true,
-    "fields": {},
+    "fields": {
+      "separator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "repetition_separator",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -4301,7 +4359,18 @@
   {
     "type": "token_repetition_pattern",
     "named": true,
-    "fields": {},
+    "fields": {
+      "separator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "repetition_separator",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -4387,6 +4456,10 @@
         },
         {
           "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "macro_rule",
           "named": true
         },
         {
@@ -5631,6 +5704,10 @@
     "named": false
   },
   {
+    "type": "<-",
+    "named": false
+  },
+  {
     "type": "<<",
     "named": false
   },
@@ -5707,6 +5784,10 @@
     "named": false
   },
   {
+    "type": "attr",
+    "named": false
+  },
+  {
     "type": "auto",
     "named": false
   },
@@ -5748,6 +5829,10 @@
   },
   {
     "type": "default",
+    "named": false
+  },
+  {
+    "type": "derive",
     "named": false
   },
   {

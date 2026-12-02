@@ -32,14 +32,21 @@ const PREC = {
   closure: -1,
 };
 
-const literalSuffix = /[_\p{XID_Start}][_\p{XID_Continue}]*/u;
-
-const numericSuffixWithoutExponent = new RegExp(String.raw`[\p{XID_Start}--[eE]][_\p{XID_Continue}]*`, 'v');
-const zeroNumericSuffix = new RegExp(String.raw`[\p{XID_Start}--[eEbox]][_\p{XID_Continue}]*`, 'v');
-const hexadecimalSuffix = new RegExp(String.raw`[\p{XID_Start}--[a-fA-F]][_\p{XID_Continue}]*`, 'v');
+// Rust uses Unicode 17, while the parser generator's regex tables are older.
+const xidStart = identifierClass(/\p{XID_Start}/u);
+const xidContinue = identifierClass(/\p{XID_Continue}/u);
+const identifierStart = `[_${xidStart}]`;
+const identifierContinue = `[_${xidContinue}]`;
+const identifierBody = `${identifierStart}${identifierContinue}*`;
+const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'u');
+const literalSuffix = new RegExp(identifierBody, 'u');
+const numericSuffix = new RegExp(`[${xidStart}]${identifierContinue}*`, 'u');
+const numericSuffixWithoutExponent = new RegExp(`[[${xidStart}]--[eE]]${identifierContinue}*`, 'v');
+const zeroNumericSuffix = new RegExp(`[[${xidStart}]--[eEbox]]${identifierContinue}*`, 'v');
+const hexadecimalSuffix = new RegExp(`[[${xidStart}]--[a-fA-F]]${identifierContinue}*`, 'v');
 
 const nonAsciiOrRawMacroName = new RegExp(
-  String.raw`(?:[\p{XID_Start}--[\x00-\x7f]][_\p{XID_Continue}]*|[_a-zA-Z][_\p{XID_Continue}]*[\p{XID_Continue}--[\x00-\x7f]][_\p{XID_Continue}]*|r#[_\p{XID_Start}][_\p{XID_Continue}]*)`,
+  String.raw`(?:[[${xidStart}]--[\x00-\x7f]]${identifierContinue}*|[_a-zA-Z]${identifierContinue}*[[${xidContinue}]--[\x00-\x7f]]${identifierContinue}*|r#${identifierBody})`,
   'v'
 );
 
@@ -195,6 +202,7 @@ module.exports = grammar({
     sym('_frontmatter_end'),
     sym('_frontmatter_context'),
     sym('_ordinary_line_comment'),
+    sym('_macro_doc_separator'),
     sym('_extra_line_doc_comment_start'),
     sym('_outer_line_comment_start'),
     sym('_ordinary_block_comment_start'),
@@ -207,6 +215,7 @@ module.exports = grammar({
     sym('_trailing_type_bound_plus'),
     sym('shebang'),
     sym('_break_before_brace'),
+    sym('_macro_escaped_dollar_prefix'),
   ],
 
   supertypes: ($) => [
@@ -246,6 +255,7 @@ module.exports = grammar({
     [$.lifetime_parameter, $.for_lifetimes],
     [$._token_pattern, $.token_repetition_pattern],
     [$.token_tree, $.token_repetition],
+    [$._braced_macro_transcriber, $.token_repetition],
     [$.field_initializer_list, $.block],
     [$._postfix_operand, $.shorthand_field_initializer],
     [$.function_modifiers, $.modified_trait_bound],
@@ -338,8 +348,29 @@ module.exports = grammar({
         optional($.visibility_modifier),
         'macro',
         field('name', choice($.identifier, $._reserved_identifier)),
-        field('parameters', optional(alias($._parenthesized_token_tree, $.token_tree))),
-        field('body', alias($._braced_token_tree, $.token_tree))
+        choice(
+          seq(
+            field('parameters', alias($._parenthesized_macro_pattern, $.token_tree_pattern)),
+            field('body', alias($._braced_macro_transcriber, $.token_tree))
+          ),
+          field('body', alias($._decl_macro_rules, $.token_tree))
+        )
+      ),
+
+    _decl_macro_rules: ($) =>
+      seq(
+        '{',
+        optional(seq(sepBy1(',', choice($.macro_rule, alias($._decorator_macro_rule, $.macro_rule))), optional(','))),
+        '}'
+      ),
+
+    _decorator_macro_rule: ($) =>
+      seq(
+        choice(seq(optional('unsafe'), field('kind', 'attr')), field('kind', 'derive')),
+        field('arguments', alias($._parenthesized_macro_pattern, $.token_tree_pattern)),
+        field('left', $.token_tree_pattern),
+        '=>',
+        field('right', $.token_tree)
       ),
 
     macro_rule: ($) => seq(field('left', $.token_tree_pattern), '=>', field('right', $.token_tree)),
@@ -356,32 +387,31 @@ module.exports = grammar({
 
     token_tree_pattern: ($) =>
       choice(
-        seq('(', repeat($._token_pattern), ')'),
+        $._parenthesized_macro_pattern,
         seq('[', repeat($._token_pattern), ']'),
         seq('{', repeat($._token_pattern), '}')
       ),
+
+    _parenthesized_macro_pattern: ($) => seq('(', repeat($._token_pattern), ')'),
 
     token_binding_pattern: ($) =>
       prec(1, seq(field('name', $._macro_metavariable), ':', field('type', $.fragment_specifier))),
 
     token_repetition_pattern: ($) =>
-      prec.dynamic(
-        2,
-        seq(
-          '$',
-          '(',
-          repeat($._token_pattern),
-          ')',
-          optional(
-            macroRepetitionSeparator(
-              sym('_raw_string_literal_start'),
-              sym('_raw_string_literal_content'),
-              sym('_raw_string_literal_end')
-            )
-          ),
-          choice('+', '*', '?')
-        )
+      prec.dynamic(2, seq('$', '(', repeat($._token_pattern), ')', macroRepetitionEnding($.repetition_separator))),
+
+    repetition_separator: ($) =>
+      choice(
+        sym('_macro_doc_separator'),
+        $._literal,
+        alias($._token_tree_lifetime, $.lifetime),
+        reserved('token_tree', $.identifier),
+        '$',
+        '<-',
+        ...TOKEN_TREE_NON_SPECIAL_PUNCTUATION.filter((operator) => !['+', '*', '?'].includes(operator))
       ),
+
+    _token_tree_lifetime: ($) => seq("'", alias(token.immediate(rustIdentifier), $.identifier)),
 
     fragment_specifier: () =>
       choice(
@@ -402,29 +432,25 @@ module.exports = grammar({
         'vis'
       ),
 
-    _tokens: ($) => choice($.token_tree, $.token_repetition, $._macro_metavariable, '$', $._non_special_token),
+    _tokens: ($) =>
+      choice(
+        $.token_tree,
+        $.token_repetition,
+        $._macro_metavariable,
+        $._escaped_macro_dollar,
+        '$',
+        $._non_special_token
+      ),
+
+    _escaped_macro_dollar: () => seq(alias(sym('_macro_escaped_dollar_prefix'), '$'), '$'),
 
     token_tree: ($) =>
-      choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), seq('{', repeat($._tokens), '}')),
+      choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), $._braced_macro_transcriber),
+
+    _braced_macro_transcriber: ($) => seq('{', repeat($._tokens), '}'),
 
     token_repetition: ($) =>
-      prec.dynamic(
-        2,
-        seq(
-          '$',
-          '(',
-          repeat($._tokens),
-          ')',
-          optional(
-            macroRepetitionSeparator(
-              sym('_raw_string_literal_start'),
-              sym('_raw_string_literal_content'),
-              sym('_raw_string_literal_end')
-            )
-          ),
-          choice('+', '*', '?')
-        )
-      ),
+      prec.dynamic(2, seq('$', '(', repeat($._tokens), ')', macroRepetitionEnding($.repetition_separator))),
 
     _non_special_token: ($) =>
       choice(
@@ -1847,7 +1873,7 @@ module.exports = grammar({
                 /[0-9][0-9_]*/,
                 optional(seq('.', /[0-9][0-9_]*/)),
                 /[eE][+-]?_*[0-9][0-9_]*/,
-                optional(/\p{XID_Start}[_\p{XID_Continue}]*/u)
+                optional(numericSuffix)
               ),
               seq(/[0-9][0-9_]*/, optional(seq('.', /[0-9][0-9_]*/)), /[eE][+-]?_+/),
               seq(/[0-9][0-9_]*/, '.', /[0-9][0-9_]*/, optional(numericSuffixWithoutExponent))
@@ -1949,7 +1975,7 @@ module.exports = grammar({
         $._reserved_identifier
       ),
 
-    identifier: () => /(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u,
+    identifier: () => rustIdentifier,
 
     _reserved_identifier: ($) => alias(choice(...reservedIdentifiers, 'auto', 'macro_rules'), $.identifier),
 
@@ -1965,7 +1991,7 @@ module.exports = grammar({
     _macro_metavariable: ($) => choice($.metavariable, alias($._spaced_metavariable, $.metavariable)),
     _spaced_metavariable: () =>
       prec.dynamic(1, seq('$', choice(sym('_macro_metavariable_name'), token(prec(1, nonAsciiOrRawMacroName))))),
-    metavariable: () => /\$(r#)?[_\p{XID_Start}][_\p{XID_Continue}]*/u,
+    metavariable: () => new RegExp(String.raw`\$${rustIdentifier.source}`, 'u'),
 
     frontmatter: ($) =>
       seq(
@@ -1976,7 +2002,7 @@ module.exports = grammar({
         sym('_frontmatter_end')
       ),
 
-    frontmatter_info_string: () => token.immediate(/[_\p{XID_Start}][_.\p{XID_Continue}-]*/u),
+    frontmatter_info_string: () => token.immediate(new RegExp(`${identifierStart}[_.${xidContinue}-]*`, 'u')),
     _generic_type_turbofish: ($) =>
       prec(
         1,
@@ -2086,17 +2112,10 @@ function typeItem($, modifier = []) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} start
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} content
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} end
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} separator
  */
-function macroRepetitionSeparator(start, content, end) {
-  return choice(
-    /[^\s\u0085\u200E\u200F\u2028\u2029/+*?$"][^/+*?$"]*|\/(?:[^/*+*?$"][^/+*?$"]*)?|\$/,
-    /[bc]?"(?:[^"\\]|\\[\s\S])*"/,
-    /b?'(?:\\(?:[^xu]|u[0-9a-fA-F]{4}|u\{[0-9a-fA-F][0-9a-fA-F_]*\}|x[0-9a-fA-F]{2})|[^\\'])'/,
-    seq(start, content, end)
-  );
+function macroRepetitionEnding(separator) {
+  return choice('?', seq(optional(field('separator', separator)), choice('+', '*')));
 }
 
 /**
@@ -2144,4 +2163,27 @@ function outerBlockComment(start) {
     optional(field('doc', alias(sym('_block_comment_content'), sym('doc_comment')))),
     '*/'
   );
+}
+
+/** @param {RegExp} property */
+function identifierClass(property) {
+  const ranges = [];
+  let start = -1;
+  for (let codePoint = 0; codePoint <= 0x11_00_00; codePoint++) {
+    const matches = codePoint <= 0x10_ff_ff && property.test(String.fromCodePoint(codePoint));
+    if (matches) {
+      if (start === -1) start = codePoint;
+    } else if (start !== -1) {
+      const first = escapeCodePoint(start);
+      const last = codePoint - 1;
+      ranges.push(last === start ? first : `${first}-${escapeCodePoint(last)}`);
+      start = -1;
+    }
+  }
+  return ranges.join('');
+}
+
+/** @param {number} codePoint */
+function escapeCodePoint(codePoint) {
+  return `\\u{${codePoint.toString(16)}}`;
 }
