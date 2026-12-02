@@ -23,6 +23,7 @@ const higherRankedDeclarations = [
   "fn take<T>() where for<'slot> T: Sized {}",
   "type F = for<#[cfg(any())] 'slot, 'b> fn(&'b str);",
   "#[cfg(any())] type F = for<'slot, 'b> fn(&'b str);",
+  "#[cfg(any())] type F = dyn for<'slot: 'static +> Fn();",
 ];
 
 test.each(["'slot", "'static", "'_", "'r#static", "'r#_"])(

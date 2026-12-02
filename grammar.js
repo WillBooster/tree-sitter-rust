@@ -255,8 +255,7 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$._higher_ranked_callable_trait_bound, $.function_type],
-    [$.trait_bounds, $._function_lifetime_parameter],
-    [$.trait_bounds, $._function_lifetime_bounds],
+    [$._higher_ranked_lifetime_parameter, $._function_lifetime_parameter],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
     [$.tuple_expression, $._tuple_assignee_expression],
@@ -964,12 +963,7 @@ module.exports = grammar({
     _higher_ranked_type_parameter: ($) =>
       seq(
         repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
-        choice(
-          $.metavariable,
-          $.type_parameter,
-          alias($._higher_ranked_lifetime_parameter, $.lifetime_parameter),
-          $.const_parameter
-        ),
+        choice($.metavariable, $.type_parameter, $._higher_ranked_lifetime_parameter, $.const_parameter),
         repeat($._misplaced_lifetime_doc),
         optional(seq(',', optional($._higher_ranked_type_parameter_list)))
       ),
@@ -1006,7 +1000,13 @@ module.exports = grammar({
     lifetime_parameter: ($) => lifetimeParameter(alias($._lifetime_declaration, $.lifetime), optional($.trait_bounds)),
 
     // rustc validates special lifetime parameter names after conditional attributes remove disabled parameters.
-    _higher_ranked_lifetime_parameter: ($) => lifetimeParameter($.lifetime, optional($.trait_bounds)),
+    _higher_ranked_lifetime_parameter: ($) =>
+      choice(
+        alias($._higher_ranked_unbounded_lifetime, $.lifetime_parameter),
+        alias($._higher_ranked_bounded_lifetime, $.lifetime_parameter)
+      ),
+
+    _higher_ranked_unbounded_lifetime: ($) => prec(1, field('name', $.lifetime)),
 
     let_declaration: ($) =>
       seq(
@@ -1112,8 +1112,8 @@ module.exports = grammar({
       seq(
         repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
         choice(
-          seq(prec(1, $.lifetime), optional(':')),
-          alias($._function_bounded_lifetime, $.lifetime_parameter),
+          prec(1, $.lifetime),
+          alias($._higher_ranked_bounded_lifetime, $.lifetime_parameter),
           alias($._function_type_parameter, $.type_parameter),
           alias($._function_const_parameter, $.const_parameter)
         ),
@@ -1125,10 +1125,10 @@ module.exports = grammar({
 
     _function_const_parameter: ($) => prec.right(constParameter($, [repeat($._misplaced_lifetime_doc)])),
 
-    _function_bounded_lifetime: ($) =>
-      lifetimeParameter($.lifetime, alias($._function_lifetime_bounds, $.trait_bounds)),
+    _higher_ranked_bounded_lifetime: ($) =>
+      lifetimeParameter($.lifetime, alias($._higher_ranked_lifetime_bounds, $.trait_bounds)),
 
-    _function_lifetime_bounds: ($) => seq(':', sepBy1('+', $.lifetime), optional('+')),
+    _higher_ranked_lifetime_bounds: ($) => seq(':', optional(seq(sepBy1('+', $.lifetime), optional('+')))),
 
     lifetime_name: () => token(/[^\s\S]/),
 

@@ -64,7 +64,11 @@ test.each(
 test('requires a complete higher-ranked bound', () => {
   const parser = new Parser().setLanguage(language);
   try {
-    for (const source of ["type Object = dyn Send + for<'a>;", "type Object = dyn Send + for<'a Trait<'a>;"]) {
+    for (const source of [
+      "type Object = dyn Send + for<'a>;",
+      "type Object = dyn Send + for<'a Trait<'a>;",
+      "#[cfg(any())] type Object = dyn for<'static: Copy> Fn();",
+    ]) {
       const tree = parser.parse(source)!;
       try {
         expect(tree.rootNode.hasError).toBe(true);

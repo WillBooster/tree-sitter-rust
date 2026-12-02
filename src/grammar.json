@@ -5854,13 +5854,8 @@
               "name": "type_parameter"
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_higher_ranked_lifetime_parameter"
-              },
-              "named": true,
-              "value": "lifetime_parameter"
+              "type": "SYMBOL",
+              "name": "_higher_ranked_lifetime_parameter"
             },
             {
               "type": "SYMBOL",
@@ -6291,36 +6286,38 @@
       }
     },
     "_higher_ranked_lifetime_parameter": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_higher_ranked_unbounded_lifetime"
+          },
+          "named": true,
+          "value": "lifetime_parameter"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_higher_ranked_bounded_lifetime"
+          },
+          "named": true,
+          "value": "lifetime_parameter"
+        }
+      ]
+    },
+    "_higher_ranked_unbounded_lifetime": {
       "type": "PREC",
       "value": 1,
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "SYMBOL",
-              "name": "lifetime"
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "bounds",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "trait_bounds"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            }
-          }
-        ]
+        "type": "FIELD",
+        "name": "name",
+        "content": {
+          "type": "SYMBOL",
+          "name": "lifetime"
+        }
       }
     },
     "let_declaration": {
@@ -8296,35 +8293,18 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "PREC",
-                  "value": 1,
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "lifetime"
-                  }
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": ":"
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
-                }
-              ]
+              "type": "PREC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "lifetime"
+              }
             },
             {
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_function_bounded_lifetime"
+                "name": "_higher_ranked_bounded_lifetime"
               },
               "named": true,
               "value": "lifetime_parameter"
@@ -8659,7 +8639,7 @@
         ]
       }
     },
-    "_function_bounded_lifetime": {
+    "_higher_ranked_bounded_lifetime": {
       "type": "PREC",
       "value": 1,
       "content": {
@@ -8680,7 +8660,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_function_lifetime_bounds"
+                "name": "_higher_ranked_lifetime_bounds"
               },
               "named": true,
               "value": "trait_bounds"
@@ -8689,7 +8669,7 @@
         ]
       }
     },
-    "_function_lifetime_bounds": {
+    "_higher_ranked_lifetime_bounds": {
       "type": "SEQ",
       "members": [
         {
@@ -8697,36 +8677,49 @@
           "value": ":"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "lifetime"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "+"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "lifetime"
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": "+"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "lifetime"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "+"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "lifetime"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "+"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -18420,12 +18413,8 @@
       "function_type"
     ],
     [
-      "trait_bounds",
+      "_higher_ranked_lifetime_parameter",
       "_function_lifetime_parameter"
-    ],
-    [
-      "trait_bounds",
-      "_function_lifetime_bounds"
     ],
     [
       "break_expression"
