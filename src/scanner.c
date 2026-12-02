@@ -41,7 +41,9 @@ enum TokenType {
     TRAILING_TYPE_BOUND_PLUS,
     SHEBANG,
     BREAK_BEFORE_BRACE,
-    MACRO_ESCAPED_DOLLAR_PREFIX
+    MACRO_ESCAPED_DOLLAR_PREFIX,
+    LEGACY_BINDING_END,
+    LEGACY_OPERAND_END
 };
 
 #include "frontmatter.h"
@@ -50,7 +52,8 @@ typedef struct {
     Frontmatter frontmatter;
     uint32_t skip_break_lookahead_until;
     uint8_t opening_hash_count;
-    uint8_t literal_suffix_pending;
+    bool literal_suffix_pending;
+    bool legacy_async_binding;
 } Scanner;
 
 void *tree_sitter_rust_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
@@ -62,9 +65,9 @@ unsigned tree_sitter_rust_external_scanner_serialize(void *payload, char *buffer
     const bool frontmatter = scanner->frontmatter.fence_length || scanner->frontmatter.allowed ||
         scanner->frontmatter.shebang_allowed;
     if (!scanner->skip_break_lookahead_until && !frontmatter &&
-        !scanner->opening_hash_count && !scanner->literal_suffix_pending) return 0;
+        !scanner->opening_hash_count && !scanner->literal_suffix_pending && !scanner->legacy_async_binding) return 0;
     buffer[0] = (char)scanner->opening_hash_count;
-    buffer[1] = (char)scanner->literal_suffix_pending;
+    buffer[1] = scanner->literal_suffix_pending | (scanner->legacy_async_binding << 1);
     if (!scanner->skip_break_lookahead_until && !frontmatter) return 2;
     buffer[2] = (char)scanner->frontmatter.fence_length;
     buffer[3] = scanner->frontmatter.allowed;
@@ -79,7 +82,10 @@ void tree_sitter_rust_external_scanner_deserialize(void *payload, const char *bu
     *scanner = (Scanner){0};
     if (length == 0) return;
     scanner->opening_hash_count = (uint8_t)buffer[0];
-    if (length >= 2) scanner->literal_suffix_pending = (uint8_t)buffer[1];
+    if (length >= 2) {
+        scanner->literal_suffix_pending = buffer[1] & 1;
+        scanner->legacy_async_binding = buffer[1] & 2;
+    }
     if (length >= 5) {
         scanner->frontmatter.fence_length = (uint8_t)buffer[2];
         scanner->frontmatter.allowed = buffer[3] != 0;
@@ -401,6 +407,16 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (valid_symbols[ERROR_SENTINEL]) {
         skip_token_whitespace(lexer, false);
         return lexer->lookahead == '/' && scan_comment_start(scanner, lexer, valid_symbols, NULL);
+    }
+
+    if (valid_symbols[LEGACY_BINDING_END]) {
+        scanner->legacy_async_binding = true;
+        lexer->result_symbol = LEGACY_BINDING_END;
+        return true;
+    }
+    if (scanner->legacy_async_binding && valid_symbols[LEGACY_OPERAND_END]) {
+        lexer->result_symbol = LEGACY_OPERAND_END;
+        return true;
     }
 
     if (valid_symbols[FRONTMATTER_CONTEXT] || valid_symbols[FRONTMATTER_CONTENT] ||

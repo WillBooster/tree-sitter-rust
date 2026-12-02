@@ -99,6 +99,7 @@ let _ = async || ();
   (let_declaration
     (edition_dependent_expression
       (closure_expression
+        (identifier)
         (closure_parameters)
         (unit_expression)))))
 
@@ -173,11 +174,6 @@ fn flags(async: bool, x: bool, y: bool) {
     let _ = async | x;
 }
 
-fn closures() {
-    let _ = async move || true;
-    let _ = async |x: bool| !x;
-}
-
 --------------------------------------------------------------------------------
 
 (source_file
@@ -195,24 +191,36 @@ fn closures() {
         (primitive_type)))
     (block
       (let_declaration
-        (edition_dependent_expression
-          (closure_expression
-            (closure_parameters)
-            (binary_expression
-              (identifier)
-              (boolean_literal)))))
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (boolean_literal)))
       (let_declaration
-        (edition_dependent_expression
-          (closure_expression
-            (closure_parameters
-              (identifier))
+        (binary_expression
+          (binary_expression
             (binary_expression
               (identifier)
-              (boolean_literal)))))
+              (identifier))
+            (identifier))
+          (boolean_literal)))
       (let_declaration
         (binary_expression
           (identifier)
-          (identifier)))))
+          (identifier))))))
+
+================================================================================
+Modern async closure forms
+================================================================================
+
+fn closures() {
+    let _ = async move || true;
+    let _ = async |x: bool| !x;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
   (function_item
     (identifier)
     (parameters)

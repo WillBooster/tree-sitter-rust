@@ -216,6 +216,8 @@ module.exports = grammar({
     sym('shebang'),
     sym('_break_before_brace'),
     sym('_macro_escaped_dollar_prefix'),
+    sym('_legacy_binding_end'),
+    sym('_legacy_operand_end'),
   ],
 
   supertypes: ($) => [
@@ -1360,6 +1362,7 @@ module.exports = grammar({
         $._literal,
         prec.left($.identifier),
         alias(choice('_', 'Self', 'async', 'dyn'), $.identifier),
+        prec.dynamic(5, alias($._legacy_operand, $.identifier)),
         alias(choice(...primitiveTypes), $.identifier),
         prec.left($._reserved_identifier),
         $.self,
@@ -1803,9 +1806,13 @@ module.exports = grammar({
     _ambiguous_async_closure: ($) => prec(PREC.closure, seq($._ambiguous_async_head, field('body', $._expression))),
 
     _ambiguous_async_head: ($) =>
-      seq(prec.dynamic(1, 'async'), field('parameters', alias($._pipe_expression_parameters, $.closure_parameters))),
+      seq(
+        field('prefix', prec.dynamic(1, alias('async', $.identifier))),
+        field('parameters', alias($._pipe_expression_parameters, $.closure_parameters))
+      ),
 
-    _pipe_expression_parameters: ($) => choice('||', seq('|', $.identifier, '|')),
+    _pipe_expression_parameters: ($) =>
+      choice(field('operator', '||'), seq(field('operator', '|'), $.identifier, field('closing_pipe', '|'))),
 
     closure_expression: ($) =>
       prec(
@@ -1884,7 +1891,8 @@ module.exports = grammar({
         $._literal_pattern,
         alias(choice(...primitiveTypes), $.identifier),
         $.identifier,
-        alias(choice('Self', 'async', 'dyn'), $.identifier),
+        alias(choice('Self', 'dyn'), $.identifier),
+        alias($._legacy_binding, $.identifier),
         $.scoped_identifier,
         $.generic_pattern,
         $.tuple_pattern,
@@ -2177,6 +2185,9 @@ module.exports = grammar({
         $.scoped_identifier,
         $._reserved_identifier
       ),
+
+    _legacy_binding: () => seq('async', sym('_legacy_binding_end')),
+    _legacy_operand: () => seq('async', sym('_legacy_operand_end')),
 
     identifier: () => rustIdentifier,
 

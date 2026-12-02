@@ -181,6 +181,7 @@ fn use_callbacks() { accept(async || {}); opaque(async || {}); }
           arguments: (arguments
             (edition_dependent_expression
               (closure_expression
+                prefix: (identifier)
                 parameters: (closure_parameters)
                 body: (block))))))
       (expression_statement
@@ -189,6 +190,7 @@ fn use_callbacks() { accept(async || {}); opaque(async || {}); }
           arguments: (arguments
             (edition_dependent_expression
               (closure_expression
+                prefix: (identifier)
                 parameters: (closure_parameters)
                 body: (block)))))))))
 
