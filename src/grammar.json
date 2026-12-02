@@ -12332,7 +12332,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_expression"
+                "name": "_jump_operand"
               }
             ]
           }
@@ -12379,7 +12379,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_expression"
+                "name": "_jump_operand"
               }
             ]
           }
@@ -12393,6 +12393,42 @@
           }
         }
       ]
+    },
+    "_jump_operand": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_misplaced_jump_doc"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_expression"
+        }
+      ]
+    },
+    "_misplaced_jump_doc": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_misplaced_jump_doc_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "jump_operand_required_for_doc"
+        }
+      ]
+    },
+    "jump_operand_required_for_doc": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s\\S]"
+      }
     },
     "call_expression": {
       "type": "PREC",
@@ -15146,7 +15182,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_expression"
+                  "name": "_jump_operand"
                 }
               ]
             }
@@ -15174,7 +15210,7 @@
                     "value": 0,
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_expression"
+                      "name": "_jump_operand"
                     }
                   }
                 },
@@ -18679,9 +18715,14 @@
     {
       "type": "SYMBOL",
       "name": "_leading_inner_doc_context"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_misplaced_jump_doc_comment"
     }
   ],
   "inline": [
+    "_jump_operand",
     "_path",
     "_struct_expression_name",
     "_field_initializer_name",

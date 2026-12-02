@@ -1268,6 +1268,10 @@
           "named": true
         },
         {
+          "type": "jump_operand_required_for_doc",
+          "named": true
+        },
+        {
           "type": "label",
           "named": true
         }
@@ -2978,6 +2982,11 @@
     "fields": {}
   },
   {
+    "type": "jump_operand_required_for_doc",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "label",
     "named": true,
     "fields": {},
@@ -3980,11 +3989,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
           "type": "_expression",
+          "named": true
+        },
+        {
+          "type": "jump_operand_required_for_doc",
           "named": true
         }
       ]
@@ -5846,11 +5859,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
           "type": "_expression",
+          "named": true
+        },
+        {
+          "type": "jump_operand_required_for_doc",
           "named": true
         }
       ]

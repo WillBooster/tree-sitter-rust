@@ -46,7 +46,8 @@ enum TokenType {
     HIGHER_RANKED_BINDER_OPEN,
     HIGHER_RANKED_BINDER_CLOSE,
     MACRO_INNER_DOC_CONTEXT,
-    LEADING_INNER_DOC_CONTEXT
+    LEADING_INNER_DOC_CONTEXT,
+    MISPLACED_JUMP_DOC_COMMENT
 };
 
 #include "frontmatter.h"
@@ -399,6 +400,7 @@ static bool can_look_past_break(Scanner *scanner, TSLexer *lexer, const bool *va
 static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *boundary);
 static bool skip_break_comment(TSLexer *lexer, bool line, bool third_star);
 static bool scan_full_doc_comment(TSLexer *lexer, bool line, enum TokenType token);
+static enum TokenType doc_comment_diagnostic(Scanner *scanner, const bool *valid_symbols, bool inner, bool doc, bool attached);
 static bool binder_doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer);
 static bool look_past_break_comment(Scanner *scanner, TSLexer *lexer, const TSLexerCheckpoint *boundary,
                                     bool line, bool third_star);
@@ -729,11 +731,8 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     bool third_star = !line && lexer->lookahead == '*';
     bool doc = is_outer_comment_prefix(lexer, line);
     bool attached = valid_symbols[line ? OUTER_LINE_COMMENT_START : OUTER_BLOCK_COMMENT_START];
-    bool macro_separator = (inner || doc) && valid_symbols[MACRO_DOC_SEPARATOR];
-    bool misplaced = (inner || (doc && !attached)) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT];
-    if ((macro_separator || misplaced) && !valid_symbols[ERROR_SENTINEL]) {
-        return scan_full_doc_comment(lexer, line, macro_separator ? MACRO_DOC_SEPARATOR : MISPLACED_LIFETIME_DOC_COMMENT);
-    }
+    enum TokenType diagnostic = doc_comment_diagnostic(scanner, valid_symbols, inner, doc, attached);
+    if (diagnostic != ERROR_SENTINEL) return scan_full_doc_comment(lexer, line, diagnostic);
     if (scanner->binder_depth && binder_doc_has_no_owner(valid_symbols, inner, doc && !attached)) return false;
     if (line && inner) {
         if (!valid_symbols[EXTRA_LINE_DOC_COMMENT_START]) return false;
@@ -750,6 +749,14 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     if (break_boundary && !doc && look_past_break_comment(scanner, lexer, break_boundary, line, third_star)) return true;
     lexer->result_symbol = token;
     return true;
+}
+
+static enum TokenType doc_comment_diagnostic(Scanner *scanner, const bool *valid_symbols, bool inner, bool doc, bool attached) {
+    if (valid_symbols[ERROR_SENTINEL] || (!inner && !doc)) return ERROR_SENTINEL;
+    if (valid_symbols[MACRO_DOC_SEPARATOR]) return MACRO_DOC_SEPARATOR;
+    if (scanner->binder_depth && valid_symbols[MISPLACED_JUMP_DOC_COMMENT]) return MISPLACED_JUMP_DOC_COMMENT;
+    if ((inner || !attached) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT]) return MISPLACED_LIFETIME_DOC_COMMENT;
+    return ERROR_SENTINEL;
 }
 
 static bool binder_doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer) {

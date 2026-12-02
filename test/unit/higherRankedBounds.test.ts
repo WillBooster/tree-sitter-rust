@@ -103,6 +103,21 @@ test.each([
     hasError: true,
   },
   {
+    declarations: 'const N: usize = { loop { break /** unowned */ { 1 }; } }',
+    attributes: '#[cfg(any())] ',
+    hasError: true,
+  },
+  {
+    declarations: 'const N: usize = { loop { break (/** value */ { 1 }); } }',
+    attributes: '#[cfg(any())] ',
+    hasError: false,
+  },
+  {
+    declarations: 'const N: usize = { return /// unowned\n { 1 }; }',
+    attributes: '#[cfg(any())] ',
+    hasError: true,
+  },
+  {
     declarations: 'T = opaque! { //! raw macro docs\n u8 }',
     attributes: '#[cfg(any())] ',
     hasError: false,

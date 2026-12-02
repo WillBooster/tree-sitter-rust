@@ -224,6 +224,7 @@ module.exports = grammar({
     // These context markers only make their validity visible to the scanner.
     sym('_macro_inner_doc_context'),
     sym('_leading_inner_doc_context'),
+    sym('_misplaced_jump_doc_comment'),
   ],
 
   supertypes: ($) => [
@@ -239,6 +240,7 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
+    $._jump_operand,
     $._path,
     $._struct_expression_name,
     $._field_initializer_name,
@@ -1540,11 +1542,17 @@ module.exports = grammar({
 
     type_cast_expression: ($) => prec.left(PREC.cast, seq(field('value', $._expression), 'as', field('type', $._type))),
 
-    return_expression: ($) => choice(prec.left(seq('return', $._expression)), prec(-1, 'return')),
+    return_expression: ($) => choice(prec.left(seq('return', $._jump_operand)), prec(-1, 'return')),
 
     become_expression: ($) => prec.left(seq('become', $._expression)),
 
-    yield_expression: ($) => choice(prec.left(seq('yield', $._expression)), prec(-1, 'yield')),
+    yield_expression: ($) => choice(prec.left(seq('yield', $._jump_operand)), prec(-1, 'yield')),
+
+    _jump_operand: ($) => seq(repeat($._misplaced_jump_doc), $._expression),
+
+    _misplaced_jump_doc: ($) => seq(sym('_misplaced_jump_doc_comment'), $.jump_operand_required_for_doc),
+
+    jump_operand_required_for_doc: () => token(/[^\s\S]/),
 
     call_expression: ($) =>
       prec(PREC.call, seq(field('function', $._postfix_operand), field('arguments', $.arguments))),
@@ -1838,9 +1846,13 @@ module.exports = grammar({
 
     break_expression: ($) =>
       choice(
-        prec.dynamic(1, prec.left(seq($._break_expression_head, $._expression))),
+        prec.dynamic(1, prec.left(seq($._break_expression_head, $._jump_operand))),
         // A brace can open the body of an enclosing header, even after a nested operand.
-        seq($._break_expression_head, sym('_break_before_brace'), optional(prec.dynamic(-1, prec.left($._expression)))),
+        seq(
+          $._break_expression_head,
+          sym('_break_before_brace'),
+          optional(prec.dynamic(-1, prec.left($._jump_operand)))
+        ),
         $._break_expression_head
       ),
 
