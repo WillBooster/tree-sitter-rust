@@ -247,6 +247,13 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$._bound_return_type, $._trailing_bounded_type],
+    [$._callable_bound_path, $._bound_return_function],
+    [$._single_trait_bound, $._bound_return_type],
+    [$.function_modifiers, $._modified_bound_path],
+    [$._bound_path, $._bound_return_type],
+    [$._bound_return_type, $.self_parameter],
+    [$._elided_type_arguments, $.remaining_field_pattern],
     [$.type_binding, $._alias_type_binding],
     [
       $._alias_scoped_type,
@@ -930,7 +937,7 @@ module.exports = grammar({
     _edition_bound_call: ($) =>
       prec.right(
         seq(
-          field('parameters', alias(sym('_alias_parameters'), $.parameters)),
+          choice(field('parameters', alias(sym('_alias_parameters'), $.parameters)), $._elided_type_arguments),
           optional(
             choice(seq('->', field('return_type', sym('_bound_return_type'))), seq('::', $._edition_bound_segment))
           )
@@ -948,9 +955,11 @@ module.exports = grammar({
 
     _bound_path: ($) =>
       choice(
-        $._type_identifier_in_type_position,
+        typePathSegmentName($),
+        $.return_type_notation,
         prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
         alias(choice(...primitiveTypes), sym('type_identifier')),
+        $.generic_type,
         alias(sym('_alias_generic_type'), $.generic_type),
         alias($._callable_bound_path, $.function_type),
         alias($._alias_scoped_type, $.scoped_type_identifier)
@@ -965,6 +974,7 @@ module.exports = grammar({
         seq(
           choice(
             callableTraitPath($),
+            seq(field('trait', choice($.self, $.super, $.crate)), optional('::')),
             seq(field('trait', alias($._alias_scoped_type, $.scoped_type_identifier)), optional('::'))
           ),
           field('parameters', alias(sym('_alias_parameters'), $.parameters))
@@ -1002,6 +1012,8 @@ module.exports = grammar({
       choice(
         sym('_bound_return_type'),
         alias($._alias_bounded_type, $.bounded_type),
+        $.abstract_type,
+        $.dynamic_type,
         $.removed_trait_bound,
         $.modified_trait_bound
       ),
@@ -1010,8 +1022,27 @@ module.exports = grammar({
       prec.left(
         -1,
         seq(
-          choice(sym('_bound_return_type'), alias($._alias_bounded_type, $.bounded_type)),
-          choice(seq('+', sym('_bound_return_type')), alias(sym('_trailing_type_bound_plus'), '+'))
+          choice(
+            sym('_bound_return_type'),
+            $.abstract_type,
+            $.dynamic_type,
+            alias($._alias_bounded_type, $.bounded_type)
+          ),
+          choice(
+            seq(
+              '+',
+              choice(
+                sym('_bound_return_type'),
+                optionallyParenthesized(
+                  choice(
+                    alias($._removed_bound_path, $.removed_trait_bound),
+                    alias($._modified_bound_path, $.modified_trait_bound)
+                  )
+                )
+              )
+            ),
+            alias(sym('_trailing_type_bound_plus'), '+')
+          )
         )
       ),
 
@@ -1261,10 +1292,10 @@ module.exports = grammar({
           )
         ),
         optional('::'),
-        '(',
-        '..',
-        ')'
+        $._elided_type_arguments
       ),
+
+    _elided_type_arguments: () => seq('(', '..', ')'),
 
     type_binding: ($) => typeBinding($, field('type', $._type)),
 
@@ -1443,6 +1474,7 @@ module.exports = grammar({
           optional(
             choice(
               $._path,
+              alias($._callable_bound_segment, $.function_type),
               $.return_type_notation,
               alias($.generic_type_with_turbofish, $.generic_type),
               $.bracketed_type,
@@ -2335,7 +2367,7 @@ function parameterList($, type, parameter = $.parameter) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | '_literal' | 'block' | 'negative_literal' | 'return_type_notation' | 'type_arguments'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | '_literal' | 'block' | 'const_block' | 'negative_literal' | 'return_type_notation' | 'type_arguments'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} value
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [argumentsRule]
  */
@@ -2352,7 +2384,7 @@ function typeBinding($, value, argumentsRule = $.type_arguments) {
       )
     ),
     '=',
-    choice(value, field('value', choice($._literal, $.negative_literal, $.block)))
+    choice(value, field('value', choice($._literal, $.negative_literal, $.block, $.const_block)))
   );
 }
 
@@ -2382,7 +2414,7 @@ function typeArguments($, type, binding, bounds = $.trait_bounds) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier' | 'identifier' | 'scoped_type_identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier' | 'identifier' | 'scoped_type_identifier' | 'self' | 'super' | 'crate'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} argumentsRule
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [aliasScopedType]
  */
@@ -2397,6 +2429,7 @@ function genericType($, argumentsRule, aliasScopedType) {
           alias(choice('Self', 'dyn', 'async'), sym('type_identifier')),
           alias(choice(...primitiveTypes), sym('type_identifier')),
           alias(choice(...reservedIdentifiers), $.identifier),
+          ...(aliasScopedType ? [$.self, $.super, $.crate] : []),
           aliasScopedType ?? $.scoped_type_identifier
         )
       ),
@@ -2412,20 +2445,24 @@ function optionallyParenthesized(rule) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_generic_type_turbofish' | '_ranked_trait_path' | '_trailing_bounded_type' | '_type_identifier_in_type_position' | 'abstract_type' | 'array_type' | 'bounded_type' | 'dynamic_type' | 'edition_dependent_type' | 'function_type' | 'generic_type' | 'higher_ranked_trait_bound' | 'lifetime' | 'macro_invocation' | 'metavariable' | 'modified_trait_bound' | 'never_type' | 'pointer_type' | 'reference_type' | 'return_type_notation' | 'removed_trait_bound' | 'scoped_type_identifier' | 'tuple_type' | 'unit_type' | 'use_bounds'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'self' | 'super' | 'crate' | '_generic_type_turbofish' | '_ranked_trait_path' | '_trailing_bounded_type' | '_type_identifier_in_type_position' | 'abstract_type' | 'array_type' | 'bounded_type' | 'dynamic_type' | 'edition_dependent_type' | 'function_type' | 'generic_type' | 'higher_ranked_trait_bound' | 'lifetime' | 'macro_invocation' | 'metavariable' | 'modified_trait_bound' | 'never_type' | 'pointer_type' | 'reference_type' | 'return_type_notation' | 'removed_trait_bound' | 'scoped_type_identifier' | 'tuple_type' | 'unit_type' | 'use_bounds'>} $
  * @param {boolean} aliasReturn
  */
 function typeRule($, aliasReturn) {
   return choice(
     $.edition_dependent_type,
     $.return_type_notation,
-    $._type_identifier_in_type_position,
+    aliasReturn ? typePathSegmentName($) : $._type_identifier_in_type_position,
     alias('_', sym('type_identifier')),
     prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
     alias(choice(...primitiveTypes), sym('primitive_type')),
     $.metavariable,
     ...(aliasReturn
-      ? [alias(sym('_alias_generic_type'), $.generic_type), alias(sym('_alias_scoped_type'), $.scoped_type_identifier)]
+      ? [
+          $.generic_type,
+          alias(sym('_alias_generic_type'), $.generic_type),
+          alias(sym('_alias_scoped_type'), $.scoped_type_identifier),
+        ]
       : [$.generic_type, alias($._generic_type_turbofish, $.generic_type), $.scoped_type_identifier]),
     aliasReturn ? alias(sym('_alias_tuple_type'), $.tuple_type) : $.tuple_type,
     $.unit_type,

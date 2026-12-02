@@ -516,6 +516,10 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "edition_dependent_trait_bound",
             "named": true
           },
@@ -544,7 +548,19 @@
             "named": true
           },
           {
+            "type": "return_type_notation",
+            "named": true
+          },
+          {
             "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -635,11 +651,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -1189,11 +1217,23 @@
           "named": true
         },
         {
+          "type": "crate",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
         {
           "type": "lifetime",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         },
         {
@@ -1232,6 +1272,10 @@
           "named": true
         },
         {
+          "type": "crate",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
@@ -1241,6 +1285,14 @@
         },
         {
           "type": "qualified_type",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         },
         {
@@ -1756,6 +1808,10 @@
         "required": true,
         "types": [
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "edition_dependent_trait_bound",
             "named": true
           },
@@ -1784,7 +1840,19 @@
             "named": true
           },
           {
+            "type": "return_type_notation",
+            "named": true
+          },
+          {
             "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -1850,6 +1918,10 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "dynamic_type",
             "named": true
           },
@@ -1903,6 +1975,14 @@
           },
           {
             "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -1994,6 +2074,10 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "dynamic_type",
             "named": true
           },
@@ -2047,6 +2131,14 @@
           },
           {
             "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -2833,11 +2925,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -2851,7 +2955,19 @@
         "required": false,
         "types": [
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -2964,6 +3080,10 @@
         "required": true,
         "types": [
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
@@ -2973,6 +3093,14 @@
           },
           {
             "type": "scoped_type_identifier",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -3036,7 +3164,19 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "edition_dependent_trait_bound",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           }
         ]
@@ -3701,7 +3841,19 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "edition_dependent_trait_bound",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           }
         ]
@@ -3823,11 +3975,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -3869,6 +4033,10 @@
           "named": true
         },
         {
+          "type": "crate",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
@@ -3881,7 +4049,15 @@
           "named": true
         },
         {
+          "type": "self",
+          "named": true
+        },
+        {
           "type": "self_parameter",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         },
         {
@@ -3927,11 +4103,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -3965,11 +4153,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -3987,11 +4187,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -4179,11 +4391,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -4223,6 +4447,18 @@
       "types": [
         {
           "type": "_type",
+          "named": true
+        },
+        {
+          "type": "crate",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         }
       ]
@@ -5142,6 +5378,10 @@
           "named": true
         },
         {
+          "type": "crate",
+          "named": true
+        },
+        {
           "type": "edition_dependent_trait_bound",
           "named": true
         },
@@ -5151,6 +5391,14 @@
         },
         {
           "type": "lifetime",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         },
         {
@@ -5335,11 +5583,23 @@
           "named": true
         },
         {
+          "type": "crate",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
         {
           "type": "lifetime",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         },
         {
@@ -5370,11 +5630,23 @@
           "named": true
         },
         {
+          "type": "crate",
+          "named": true
+        },
+        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
         {
           "type": "lifetime",
+          "named": true
+        },
+        {
+          "type": "self",
+          "named": true
+        },
+        {
+          "type": "super",
           "named": true
         },
         {
@@ -5419,11 +5691,23 @@
             "named": true
           },
           {
+            "type": "crate",
+            "named": true
+          },
+          {
             "type": "higher_ranked_trait_bound",
             "named": true
           },
           {
             "type": "lifetime",
+            "named": true
+          },
+          {
+            "type": "self",
+            "named": true
+          },
+          {
+            "type": "super",
             "named": true
           },
           {
@@ -5452,6 +5736,10 @@
           },
           {
             "type": "block",
+            "named": true
+          },
+          {
+            "type": "const_block",
             "named": true
           },
           {
