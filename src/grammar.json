@@ -10092,6 +10092,10 @@
                 "name": "use_bounds"
               },
               {
+                "type": "SYMBOL",
+                "name": "edition_dependent_trait_bound"
+              },
+              {
                 "type": "PREC_DYNAMIC",
                 "value": -2,
                 "content": {
@@ -10143,6 +10147,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "use_bounds"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "edition_dependent_trait_bound"
                   },
                   {
                     "type": "PREC_DYNAMIC",

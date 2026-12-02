@@ -1227,20 +1227,12 @@ module.exports = grammar({
         field('type_arguments', $.type_arguments)
       ),
 
-    bounded_type: ($) =>
-      prec.left(
-        -1,
-        seq(
-          choice($.lifetime, $._type, $.use_bounds),
-          '+',
-          choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound))
-        )
-      ),
+    bounded_type: ($) => prec.left(-1, seq(choice($.lifetime, $._type, $.use_bounds), '+', additionalTraitBound($))),
 
     _trailing_bounded_type: ($) =>
       seq(
         choice($.dynamic_type, $.abstract_type),
-        repeat(seq('+', choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound)))),
+        repeat(seq('+', additionalTraitBound($))),
         alias(sym('_trailing_type_bound_plus'), '+')
       ),
 
@@ -2477,6 +2469,19 @@ function typeRule($, aliasReturn) {
           $.removed_trait_bound,
           $.modified_trait_bound,
         ])
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'lifetime' | '_type' | 'use_bounds' | 'edition_dependent_trait_bound' | 'higher_ranked_trait_bound'>} $
+ */
+function additionalTraitBound($) {
+  return choice(
+    $.lifetime,
+    $._type,
+    $.use_bounds,
+    $.edition_dependent_trait_bound,
+    prec.dynamic(-2, $.higher_ranked_trait_bound)
   );
 }
 
