@@ -163,3 +163,21 @@ test('retains attributes on restricted const defaults in higher-ranked binders',
     parser.delete();
   }
 });
+
+test.each([
+  ['break /** unowned */ { 1 }', true],
+  ['break /// unowned\n { 1 }', true],
+  ['break (/** value */ { 1 })', false],
+])('recognizes documentation ownership in a function pointer signature: %s', (jump, hasError) => {
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(
+    `type Callback = for<#[allow(unused)] 'a> fn(&'a [u8; { loop { ${jump}; } }]); fn following() {}`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(hasError);
+    expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('following');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
