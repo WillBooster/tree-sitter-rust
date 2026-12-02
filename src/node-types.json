@@ -5115,6 +5115,10 @@
           "named": true
         },
         {
+          "type": "lifetime_parameter_required_for_doc",
+          "named": true
+        },
+        {
           "type": "metavariable",
           "named": true
         },

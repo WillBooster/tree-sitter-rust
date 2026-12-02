@@ -241,7 +241,6 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$.type_parameters, $._function_lifetime_parameter],
     [$._higher_ranked_callable_trait_bound, $.function_type],
     [$.trait_bounds, $._function_lifetime_parameter],
     [$.break_expression],
@@ -249,7 +248,8 @@ module.exports = grammar({
     [$.tuple_expression, $._tuple_assignee_expression],
     [$.arguments, $._assignee_arguments],
     [$._attributed_block_statement, $._postfix_operand],
-    [$.type_parameters, $.for_lifetimes],
+    [$._higher_ranked_type_parameters, $.for_lifetimes],
+    [$._higher_ranked_type_parameter_list, $._function_lifetime_list],
     [$._token_pattern, $.token_repetition_pattern],
     [$.token_tree, $.token_repetition],
     [$.field_initializer_list, $.block],
@@ -866,13 +866,20 @@ module.exports = grammar({
     higher_ranked_trait_bound: ($) =>
       choice(
         prec.dynamic(4, $._higher_ranked_callable_trait_bound),
-        prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type)))
+        prec.dynamic(
+          1,
+          seq(
+            'for',
+            field('type_parameters', alias($._higher_ranked_type_parameters, $.type_parameters)),
+            field('type', $._type)
+          )
+        )
       ),
 
     _higher_ranked_callable_trait_bound: ($) =>
       seq(
         'for',
-        field('type_parameters', $.type_parameters),
+        field('type_parameters', alias($._higher_ranked_type_parameters, $.type_parameters)),
         field('type', alias($._callable_trait_type, $.function_type))
       ),
 
@@ -903,6 +910,22 @@ module.exports = grammar({
           ),
           '>'
         )
+      ),
+
+    _higher_ranked_type_parameters: ($) => prec(1, seq('<', optional($._higher_ranked_type_parameter_list), '>')),
+
+    _higher_ranked_type_parameter_list: ($) =>
+      choice(
+        $._higher_ranked_type_parameter,
+        seq(repeat1($._misplaced_lifetime_doc), optional($._higher_ranked_type_parameter))
+      ),
+
+    _higher_ranked_type_parameter: ($) =>
+      seq(
+        repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
+        choice($.metavariable, $.type_parameter, $.lifetime_parameter, $.const_parameter),
+        repeat($._misplaced_lifetime_doc),
+        optional(seq(',', optional($._higher_ranked_type_parameter_list)))
       ),
 
     const_parameter: ($) =>
@@ -1203,7 +1226,7 @@ module.exports = grammar({
     abstract_type: ($) =>
       seq(
         'impl',
-        optional(prec.dynamic(1, seq('for', $.type_parameters))),
+        optional(prec.dynamic(1, seq('for', alias($._higher_ranked_type_parameters, $.type_parameters)))),
         field(
           'trait',
           prec(
