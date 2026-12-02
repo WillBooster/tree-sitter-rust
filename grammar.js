@@ -225,6 +225,7 @@ module.exports = grammar({
     sym('_macro_inner_doc_context'),
     sym('_leading_inner_doc_context'),
     sym('_misplaced_jump_doc_comment'),
+    sym('_function_pointer_safe'),
   ],
 
   supertypes: ($) => [
@@ -270,8 +271,6 @@ module.exports = grammar({
     [$._braced_macro_transcriber, $.token_repetition],
     [$.field_initializer_list, $.block],
     [$._postfix_operand, $.shorthand_field_initializer],
-    [$.function_modifiers, $.modified_trait_bound],
-    [$.function_modifiers, $.impl_item, $.modified_trait_bound],
     [$.const_item, $.function_modifiers],
     [$._associated_const_item, $.function_modifiers],
     // Local ambiguity due to anonymous types:
@@ -616,8 +615,8 @@ module.exports = grammar({
       ),
 
     // The scanner never emits `_foreign_declaration_context`: its validity enables the zero-width
-    // `_foreign_declaration_start` required by qualified extern items. Keep this context marker so `safe` remains
-    // an identifier outside extern blocks while qualified items still participate in declaration supertype queries.
+    // `_foreign_declaration_start` required by qualified extern items. Ordinary declarations can still use `safe`
+    // as an identifier when the qualified foreign declaration is unavailable.
     _foreign_declaration_list: ($) =>
       seq(
         '{',
@@ -1041,12 +1040,67 @@ module.exports = grammar({
     use_wildcard: ($) => seq(optional(seq(optional($._path), '::')), '*'),
 
     parameters: ($) =>
+      parameterList(
+        $,
+        seq(
+          sepBy(
+            ',',
+            seq(repeat($.attribute_item), choice($.parameter, $.self_parameter, $.variadic_parameter, $._type))
+          ),
+          optional(',')
+        )
+      ),
+
+    _function_pointer_parameters: ($) =>
+      parameterList(
+        $,
+        optional(
+          seq(
+            choice(
+              $._attributed_pointer_parameter,
+              seq(repeat($.attribute_item), choice($.self_parameter, alias($._named_pointer_receiver, $.parameter)))
+            ),
+            repeat(seq(',', $._attributed_pointer_parameter)),
+            optional(',')
+          )
+        )
+      ),
+
+    _attributed_pointer_parameter: ($) =>
       seq(
-        '(',
-        sepBy(',', seq(repeat($.attribute_item), choice($.parameter, $.self_parameter, $.variadic_parameter, $._type))),
-        optional(','),
-        optional(alias($._orphan_doc_expression, $.attributed_expression)),
-        ')'
+        repeat($.attribute_item),
+        choice(
+          alias($._named_pointer_parameter, $.parameter),
+          alias($._variadic_pointer_parameter, $.variadic_parameter),
+          $._type
+        )
+      ),
+
+    _named_pointer_parameter: ($) => seq($._pointer_parameter_name, ':', field('type', $._type)),
+
+    _variadic_pointer_parameter: ($) => seq(optional(seq($._pointer_parameter_name, ':')), '...'),
+
+    _named_pointer_receiver: ($) =>
+      seq(optional($.mutable_specifier), field('pattern', $.self), ':', field('type', $._type)),
+
+    _pointer_parameter_name: ($) =>
+      choice(
+        field(
+          'pattern',
+          choice('_', alias('Self', $.identifier), alias($._pointer_reference_pattern, $.reference_pattern))
+        ),
+        seq(optional($.mutable_specifier), field('pattern', $._pointer_binding_identifier))
+      ),
+
+    _pointer_reference_pattern: ($) =>
+      seq(choice('&', '&&'), choice('_', alias('Self', $.identifier), $._pointer_binding_identifier)),
+
+    _pointer_binding_identifier: ($) =>
+      choice(
+        $.identifier,
+        $._reserved_identifier,
+        alias(choice(...primitiveTypes), $.identifier),
+        $._forbidden_raw_identifier
       ),
 
     self_parameter: ($) => seq(optional('&'), optional($.lifetime), optional($.mutable_specifier), $.self),
@@ -1159,7 +1213,22 @@ module.exports = grammar({
         )
       ),
 
-    _function_pointer_type: ($) => functionType($, seq(optional($.function_modifiers), 'fn')),
+    _function_pointer_type: ($) =>
+      functionType(
+        $,
+        seq(optional(alias($._function_pointer_modifiers, $.function_modifiers)), 'fn'),
+        alias($._function_pointer_parameters, $.parameters)
+      ),
+
+    _function_pointer_modifiers: ($) => {
+      const safety = choice('unsafe', alias(sym('_function_pointer_safe'), 'safe'));
+      return choice(
+        seq(safety, optional($.extern_modifier)),
+        seq('gen', optional('unsafe'), optional($.extern_modifier)),
+        seq('async', 'gen', optional(safety), optional($.extern_modifier)),
+        $.extern_modifier
+      );
+    },
 
     tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
@@ -2415,12 +2484,21 @@ function higherRankedBinder($, parameters) {
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameters' | '_type'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} head
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} parameters
  */
-function functionType($, head) {
+function functionType($, head, parameters = $.parameters) {
   return seq(
-    prec(PREC.call, seq(head, field('parameters', $.parameters))),
+    prec(PREC.call, seq(head, field('parameters', parameters))),
     optional(seq('->', field('return_type', $._type)))
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_orphan_doc_expression' | 'attributed_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} contents
+ */
+function parameterList($, contents) {
+  return seq('(', contents, optional(alias($._orphan_doc_expression, $.attributed_expression)), ')');
 }
 
 /** @param {string} start */

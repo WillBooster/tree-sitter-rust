@@ -47,7 +47,8 @@ enum TokenType {
     HIGHER_RANKED_BINDER_CLOSE,
     MACRO_INNER_DOC_CONTEXT,
     LEADING_INNER_DOC_CONTEXT,
-    MISPLACED_JUMP_DOC_COMMENT
+    MISPLACED_JUMP_DOC_COMMENT,
+    FUNCTION_POINTER_SAFE
 };
 
 #include "frontmatter.h"
@@ -382,6 +383,7 @@ static inline bool scan_block_comment_content(TSLexer *lexer, int32_t first) {
 
 static bool scan_macro_metavariable_name(Scanner *scanner, TSLexer *lexer, bool raw_string_valid);
 static bool scan_foreign_declaration_start(TSLexer *lexer);
+static bool scan_function_pointer_safe(TSLexer *lexer);
 static bool skip_pub_visibility(TSLexer *lexer);
 static bool foreign_restricted_visibility(TSLexer *lexer);
 static bool foreign_in_path(TSLexer *lexer);
@@ -411,7 +413,7 @@ static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only);
 static bool scan_trailing_type_bound_plus(TSLexer *lexer);
 static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer);
 static bool scan_higher_ranked_binder_delimiter(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
-static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_word_or_literal(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 
 // code-gauge-allow functionCognitiveComplexity -- flat external-token dispatch entrypoint
 // code-gauge-allow functionNcss -- flat external-token dispatch entrypoint
@@ -477,7 +479,7 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
         return scan_range_unary_endpoint_start(lexer);
     }
 
-    return scan_literal_start_or_end(scanner, lexer, valid_symbols);
+    return scan_word_or_literal(scanner, lexer, valid_symbols);
 }
 
 static bool scan_higher_ranked_binder_delimiter(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -502,7 +504,9 @@ static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer) {
     return true;
 }
 
-static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_word_or_literal(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (valid_symbols[FUNCTION_POINTER_SAFE] && lexer->lookahead == 's') return scan_function_pointer_safe(lexer);
+
     if (valid_symbols[RAW_STRING_LITERAL_START] &&
         (lexer->lookahead == 'r' || lexer->lookahead == 'b' || lexer->lookahead == 'c')) {
         return scan_raw_string_start(scanner, lexer);
@@ -585,6 +589,15 @@ static bool scan_foreign_declaration_start(TSLexer *lexer) {
     if (function && !safe) return false;
     if (!foreign_word(lexer, function ? "fn" : "static")) return false;
     lexer->result_symbol = FOREIGN_DECLARATION_START;
+    return true;
+}
+
+static bool scan_function_pointer_safe(TSLexer *lexer) {
+    if (!foreign_word(lexer, "safe")) return false;
+    lexer->mark_end(lexer);
+    if (!scan_trivia(lexer, true)) return false;
+    if (!foreign_word(lexer, lexer->lookahead == 'f' ? "fn" : "extern")) return false;
+    lexer->result_symbol = FUNCTION_POINTER_SAFE;
     return true;
 }
 

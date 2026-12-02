@@ -142,6 +142,31 @@ test.each([
   }
 );
 
+test.each([
+  ['unsafe extern "C" fn(value: &\'a str, _: u8, ...)', false],
+  ['safe /* contextual */ extern "C" fn(u8)', false],
+  ['async gen unsafe fn(u8)', false],
+  ['fn((u8, u8))', false],
+  ['fn(value: (u8, u8))', false],
+  ["async fn(&'a str)", true],
+  ["const unsafe fn(&'a str)", true],
+  ['extern "C" unsafe fn(&\'a str)', true],
+  ["unsafe unsafe fn(&'a str)", true],
+  ['fn((x, y): (u8, u8))', true],
+  ['fn(ref value: u8)', true],
+  ['fn(value @ _: u8)', true],
+])('parses a bare function pointer signature with an attributed binder: %s', (signature, hasError) => {
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(`#[cfg(any())] type Callback = for<#[allow(unused)] 'a> ${signature}; fn following() {}`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(hasError);
+    expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('following');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains attributes on restricted const defaults in higher-ranked binders', () => {
   const parser = new Parser().setLanguage(language);
   const source = `#[cfg(any())] type Callable = dyn for<const N: usize = /** size */ { 0 }> Fn();
