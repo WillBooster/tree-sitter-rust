@@ -5850,8 +5850,13 @@
               "name": "type_parameter"
             },
             {
-              "type": "SYMBOL",
-              "name": "lifetime_parameter"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_higher_ranked_lifetime_parameter"
+              },
+              "named": true,
+              "value": "lifetime_parameter"
             },
             {
               "type": "SYMBOL",
@@ -6142,20 +6147,53 @@
             }
           },
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "bounds",
-                "content": {
+            "type": "FIELD",
+            "name": "bounds",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
                   "type": "SYMBOL",
                   "name": "trait_bounds"
+                },
+                {
+                  "type": "BLANK"
                 }
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "_higher_ranked_lifetime_parameter": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "SYMBOL",
+              "name": "lifetime"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "bounds",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "trait_bounds"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
           }
         ]
       }
@@ -8139,13 +8177,8 @@
                   "type": "PREC",
                   "value": 1,
                   "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_lifetime_declaration"
-                    },
-                    "named": true,
-                    "value": "lifetime"
+                    "type": "SYMBOL",
+                    "name": "lifetime"
                   }
                 },
                 {
@@ -8528,13 +8561,8 @@
             "type": "FIELD",
             "name": "name",
             "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_lifetime_declaration"
-              },
-              "named": true,
-              "value": "lifetime"
+              "type": "SYMBOL",
+              "name": "lifetime"
             }
           },
           {

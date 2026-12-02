@@ -962,7 +962,12 @@ module.exports = grammar({
     _higher_ranked_type_parameter: ($) =>
       seq(
         repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
-        choice($.metavariable, $.type_parameter, $.lifetime_parameter, $.const_parameter),
+        choice(
+          $.metavariable,
+          $.type_parameter,
+          alias($._higher_ranked_lifetime_parameter, $.lifetime_parameter),
+          $.const_parameter
+        ),
         repeat($._misplaced_lifetime_doc),
         optional(seq(',', optional($._higher_ranked_type_parameter_list)))
       ),
@@ -971,11 +976,10 @@ module.exports = grammar({
 
     type_parameter: ($) => typeParameter($),
 
-    lifetime_parameter: ($) =>
-      prec(
-        1,
-        seq(field('name', alias($._lifetime_declaration, $.lifetime)), optional(field('bounds', $.trait_bounds)))
-      ),
+    lifetime_parameter: ($) => lifetimeParameter(alias($._lifetime_declaration, $.lifetime), optional($.trait_bounds)),
+
+    // rustc validates special lifetime parameter names after conditional attributes remove disabled parameters.
+    _higher_ranked_lifetime_parameter: ($) => lifetimeParameter($.lifetime, optional($.trait_bounds)),
 
     let_declaration: ($) =>
       seq(
@@ -1081,7 +1085,7 @@ module.exports = grammar({
       seq(
         repeat(seq($.attribute_item, repeat($._misplaced_lifetime_doc))),
         choice(
-          seq(prec(1, alias($._lifetime_declaration, $.lifetime)), optional(':')),
+          seq(prec(1, $.lifetime), optional(':')),
           alias($._function_bounded_lifetime, $.lifetime_parameter),
           alias($._function_type_parameter, $.type_parameter),
           alias($._function_const_parameter, $.const_parameter)
@@ -1095,13 +1099,7 @@ module.exports = grammar({
     _function_const_parameter: ($) => prec.right(constParameter($, [repeat($._misplaced_lifetime_doc)])),
 
     _function_bounded_lifetime: ($) =>
-      prec(
-        1,
-        seq(
-          field('name', alias($._lifetime_declaration, $.lifetime)),
-          field('bounds', alias($._function_lifetime_bounds, $.trait_bounds))
-        )
-      ),
+      lifetimeParameter($.lifetime, alias($._function_lifetime_bounds, $.trait_bounds)),
 
     _function_lifetime_bounds: ($) => seq(':', sepBy1('+', $.lifetime), optional('+')),
 
@@ -2369,6 +2367,14 @@ function outerLineComment(start) {
     field('outer', alias(sym('_outer_line_doc_comment_marker'), sym('outer_doc_comment_marker'))),
     field('doc', alias(sym('_line_doc_content'), sym('doc_comment')))
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} name
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bounds
+ */
+function lifetimeParameter(name, bounds) {
+  return prec(1, seq(field('name', name), field('bounds', bounds)));
 }
 
 /**
