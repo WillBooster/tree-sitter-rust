@@ -5828,6 +5828,24 @@
           },
           "named": true,
           "value": "function_type"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_path_after_callable"
+          },
+          "named": true,
+          "value": "scoped_type_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_generic_path_after_callable"
+          },
+          "named": true,
+          "value": "generic_type"
         }
       ]
     },
@@ -5835,10 +5853,44 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "PREC",
-          "value": 15,
-          "content": {
-            "type": "SEQ",
+          "type": "SYMBOL",
+          "name": "_callable_bound_segment"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "->"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "return_type",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_bound_return_type"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_callable_bound_segment": {
+      "type": "PREC",
+      "value": 15,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
             "members": [
               {
                 "type": "CHOICE",
@@ -6001,40 +6053,136 @@
                 ]
               },
               {
-                "type": "FIELD",
-                "name": "parameters",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "parameters"
-                }
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "trait",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_path_after_callable"
+                      },
+                      "named": true,
+                      "value": "scoped_type_identifier"
+                    }
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "::"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
+          },
+          {
+            "type": "FIELD",
+            "name": "parameters",
+            "content": {
+              "type": "SYMBOL",
+              "name": "parameters"
+            }
+          }
+        ]
+      }
+    },
+    "_path_after_callable": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "path",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_callable_bound_segment"
+                },
+                "named": true,
+                "value": "function_type"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_path_after_callable"
+                },
+                "named": true,
+                "value": "scoped_type_identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_generic_path_after_callable"
+                },
+                "named": true,
+                "value": "generic_type"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "::"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_type_identifier_in_type_position"
+          }
+        }
+      ]
+    },
+    "_generic_path_after_callable": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_path_after_callable"
+            },
+            "named": true,
+            "value": "scoped_type_identifier"
           }
         },
         {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "->"
-                },
-                {
-                  "type": "FIELD",
-                  "name": "return_type",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_bound_return_type"
-                  }
-                }
-              ]
+              "type": "STRING",
+              "value": "::"
             },
             {
               "type": "BLANK"
             }
           ]
+        },
+        {
+          "type": "FIELD",
+          "name": "type_arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_arguments"
+          }
         }
       ]
     },
@@ -18289,18 +18437,6 @@
       "scoped_type_identifier"
     ],
     [
-      "_bound_path",
-      "dynamic_type"
-    ],
-    [
-      "_bound_return_function",
-      "function_type"
-    ],
-    [
-      "_bound_return_type",
-      "_type"
-    ],
-    [
       "scoped_identifier"
     ],
     [
@@ -18334,14 +18470,6 @@
     [
       "parameters",
       "tuple_type"
-    ],
-    [
-      "_bound_return_dynamic",
-      "dynamic_type"
-    ],
-    [
-      "_callable_bound_path",
-      "function_type"
     ],
     [
       "function_modifiers",

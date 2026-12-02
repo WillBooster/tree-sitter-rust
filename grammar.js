@@ -249,9 +249,6 @@ module.exports = grammar({
   conflicts: ($) => [
     [$._edition_bound_segment, $.scoped_identifier, $.scoped_type_identifier],
     [$._edition_bound_segment, $.scoped_type_identifier],
-    [$._bound_path, $.dynamic_type],
-    [$._bound_return_function, $.function_type],
-    [$._bound_return_type, $._type],
     [$.scoped_identifier],
     [$.scoped_type_identifier],
     [$._postfix_operand, $._closure_head],
@@ -261,8 +258,6 @@ module.exports = grammar({
     [$.parameters, $.unit_type, $.tuple_struct_pattern],
     [$.parameters, $.unit_type],
     [$.parameters, $.tuple_type],
-    [$._bound_return_dynamic, $.dynamic_type],
-    [$._callable_bound_path, $.function_type],
     [$.function_modifiers, $._modified_bound_path, $.modified_trait_bound],
     [$._bound_path, $._type],
     [$.trait_bounds, $._type_alias_bounds],
@@ -912,13 +907,45 @@ module.exports = grammar({
         $.scoped_type_identifier,
         $.generic_type,
         alias($._generic_type_turbofish, $.generic_type),
-        alias($._callable_bound_path, $.function_type)
+        alias($._callable_bound_path, $.function_type),
+        alias($._path_after_callable, $.scoped_type_identifier),
+        alias($._generic_path_after_callable, $.generic_type)
       ),
 
     _callable_bound_path: ($) =>
+      seq($._callable_bound_segment, optional(seq('->', field('return_type', sym('_bound_return_type'))))),
+
+    _callable_bound_segment: ($) =>
+      prec(
+        PREC.call,
+        seq(
+          choice(
+            callableTraitPath($),
+            seq(field('trait', alias($._path_after_callable, $.scoped_type_identifier)), optional('::'))
+          ),
+          field('parameters', $.parameters)
+        )
+      ),
+
+    _path_after_callable: ($) =>
       seq(
-        prec(PREC.call, seq(callableTraitPath($), field('parameters', $.parameters))),
-        optional(seq('->', field('return_type', sym('_bound_return_type'))))
+        field(
+          'path',
+          choice(
+            alias($._callable_bound_segment, $.function_type),
+            alias($._path_after_callable, $.scoped_type_identifier),
+            alias($._generic_path_after_callable, $.generic_type)
+          )
+        ),
+        '::',
+        field('name', $._type_identifier_in_type_position)
+      ),
+
+    _generic_path_after_callable: ($) =>
+      seq(
+        field('type', alias($._path_after_callable, $.scoped_type_identifier)),
+        optional('::'),
+        field('type_arguments', $.type_arguments)
       ),
 
     _bound_return_type: ($) =>
