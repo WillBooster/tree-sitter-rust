@@ -4447,7 +4447,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_where_predicate_type"
+                "name": "_unmodified_type"
               },
               {
                 "type": "ALIAS",
@@ -4483,169 +4483,8 @@
           "name": "type",
           "content": {
             "type": "SYMBOL",
-            "name": "_where_predicate_type"
+            "name": "_type"
           }
-        }
-      ]
-    },
-    "_where_predicate_type": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_type_identifier_in_type_position"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "scoped_type_identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "generic_type"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_generic_type_turbofish"
-          },
-          "named": true,
-          "value": "generic_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "reference_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "pointer_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "tuple_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "unit_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "function_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "dynamic_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "bounded_type"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_trailing_bounded_type"
-          },
-          "named": true,
-          "value": "bounded_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "macro_invocation"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "never_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "array_type"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "u8"
-              },
-              {
-                "type": "STRING",
-                "value": "i8"
-              },
-              {
-                "type": "STRING",
-                "value": "u16"
-              },
-              {
-                "type": "STRING",
-                "value": "i16"
-              },
-              {
-                "type": "STRING",
-                "value": "u32"
-              },
-              {
-                "type": "STRING",
-                "value": "i32"
-              },
-              {
-                "type": "STRING",
-                "value": "u64"
-              },
-              {
-                "type": "STRING",
-                "value": "i64"
-              },
-              {
-                "type": "STRING",
-                "value": "u128"
-              },
-              {
-                "type": "STRING",
-                "value": "i128"
-              },
-              {
-                "type": "STRING",
-                "value": "isize"
-              },
-              {
-                "type": "STRING",
-                "value": "usize"
-              },
-              {
-                "type": "STRING",
-                "value": "f32"
-              },
-              {
-                "type": "STRING",
-                "value": "f64"
-              },
-              {
-                "type": "STRING",
-                "value": "f16"
-              },
-              {
-                "type": "STRING",
-                "value": "f128"
-              },
-              {
-                "type": "STRING",
-                "value": "bool"
-              },
-              {
-                "type": "STRING",
-                "value": "str"
-              },
-              {
-                "type": "STRING",
-                "value": "char"
-              }
-            ]
-          },
-          "named": true,
-          "value": "primitive_type"
         }
       ]
     },
@@ -7735,6 +7574,75 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_unmodified_type"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_bare_modified_trait_type"
+          },
+          "named": true,
+          "value": "modified_trait_bound"
+        }
+      ]
+    },
+    "_bare_modified_trait_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "const"
+            },
+            {
+              "type": "STRING",
+              "value": "async"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "~"
+                },
+                {
+                  "type": "STRING",
+                  "value": "const"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "async"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_trait_path"
+          }
+        }
+      ]
+    },
+    "_unmodified_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "abstract_type"
         },
         {
@@ -7823,10 +7731,6 @@
         {
           "type": "SYMBOL",
           "name": "removed_trait_bound"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "modified_trait_bound"
         },
         {
           "type": "ALIAS",
@@ -19107,11 +19011,11 @@
       "function_modifiers"
     ],
     [
-      "_type",
+      "_unmodified_type",
       "_pattern"
     ],
     [
-      "_type",
+      "_unmodified_type",
       "_trailing_bounded_type"
     ],
     [

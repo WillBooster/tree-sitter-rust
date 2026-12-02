@@ -275,8 +275,8 @@ module.exports = grammar({
     [$._associated_const_item, $.function_modifiers],
     // Local ambiguity due to anonymous types:
     // See https://internals.rust-lang.org/t/pre-rfc-deprecating-anonymous-parameters/3710
-    [$._type, $._pattern],
-    [$._type, $._trailing_bounded_type],
+    [$._unmodified_type, $._pattern],
+    [$._unmodified_type, $._trailing_bounded_type],
     [$.unit_type, $.tuple_pattern],
     [$.scoped_identifier, $.scoped_type_identifier],
     [$.parameters, $.tuple_struct_pattern],
@@ -793,32 +793,12 @@ module.exports = grammar({
       seq(
         field(
           'left',
-          choice($.lifetime, $._where_predicate_type, alias($._higher_ranked_where_type, $.higher_ranked_trait_bound))
+          choice($.lifetime, $._unmodified_type, alias($._higher_ranked_where_type, $.higher_ranked_trait_bound))
         ),
         field('bounds', $.trait_bounds)
       ),
 
-    _higher_ranked_where_type: ($) => seq($._higher_ranked_binder, field('type', $._where_predicate_type)),
-
-    _where_predicate_type: ($) =>
-      choice(
-        $._type_identifier_in_type_position,
-        $.scoped_type_identifier,
-        $.generic_type,
-        alias($._generic_type_turbofish, $.generic_type),
-        $.reference_type,
-        $.pointer_type,
-        $.tuple_type,
-        $.unit_type,
-        $.function_type,
-        $.dynamic_type,
-        $.bounded_type,
-        alias($._trailing_bounded_type, $.bounded_type),
-        $.macro_invocation,
-        $.never_type,
-        $.array_type,
-        alias(choice(...primitiveTypes), sym('primitive_type'))
-      ),
+    _higher_ranked_where_type: ($) => seq($._higher_ranked_binder, field('type', $._type)),
 
     impl_item: ($) =>
       seq(
@@ -1116,7 +1096,12 @@ module.exports = grammar({
     visibility_modifier: ($) =>
       choice($.crate, seq('pub', optional(seq('(', choice($.self, $.super, $.crate, seq('in', $._path)), ')')))),
 
-    _type: ($) =>
+    _type: ($) => choice($._unmodified_type, alias($._bare_modified_trait_type, $.modified_trait_bound)),
+
+    _bare_modified_trait_type: ($) =>
+      seq(choice('const', 'async', seq('~', 'const', optional('async'))), field('type', $._trait_path)),
+
+    _unmodified_type: ($) =>
       choice(
         $.abstract_type,
         $.reference_type,
@@ -1137,7 +1122,6 @@ module.exports = grammar({
         $.bounded_type,
         alias($._trailing_bounded_type, $.bounded_type),
         $.removed_trait_bound,
-        $.modified_trait_bound,
         alias(choice(...primitiveTypes), sym('primitive_type'))
       ),
 

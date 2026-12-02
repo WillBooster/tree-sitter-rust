@@ -61,6 +61,24 @@ test.each(
   }
 });
 
+test.each(['_', '?Fn()', 'impl Fn()', '(fn())', '~const async Fn()'])(
+  'preserves the type on the left of a quantified where predicate: %s',
+  (operand) => {
+    const parser = new Parser().setLanguage(language);
+    const source = `#[cfg(any())] fn check() where for<#[allow(unused)] 'a> ${operand}: Copy {}`;
+    const tree = parser.parse(source)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const predicate = tree.rootNode.descendantsOfType('where_predicate')[0];
+      expect(predicate?.childForFieldName('left')?.childForFieldName('type')?.text).toBe(operand);
+      expect(predicate?.childForFieldName('bounds')?.text).toBe(': Copy');
+    } finally {
+      tree.delete();
+      parser.delete();
+    }
+  }
+);
+
 test('requires a well-formed higher-ranked bound', () => {
   const parser = new Parser().setLanguage(language);
   try {
