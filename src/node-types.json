@@ -1268,7 +1268,7 @@
           "named": true
         },
         {
-          "type": "jump_operand_required_for_doc",
+          "type": "jump_syntax_required_for_doc",
           "named": true
         },
         {
@@ -1743,9 +1743,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "jump_syntax_required_for_doc",
+          "named": true
+        },
         {
           "type": "label",
           "named": true
@@ -2982,7 +2986,7 @@
     "fields": {}
   },
   {
-    "type": "jump_operand_required_for_doc",
+    "type": "jump_syntax_required_for_doc",
     "named": true,
     "fields": {}
   },
@@ -3997,7 +4001,7 @@
           "named": true
         },
         {
-          "type": "jump_operand_required_for_doc",
+          "type": "jump_syntax_required_for_doc",
           "named": true
         }
       ]
@@ -5867,7 +5871,7 @@
           "named": true
         },
         {
-          "type": "jump_operand_required_for_doc",
+          "type": "jump_syntax_required_for_doc",
           "named": true
         }
       ]

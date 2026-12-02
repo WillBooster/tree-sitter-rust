@@ -240,7 +240,6 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
-    $._jump_operand,
     $._path,
     $._struct_expression_name,
     $._field_initializer_name,
@@ -1542,17 +1541,15 @@ module.exports = grammar({
 
     type_cast_expression: ($) => prec.left(PREC.cast, seq(field('value', $._expression), 'as', field('type', $._type))),
 
-    return_expression: ($) => choice(prec.left(seq('return', $._jump_operand)), prec(-1, 'return')),
+    return_expression: ($) => optionalValueJump($, 'return'),
 
     become_expression: ($) => prec.left(seq('become', $._expression)),
 
-    yield_expression: ($) => choice(prec.left(seq('yield', $._jump_operand)), prec(-1, 'yield')),
+    yield_expression: ($) => optionalValueJump($, 'yield'),
 
-    _jump_operand: ($) => seq(repeat($._misplaced_jump_doc), $._expression),
+    _misplaced_jump_doc: ($) => seq(sym('_misplaced_jump_doc_comment'), $.jump_syntax_required_for_doc),
 
-    _misplaced_jump_doc: ($) => seq(sym('_misplaced_jump_doc_comment'), $.jump_operand_required_for_doc),
-
-    jump_operand_required_for_doc: () => token(/[^\s\S]/),
+    jump_syntax_required_for_doc: () => token(/[^\s\S]/),
 
     call_expression: ($) =>
       prec(PREC.call, seq(field('function', $._postfix_operand), field('arguments', $.arguments))),
@@ -1846,19 +1843,15 @@ module.exports = grammar({
 
     break_expression: ($) =>
       choice(
-        prec.dynamic(1, prec.left(seq($._break_expression_head, $._jump_operand))),
+        prec.dynamic(1, prec.left(seq($._break_expression_head, $._expression))),
         // A brace can open the body of an enclosing header, even after a nested operand.
-        seq(
-          $._break_expression_head,
-          sym('_break_before_brace'),
-          optional(prec.dynamic(-1, prec.left($._jump_operand)))
-        ),
+        seq($._break_expression_head, sym('_break_before_brace'), optional(prec.dynamic(-1, prec.left($._expression)))),
         $._break_expression_head
       ),
 
-    _break_expression_head: ($) => prec.right(seq('break', optional($.label))),
+    _break_expression_head: ($) => labeledJumpHead($, 'break'),
 
-    continue_expression: ($) => prec.right(seq('continue', optional($.label))),
+    continue_expression: ($) => labeledJumpHead($, 'continue'),
 
     index_expression: ($) => prec(PREC.call, seq($._postfix_operand, '[', $._expression, ']')),
 
@@ -2240,6 +2233,23 @@ module.exports = grammar({
       ),
   },
 });
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_expression' | '_misplaced_jump_doc'>} $
+ * @param {string} keyword
+ */
+function optionalValueJump($, keyword) {
+  const head = seq(keyword, repeat($._misplaced_jump_doc));
+  return choice(prec.left(seq(head, $._expression)), prec(-1, head));
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'label' | '_misplaced_jump_doc'>} $
+ * @param {string} keyword
+ */
+function labeledJumpHead($, keyword) {
+  return prec.right(seq(keyword, repeat($._misplaced_jump_doc), optional(seq($.label, repeat($._misplaced_jump_doc)))));
+}
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'inner_attribute_item'>} $

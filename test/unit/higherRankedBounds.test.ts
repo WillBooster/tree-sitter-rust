@@ -168,6 +168,8 @@ test.each([
   ['break /** unowned */ { 1 }', true],
   ['break /// unowned\n { 1 }', true],
   ['break (/** value */ { 1 })', false],
+  ['continue /** unowned */', true],
+  ['continue /* ordinary */', false],
 ])('recognizes documentation ownership in a function pointer signature: %s', (jump, hasError) => {
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(

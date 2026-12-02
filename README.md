@@ -129,7 +129,7 @@ Inner documentation appears as a comment extra when it precedes the items or sta
 inner doc comment produces a syntax error. Unowned outer documentation may appear as a comment extra with
 its `outer` and `doc` fields. At completed block, parameter, parenthesized, and array boundaries, orphan outer
 documentation retains those fields and produces a syntax error. Misplaced documentation in a function
-lifetime binder, attribute, or direct jump operand can appear in an error subtree without separate comment
+lifetime binder, attribute, or jump expression can appear in an error subtree without separate comment
 fields. Ordinary line comments are leaf nodes. Read their `text` for the full comment.
 
 Parameter and list attributes retain their sibling nodes. Attributes inside parentheses also precede
