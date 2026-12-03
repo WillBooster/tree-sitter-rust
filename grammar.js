@@ -216,8 +216,6 @@ module.exports = grammar({
     sym('shebang'),
     sym('_break_before_brace'),
     sym('_macro_escaped_dollar_prefix'),
-    sym('_legacy_binding_end'),
-    sym('_legacy_operand_end'),
   ],
 
   supertypes: ($) => [
@@ -233,7 +231,6 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
-    $._const_trait_modifier,
     $._path,
     $._struct_expression_name,
     $._field_initializer_name,
@@ -249,56 +246,6 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$._postfix_operand, $._ambiguous_async_head, $._closure_head],
-    [$._pipe_expression_parameters, $._pattern],
-    [$._pipe_expression_parameters, $.closure_parameters],
-    [$._bound_return_type, $._alias_bound_item],
-    [$._ranked_trait_path, $.higher_ranked_trait_bound],
-    [$._modified_bound_path, $.modified_trait_bound],
-    [$._alias_bound_item],
-    [$.function_modifiers, $._modified_bound_path],
-    [$._bound_return_type, $.self_parameter],
-    [$._elided_type_arguments, $.remaining_field_pattern],
-    [$.type_binding, $._alias_type_binding],
-    [$.lifetime, $._lifetime_declaration],
-    [$._alias_scoped_type],
-    [$._edition_bound_segment, $._alias_scoped_type, $.scoped_identifier],
-    [$._edition_bound_segment, $._alias_scoped_type, $.scoped_identifier, $.scoped_type_identifier],
-    [$._edition_bound_segment, $._alias_scoped_type],
-    [$._edition_bound_segment, $._alias_scoped_type, $.scoped_type_identifier],
-    [$._alias_scoped_type, $.scoped_identifier],
-    [$._alias_scoped_type, $.scoped_identifier, $.scoped_type_identifier],
-    [$._alias_scoped_type, $.scoped_type_identifier],
-    [$._alias_parameters, $.tuple_struct_pattern],
-    [$._bound_path, $._pattern],
-    [$._bound_return_dynamic, $.dynamic_type],
-    [$._bound_return_type, $._pattern],
-    [$._edition_bound_segment, $.scoped_identifier],
-    [$.parameters, $._alias_parameters, $.unit_type, $.tuple_struct_pattern],
-    [$.parameters, $._alias_parameters, $.tuple_struct_pattern],
-    [$._bound_path, $._type, $._pattern],
-    [$._bound_path, $.dynamic_type],
-    [$._bound_return_type, $._type, $._pattern],
-    [$._bound_return_type, $._alias_type_arguments],
-    [$.parameters, $._alias_parameters, $.unit_type],
-    [$._bound_return_type, $.type_arguments, $._alias_type_arguments],
-    [$.type_arguments, $._alias_type_arguments],
-    [$.parameters, $._alias_parameters],
-    [$._bound_return_type, $._type],
-    [$._bound_return_type, $._bound_return_reference],
-    [$._edition_bound_segment, $.scoped_identifier, $.scoped_type_identifier],
-    [$._edition_bound_segment, $.scoped_type_identifier],
-    [$.scoped_identifier],
-    [$.scoped_type_identifier],
-    [$._postfix_operand, $.async_block],
-    [$._closure_head, $._pattern],
-    [$.never_type, $.macro_invocation],
-    [$.parameters, $.unit_type, $.tuple_struct_pattern],
-    [$.parameters, $.unit_type],
-    [$.parameters, $.tuple_type],
-    [$.function_modifiers, $._modified_bound_path, $.modified_trait_bound],
-    [$._bound_path, $._type],
-    [$.trait_bounds, $._type_alias_bounds],
     [$.break_expression],
     [$.array_expression, $._array_assignee_expression],
     [$.tuple_expression, $._tuple_assignee_expression],
@@ -817,7 +764,6 @@ module.exports = grammar({
               'trait',
               choice(
                 $._type_identifier_in_type_position,
-                alias(choice('async', 'dyn'), sym('type_identifier')),
                 alias(choice(...primitiveTypes), sym('type_identifier')),
                 $.scoped_type_identifier,
                 $.generic_type,
@@ -871,194 +817,15 @@ module.exports = grammar({
         seq(':', optional(seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+'))))
       ),
 
-    _type_alias_bounds: ($) => {
-      const bound = choice($.lifetime, $.use_bounds, optionallyParenthesized($._single_trait_bound));
-      return prec.right(seq(':', optional(seq(sepBy1('+', bound), optional('+')))));
-    },
-
-    _single_trait_bound: ($) =>
-      choice(
-        $._bound_path,
-        $.edition_dependent_trait_bound,
-        alias($._ranked_trait_path, $.higher_ranked_trait_bound),
-        alias($._modified_bound_path, $.modified_trait_bound),
-        alias($._removed_bound_path, $.removed_trait_bound)
-      ),
-
-    _removed_bound_path: ($) => seq('?', $._bound_path),
-
-    _ranked_trait_path: ($) =>
-      seq(
-        'for',
-        field('type_parameters', $.type_parameters),
-        field(
-          'type',
-          choice($._bound_path, $.edition_dependent_trait_bound, alias($._modified_bound_path, $.modified_trait_bound))
-        )
-      ),
-
-    edition_dependent_trait_bound: ($) =>
-      prec.dynamic(2, seq(field('prefix', alias('async', $.identifier)), '::', $._edition_bound_segment)),
-
-    edition_dependent_type: ($) =>
-      prec.dynamic(2, seq(field('prefix', alias('dyn', $.identifier)), '::', $._edition_bound_segment)),
-
-    _edition_bound_segment: ($) =>
-      prec.right(
-        seq(
-          field('segment', typePathSegmentName($)),
-          optional(
-            choice(
-              $._edition_bound_arguments,
-              $._edition_bound_call,
-              seq('::', choice($._edition_bound_segment, $._edition_bound_arguments, $._edition_bound_call))
-            )
-          )
-        )
-      ),
-
-    _edition_bound_arguments: ($) =>
-      prec.right(
-        seq(
-          alias(sym('_alias_type_arguments'), $.type_arguments),
-          optional(choice($._edition_bound_call, seq('::', choice($._edition_bound_segment, $._edition_bound_call))))
-        )
-      ),
-
-    _edition_bound_call: ($) =>
-      prec.right(
-        seq(
-          choice(field('parameters', alias(sym('_alias_parameters'), $.parameters)), $._elided_type_arguments),
-          optional(
-            choice(seq('->', field('return_type', sym('_bound_return_type'))), seq('::', $._edition_bound_segment))
-          )
-        )
-      ),
-
-    _modified_bound_path: ($) =>
-      prec.dynamic(
-        -1,
-        choice(
-          seq(choice(seq($._const_trait_modifier, optional('async')), 'async'), field('type', $._bound_path)),
-          seq($._const_trait_modifier, field('type', $.edition_dependent_trait_bound))
-        )
-      ),
-
-    _bound_path: ($) =>
-      choice(
-        typePathSegmentName($),
-        $.return_type_notation,
-        prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
-        alias(choice(...primitiveTypes), sym('type_identifier')),
-        $.generic_type,
-        alias(sym('_alias_generic_type'), $.generic_type),
-        alias($._callable_bound_path, $.function_type),
-        alias($._alias_scoped_type, $.scoped_type_identifier)
-      ),
-
-    _callable_bound_path: ($) =>
-      seq($._callable_bound_segment, optional(seq('->', field('return_type', sym('_bound_return_type'))))),
-
-    _callable_bound_segment: ($) =>
-      prec(
-        PREC.call,
-        seq(
-          choice(
-            callableTraitPath($),
-            seq(field('trait', choice($.self, $.super, $.crate)), optional('::')),
-            seq(field('trait', alias($._alias_scoped_type, $.scoped_type_identifier)), optional('::'))
-          ),
-          field('parameters', alias(sym('_alias_parameters'), $.parameters))
-        )
-      ),
-
-    _alias_scoped_type: ($) =>
-      seq(
-        field(
-          'path',
-          optional(
-            choice(
-              $._path,
-              $.return_type_notation,
-              alias($._callable_bound_segment, $.function_type),
-              alias($._alias_scoped_type, $.scoped_type_identifier),
-              alias(sym('_alias_generic_type'), $.generic_type),
-              alias($._alias_bracketed_type, $.bracketed_type)
-            )
-          )
-        ),
-        '::',
-        field('name', typePathSegmentName($))
-      ),
-
-    _alias_bracketed_type: ($) =>
-      seq('<', choice(sym('_alias_delimited_type'), alias($._alias_qualified_type, $.qualified_type)), '>'),
-
-    _alias_qualified_type: () =>
-      seq(field('type', sym('_alias_delimited_type')), 'as', field('alias', sym('_alias_delimited_type'))),
-
-    _bound_return_type: ($) => typeRule($, true),
-
-    _alias_delimited_type: ($) => choice($._alias_bound_item, alias($._alias_bounded_type, $.bounded_type)),
-
-    _alias_bound_item: ($) =>
-      choice(
-        sym('_bound_return_type'),
-        optionallyParenthesized(
-          choice(
-            $.edition_dependent_trait_bound,
-            alias($._ranked_trait_path, $.higher_ranked_trait_bound),
-            alias($._removed_bound_path, $.removed_trait_bound),
-            alias($._modified_bound_path, $.modified_trait_bound)
-          )
-        )
-      ),
-
-    _alias_bounded_type: ($) =>
-      prec.left(
-        -1,
-        seq(
-          choice($._alias_bound_item, alias($._alias_bounded_type, $.bounded_type)),
-          choice(seq('+', $._alias_bound_item), alias(sym('_trailing_type_bound_plus'), '+'))
-        )
-      ),
-
-    _bound_return_reference: ($) => referenceType($, sym('_bound_return_type')),
-
-    _bound_return_pointer: ($) => pointerType($, sym('_bound_return_type')),
-
-    _bound_return_function: ($) =>
-      functionType(
-        $,
-        sym('_bound_return_type'),
-        sym('_callable_bound_segment'),
-        alias(sym('_alias_parameters'), $.parameters)
-      ),
-
-    _bound_return_dynamic: ($) =>
-      seq('dyn', optionallyParenthesized(field('trait', choice($._single_trait_bound, $.lifetime, $.use_bounds)))),
-
-    _bound_return_abstract: ($) =>
-      seq('impl', optionallyParenthesized(field('trait', choice($._single_trait_bound, $.lifetime, $.use_bounds)))),
-
-    _const_trait_modifier: () => choice('const', seq('~', 'const'), seq('[', 'const', ']')),
-
     higher_ranked_trait_bound: ($) =>
-      prec.dynamic(
-        1,
-        seq(
-          'for',
-          field('type_parameters', $.type_parameters),
-          field('type', choice($._type, $.edition_dependent_trait_bound))
-        )
-      ),
+      prec.dynamic(1, seq('for', field('type_parameters', $.type_parameters), field('type', $._type))),
 
     removed_trait_bound: ($) => seq('?', $._type),
 
     modified_trait_bound: ($) =>
       prec.dynamic(
         -1,
-        seq(choice($._const_trait_modifier, 'async'), field('type', choice($._type, $.edition_dependent_trait_bound)))
+        seq(choice('const', seq('~', 'const'), seq('[', 'const', ']'), 'async'), field('type', $._type))
       ),
 
     type_parameters: ($) =>
@@ -1131,26 +898,52 @@ module.exports = grammar({
 
     use_wildcard: ($) => seq(optional(seq(optional($._path), '::')), '*'),
 
-    parameters: ($) => parameterList($, $._type),
-
-    _alias_parameters: ($) =>
-      parameterList($, sym('_alias_delimited_type'), alias(sym('_alias_parameter'), $.parameter)),
+    parameters: ($) =>
+      seq(
+        '(',
+        sepBy(',', seq(repeat($.attribute_item), choice($.parameter, $.self_parameter, $.variadic_parameter, $._type))),
+        optional(','),
+        optional(alias($._orphan_doc_expression, $.attributed_expression)),
+        ')'
+      ),
 
     self_parameter: ($) => seq(optional('&'), optional($.lifetime), optional($.mutable_specifier), $.self),
 
     variadic_parameter: ($) =>
       seq(optional($.mutable_specifier), optional(seq(field('pattern', $._pattern), ':')), '...'),
 
-    parameter: ($) => namedParameter($, $._type),
-
-    _alias_parameter: ($) => namedParameter($, sym('_alias_delimited_type')),
+    parameter: ($) =>
+      seq(optional($.mutable_specifier), field('pattern', choice($._pattern, $.self)), ':', field('type', $._type)),
 
     extern_modifier: ($) => seq('extern', optional(choice($.string_literal, $.raw_string_literal))),
 
     visibility_modifier: ($) =>
       choice($.crate, seq('pub', optional(seq('(', choice($.self, $.super, $.crate, seq('in', $._path)), ')')))),
 
-    _type: ($) => typeRule($, false),
+    _type: ($) =>
+      choice(
+        $.abstract_type,
+        $.reference_type,
+        $.metavariable,
+        $.pointer_type,
+        $.generic_type,
+        alias($._generic_type_turbofish, $.generic_type),
+        $.scoped_type_identifier,
+        $.tuple_type,
+        $.unit_type,
+        $.array_type,
+        $.function_type,
+        $._type_identifier_in_type_position,
+        alias('_', sym('type_identifier')),
+        $.macro_invocation,
+        $.never_type,
+        $.dynamic_type,
+        $.bounded_type,
+        alias($._trailing_bounded_type, $.bounded_type),
+        $.removed_trait_bound,
+        $.modified_trait_bound,
+        alias(choice(...primitiveTypes), sym('primitive_type'))
+      ),
 
     bracketed_type: ($) => seq('<', choice($._type, $.qualified_type), '>'),
 
@@ -1161,9 +954,7 @@ module.exports = grammar({
 
     _lifetime_declaration: ($) => prec(1, seq("'", reserved('lifetime_declaration', $.identifier))),
 
-    array_type: ($) => arrayType($, $._type),
-
-    _alias_array_type: ($) => arrayType($, sym('_alias_delimited_type')),
+    array_type: ($) => seq('[', field('element', $._type), optional(seq(';', field('length', $._expression))), ']'),
 
     for_lifetimes: ($) =>
       prec(
@@ -1176,11 +967,30 @@ module.exports = grammar({
         )
       ),
 
-    function_type: ($) => functionType($, $._type),
+    function_type: ($) =>
+      seq(
+        optional($.for_lifetimes),
+        prec(
+          PREC.call,
+          seq(
+            choice(
+              field(
+                'trait',
+                choice(
+                  $._type_identifier_in_type_position,
+                  $.scoped_type_identifier,
+                  alias(choice(...primitiveTypes), sym('type_identifier'))
+                )
+              ),
+              seq(optional($.function_modifiers), 'fn')
+            ),
+            field('parameters', $.parameters)
+          )
+        ),
+        optional(seq('->', field('return_type', $._type)))
+      ),
 
-    tuple_type: ($) => tupleType($._type),
-
-    _alias_tuple_type: () => tupleType(sym('_alias_delimited_type')),
+    tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
     unit_type: () => seq('(', ')'),
 
@@ -1192,7 +1002,7 @@ module.exports = grammar({
             'function',
             choice(
               $.identifier,
-              alias(choice('Self', 'async', 'dyn'), $.identifier),
+              alias('Self', $.identifier),
               $._reserved_identifier,
               alias(choice(...primitiveTypes), $.identifier),
               $.scoped_identifier,
@@ -1204,13 +1014,22 @@ module.exports = grammar({
         )
       ),
 
-    generic_type: ($) => genericType($, $.type_arguments),
-
-    _alias_generic_type: ($) =>
-      genericType(
-        $,
-        alias(sym('_alias_type_arguments'), $.type_arguments),
-        alias(sym('_alias_scoped_type'), $.scoped_type_identifier)
+    generic_type: ($) =>
+      prec(
+        1,
+        seq(
+          field(
+            'type',
+            choice(
+              $._type_identifier,
+              alias('Self', sym('type_identifier')),
+              alias(choice(...primitiveTypes), sym('type_identifier')),
+              alias(choice(...reservedIdentifiers), $.identifier),
+              $.scoped_type_identifier
+            )
+          ),
+          field('type_arguments', $.type_arguments)
+        )
       ),
 
     generic_type_with_turbofish: ($) =>
@@ -1219,7 +1038,7 @@ module.exports = grammar({
           'type',
           choice(
             $._type_identifier,
-            alias(choice('Self', 'dyn', 'async'), sym('type_identifier')),
+            alias('Self', sym('type_identifier')),
             alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
             $.scoped_identifier
           )
@@ -1228,12 +1047,20 @@ module.exports = grammar({
         field('type_arguments', $.type_arguments)
       ),
 
-    bounded_type: ($) => prec.left(-1, seq(choice($.lifetime, $._type, $.use_bounds), '+', additionalTraitBound($))),
+    bounded_type: ($) =>
+      prec.left(
+        -1,
+        seq(
+          choice($.lifetime, $._type, $.use_bounds),
+          '+',
+          choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound))
+        )
+      ),
 
     _trailing_bounded_type: ($) =>
       seq(
         choice($.dynamic_type, $.abstract_type),
-        repeat(seq('+', additionalTraitBound($))),
+        repeat(seq('+', choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound)))),
         alias(sym('_trailing_type_bound_plus'), '+')
       ),
 
@@ -1246,48 +1073,39 @@ module.exports = grammar({
         '>'
       ),
 
-    type_arguments: ($) => typeArguments($, $._type, $.type_binding),
-
-    _alias_type_arguments: ($) =>
-      typeArguments(
-        $,
-        sym('_alias_delimited_type'),
-        alias(sym('_alias_type_binding'), $.type_binding),
-        alias(sym('_type_alias_bounds'), $.trait_bounds)
+    type_arguments: ($) =>
+      seq(
+        token(prec(1, '<')),
+        optional(
+          seq(
+            sepBy1(
+              ',',
+              choice(
+                seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds)),
+                prec(1, seq(alias(choice(...primitiveTypes), sym('type_identifier')), $.trait_bounds))
+              )
+            ),
+            optional(',')
+          )
+        ),
+        '>'
       ),
 
-    return_type_notation: ($) =>
+    type_binding: ($) =>
       seq(
         field(
           'name',
-          choice(
-            $.identifier,
-            $._reserved_identifier,
-            $.self,
-            $.super,
-            $.crate,
-            alias(choice('Self', 'async', 'dyn', ...primitiveTypes), $.identifier),
-            alias(sym('_alias_scoped_type'), $.scoped_type_identifier)
-          )
+          choice($._type_identifier_in_type_position, alias(choice(...primitiveTypes), sym('type_identifier')))
         ),
-        optional('::'),
-        $._elided_type_arguments
+        field('type_arguments', optional($.type_arguments)),
+        '=',
+        field('type', $._type)
       ),
 
-    _elided_type_arguments: () => seq('(', '..', ')'),
+    reference_type: ($) =>
+      seq(choice('&', '&&'), optional($.lifetime), optional($.mutable_specifier), field('type', $._type)),
 
-    type_binding: ($) => typeBinding($, field('type', $._type)),
-
-    _alias_type_binding: ($) =>
-      typeBinding(
-        $,
-        field('type', sym('_alias_delimited_type')),
-        alias(sym('_alias_type_arguments'), $.type_arguments)
-      ),
-
-    reference_type: ($) => referenceType($, $._type),
-
-    pointer_type: ($) => pointerType($, $._type),
+    pointer_type: ($) => seq('*', choice('const', $.mutable_specifier), field('type', $._type)),
 
     never_type: () => '!',
 
@@ -1350,7 +1168,6 @@ module.exports = grammar({
         $.yield_expression,
         $.break_expression,
         $.closure_expression,
-        $.edition_dependent_expression,
         $._postfix_operand
       ),
 
@@ -1361,8 +1178,7 @@ module.exports = grammar({
         $.call_expression,
         $._literal,
         prec.left($.identifier),
-        alias(choice('_', 'Self', 'async', 'dyn'), $.identifier),
-        prec.dynamic(5, alias($._legacy_operand, $.identifier)),
+        alias(choice('_', 'Self'), $.identifier),
         alias(choice(...primitiveTypes), $.identifier),
         prec.left($._reserved_identifier),
         $.self,
@@ -1409,7 +1225,7 @@ module.exports = grammar({
           choice(
             $.scoped_identifier,
             $.identifier,
-            alias(choice(...primitiveTypes, 'async', 'dyn'), $.identifier),
+            alias(choice(...primitiveTypes), $.identifier),
             $._reserved_identifier
           )
         ),
@@ -1453,14 +1269,7 @@ module.exports = grammar({
         field(
           'path',
           optional(
-            choice(
-              $._path,
-              alias($._callable_bound_segment, $.function_type),
-              $.return_type_notation,
-              alias($.generic_type_with_turbofish, $.generic_type),
-              $.bracketed_type,
-              $.generic_type
-            )
+            choice($._path, alias($.generic_type_with_turbofish, $.generic_type), $.bracketed_type, $.generic_type)
           )
         ),
         '::',
@@ -1654,8 +1463,7 @@ module.exports = grammar({
     _struct_expression_name: ($) =>
       choice(
         $._type_identifier,
-        alias(choice('Self', 'dyn'), sym('type_identifier')),
-        prec.dynamic(-1, alias('async', sym('type_identifier'))),
+        alias('Self', sym('type_identifier')),
         prec.dynamic(-1, alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier'))),
         alias($.scoped_type_identifier_in_expression_position, $.scoped_type_identifier),
         $.generic_type_with_turbofish
@@ -1801,19 +1609,6 @@ module.exports = grammar({
 
     const_block: ($) => seq('const', field('body', $.block)),
 
-    edition_dependent_expression: ($) => prec.dynamic(2, alias($._ambiguous_async_closure, $.closure_expression)),
-
-    _ambiguous_async_closure: ($) => prec(PREC.closure, seq($._ambiguous_async_head, field('body', $._expression))),
-
-    _ambiguous_async_head: ($) =>
-      seq(
-        field('prefix', prec.dynamic(1, alias('async', $.identifier))),
-        field('parameters', alias($._pipe_expression_parameters, $.closure_parameters))
-      ),
-
-    _pipe_expression_parameters: ($) =>
-      choice(field('operator', '||'), seq(field('operator', '|'), $.identifier, field('closing_pipe', '|'))),
-
     closure_expression: ($) =>
       prec(
         PREC.closure,
@@ -1823,12 +1618,7 @@ module.exports = grammar({
     _closure_with_return_type: ($) => seq($._closure_head, '->', field('return_type', $._type), field('body', $.block)),
 
     _closure_head: ($) =>
-      seq(
-        optional('static'),
-        optional(prec.dynamic(1, 'async')),
-        optional('move'),
-        field('parameters', $.closure_parameters)
-      ),
+      seq(optional('static'), optional('async'), optional('move'), field('parameters', $.closure_parameters)),
 
     closure_parameters: ($) =>
       choice(
@@ -1891,8 +1681,7 @@ module.exports = grammar({
         $._literal_pattern,
         alias(choice(...primitiveTypes), $.identifier),
         $.identifier,
-        alias(choice('Self', 'dyn'), $.identifier),
-        alias($._legacy_binding, $.identifier),
+        alias('Self', $.identifier),
         $.scoped_identifier,
         $.generic_pattern,
         $.tuple_pattern,
@@ -1917,7 +1706,7 @@ module.exports = grammar({
       seq(
         choice(
           $.identifier,
-          alias(choice('Self', 'async', 'dyn'), $.identifier),
+          alias('Self', $.identifier),
           $._reserved_identifier,
           alias(choice(...primitiveTypes), $.identifier),
           $.scoped_identifier
@@ -1937,7 +1726,7 @@ module.exports = grammar({
           'type',
           choice(
             $.identifier,
-            alias(choice('Self', 'async', 'dyn'), $.identifier),
+            alias('Self', $.identifier),
             $._reserved_identifier,
             alias(choice(...primitiveTypes), $.identifier),
             $.scoped_identifier,
@@ -1956,7 +1745,7 @@ module.exports = grammar({
           'type',
           choice(
             $._type_identifier,
-            alias(choice('Self', 'async', 'dyn'), sym('type_identifier')),
+            alias('Self', sym('type_identifier')),
             alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
             $.scoped_type_identifier,
             alias($._generic_struct_pattern_type, $.generic_type)
@@ -1974,7 +1763,7 @@ module.exports = grammar({
           'type',
           choice(
             $._type_identifier,
-            alias(choice('Self', 'async', 'dyn'), sym('type_identifier')),
+            alias('Self', sym('type_identifier')),
             alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
             $.scoped_type_identifier
           )
@@ -2025,7 +1814,7 @@ module.exports = grammar({
 
     captured_pattern: ($) =>
       seq(
-        choice($.identifier, $._reserved_identifier, alias(choice(...primitiveTypes, 'async', 'dyn'), $.identifier)),
+        choice($.identifier, $._reserved_identifier, alias(choice(...primitiveTypes), $.identifier)),
         '@',
         $._pattern
       ),
@@ -2176,7 +1965,7 @@ module.exports = grammar({
     _path: ($) =>
       choice(
         $.self,
-        alias(choice('Self', 'dyn', 'async'), $.identifier),
+        alias('Self', $.identifier),
         alias(choice(...primitiveTypes), $.identifier),
         $.metavariable,
         $.super,
@@ -2185,9 +1974,6 @@ module.exports = grammar({
         $.scoped_identifier,
         $._reserved_identifier
       ),
-
-    _legacy_binding: () => seq('async', sym('_legacy_binding_end')),
-    _legacy_operand: () => seq('async', sym('_legacy_operand_end')),
 
     identifier: () => rustIdentifier,
 
@@ -2225,7 +2011,7 @@ module.exports = grammar({
             'type',
             choice(
               $._type_identifier,
-              alias(choice('Self', 'async', 'dyn'), sym('type_identifier')),
+              alias('Self', sym('type_identifier')),
               alias(choice(...primitiveTypes), sym('type_identifier')),
               alias(choice(...reservedIdentifiers), $.identifier),
               $.scoped_type_identifier
@@ -2307,7 +2093,7 @@ function constItem($, name, modifier = []) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | '_type_alias_bounds' | 'trait_bounds' | 'where_clause' | '_type'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause' | '_type'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
  */
 function typeItem($, modifier = []) {
@@ -2317,249 +2103,13 @@ function typeItem($, modifier = []) {
     'type',
     field('name', $._type_identifier),
     field('type_parameters', optional($.type_parameters)),
-    field('bounds', optional(alias($._type_alias_bounds, $.trait_bounds))),
+    field('bounds', optional($.trait_bounds)),
     optional($.where_clause),
     '=',
     field('type', $._type),
     optional($.where_clause),
     ';'
   );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} element
- */
-function tupleType(element) {
-  return seq('(', sepBy1(',', element), optional(','), ')');
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_expression'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} element
- */
-function arrayType($, element) {
-  return seq('[', field('element', element), optional(seq(';', field('length', $._expression))), ']');
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'mutable_specifier' | '_pattern' | 'self'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} type
- */
-function namedParameter($, type) {
-  return seq(optional($.mutable_specifier), field('pattern', choice($._pattern, $.self)), ':', field('type', type));
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_orphan_doc_expression' | 'attribute_item' | 'attributed_expression' | 'parameter' | 'self_parameter' | 'variadic_parameter'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} type
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [parameter]
- */
-function parameterList($, type, parameter = $.parameter) {
-  return seq(
-    '(',
-    sepBy(',', seq(repeat($.attribute_item), choice(parameter, $.self_parameter, $.variadic_parameter, type))),
-    optional(','),
-    optional(alias($._orphan_doc_expression, $.attributed_expression)),
-    ')'
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | '_literal' | 'block' | 'const_block' | 'negative_literal' | 'return_type_notation' | 'type_arguments'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} value
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [argumentsRule]
- */
-function typeBinding($, value, argumentsRule = $.type_arguments) {
-  return seq(
-    choice(
-      field('name', $.return_type_notation),
-      seq(
-        field(
-          'name',
-          choice($._type_identifier_in_type_position, alias(choice(...primitiveTypes), sym('type_identifier')))
-        ),
-        optional(seq(optional('::'), field('type_arguments', argumentsRule)))
-      )
-    ),
-    '=',
-    choice(value, field('value', choice($._literal, $.negative_literal, $.block, $.const_block)))
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_literal' | 'block' | 'lifetime' | 'return_type_notation' | 'trait_bounds'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} type
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} binding
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [bounds]
- */
-function typeArguments($, type, binding, bounds = $.trait_bounds) {
-  return seq(
-    token(prec(1, '<')),
-    optional(
-      seq(
-        sepBy1(
-          ',',
-          choice(
-            seq(choice(type, binding, $.lifetime, $._literal, $.block), optional(bounds)),
-            prec(1, seq(alias(choice(...primitiveTypes), sym('type_identifier')), bounds))
-          )
-        ),
-        optional(',')
-      )
-    ),
-    '>'
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier' | 'identifier' | 'scoped_type_identifier' | 'self' | 'super' | 'crate'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} argumentsRule
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [aliasScopedType]
- */
-function genericType($, argumentsRule, aliasScopedType) {
-  return prec(
-    1,
-    seq(
-      field(
-        'type',
-        choice(
-          $._type_identifier,
-          alias(choice('Self', 'dyn', 'async'), sym('type_identifier')),
-          alias(choice(...primitiveTypes), sym('type_identifier')),
-          alias(choice(...reservedIdentifiers), $.identifier),
-          ...(aliasScopedType ? [$.self, $.super, $.crate] : []),
-          aliasScopedType ?? $.scoped_type_identifier
-        )
-      ),
-      ...(aliasScopedType ? [optional('::')] : []),
-      field('type_arguments', argumentsRule)
-    )
-  );
-}
-
-/** @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} rule */
-function optionallyParenthesized(rule) {
-  return choice(rule, seq('(', rule, ')'));
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'self' | 'super' | 'crate' | '_generic_type_turbofish' | '_ranked_trait_path' | '_trailing_bounded_type' | '_type_identifier_in_type_position' | 'abstract_type' | 'array_type' | 'bounded_type' | 'dynamic_type' | 'edition_dependent_type' | 'function_type' | 'generic_type' | 'higher_ranked_trait_bound' | 'lifetime' | 'macro_invocation' | 'metavariable' | 'modified_trait_bound' | 'never_type' | 'pointer_type' | 'reference_type' | 'return_type_notation' | 'removed_trait_bound' | 'scoped_type_identifier' | 'tuple_type' | 'unit_type' | 'use_bounds'>} $
- * @param {boolean} aliasReturn
- */
-function typeRule($, aliasReturn) {
-  return choice(
-    $.edition_dependent_type,
-    $.return_type_notation,
-    aliasReturn ? typePathSegmentName($) : $._type_identifier_in_type_position,
-    alias('_', sym('type_identifier')),
-    prec(-1, alias(choice('async', 'dyn'), sym('type_identifier'))),
-    alias(choice(...primitiveTypes), sym('primitive_type')),
-    $.metavariable,
-    ...(aliasReturn
-      ? [
-          $.generic_type,
-          alias(sym('_alias_generic_type'), $.generic_type),
-          alias(sym('_alias_scoped_type'), $.scoped_type_identifier),
-        ]
-      : [$.generic_type, alias($._generic_type_turbofish, $.generic_type), $.scoped_type_identifier]),
-    aliasReturn ? alias(sym('_alias_tuple_type'), $.tuple_type) : $.tuple_type,
-    $.unit_type,
-    aliasReturn ? alias(sym('_alias_array_type'), $.array_type) : $.array_type,
-    $.macro_invocation,
-    $.never_type,
-    ...(aliasReturn
-      ? [
-          alias($._ranked_trait_path, $.higher_ranked_trait_bound),
-          alias(sym('_bound_return_reference'), $.reference_type),
-          alias(sym('_bound_return_pointer'), $.pointer_type),
-          alias(sym('_bound_return_function'), $.function_type),
-          alias(sym('_bound_return_dynamic'), $.dynamic_type),
-          alias(sym('_bound_return_abstract'), $.abstract_type),
-          $.lifetime,
-          $.use_bounds,
-        ]
-      : [
-          $.abstract_type,
-          $.reference_type,
-          $.pointer_type,
-          $.function_type,
-          $.dynamic_type,
-          $.bounded_type,
-          alias($._trailing_bounded_type, $.bounded_type),
-          $.removed_trait_bound,
-          $.modified_trait_bound,
-        ])
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'lifetime' | '_type' | 'use_bounds' | 'edition_dependent_trait_bound' | 'higher_ranked_trait_bound'>} $
- */
-function additionalTraitBound($) {
-  return choice(
-    $.lifetime,
-    $._type,
-    $.use_bounds,
-    optionallyParenthesized($.edition_dependent_trait_bound),
-    optionallyParenthesized(prec.dynamic(-2, $.higher_ranked_trait_bound))
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'for_lifetimes' | '_type_identifier_in_type_position' | 'scoped_type_identifier' | 'function_modifiers' | 'parameters'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} returnType
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [callableSegment]
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [parameters]
- */
-function functionType($, returnType, callableSegment, parameters = $.parameters) {
-  return seq(
-    optional($.for_lifetimes),
-    choice(
-      callableSegment ?? prec(PREC.call, seq(callableTraitPath($), field('parameters', $.parameters))),
-      prec(PREC.call, seq(optional($.function_modifiers), 'fn', field('parameters', parameters)))
-    ),
-    optional(seq('->', field('return_type', returnType)))
-  );
-}
-
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | 'self' | 'super' | 'crate'>} $ */
-function typePathSegmentName($) {
-  return choice($._type_identifier_in_type_position, $.self, $.super, $.crate);
-}
-
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_type_identifier_in_type_position' | 'scoped_type_identifier'>} $ */
-function callableTraitPath($) {
-  return choice(
-    seq(field('trait', alias('dyn', sym('type_identifier'))), '::'),
-    seq(
-      field(
-        'trait',
-        choice(
-          $._type_identifier_in_type_position,
-          prec(-1, alias('async', sym('type_identifier'))),
-          $.scoped_type_identifier,
-          alias(choice(...primitiveTypes), sym('type_identifier'))
-        )
-      ),
-      optional('::')
-    )
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'lifetime' | 'mutable_specifier'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} target
- */
-function referenceType($, target) {
-  return seq(choice('&', '&&'), optional($.lifetime), optional($.mutable_specifier), field('type', target));
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'mutable_specifier'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} target
- */
-function pointerType($, target) {
-  return seq('*', choice('const', $.mutable_specifier), field('type', target));
 }
 
 /**

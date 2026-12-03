@@ -162,10 +162,6 @@
         "named": true
       },
       {
-        "type": "edition_dependent_expression",
-        "named": true
-      },
-      {
         "type": "field_expression",
         "named": true
       },
@@ -442,10 +438,6 @@
         "named": true
       },
       {
-        "type": "edition_dependent_type",
-        "named": true
-      },
-      {
         "type": "function_type",
         "named": true
       },
@@ -486,10 +478,6 @@
         "named": true
       },
       {
-        "type": "return_type_notation",
-        "named": true
-      },
-      {
         "type": "scoped_type_identifier",
         "named": true
       },
@@ -520,27 +508,11 @@
             "named": true
           },
           {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
             "type": "function_type",
             "named": true
           },
           {
             "type": "generic_type",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
             "named": true
           },
           {
@@ -552,19 +524,7 @@
             "named": true
           },
           {
-            "type": "return_type_notation",
-            "named": true
-          },
-          {
             "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
             "named": true
           },
           {
@@ -573,10 +533,6 @@
           },
           {
             "type": "type_identifier",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
@@ -647,47 +603,11 @@
     "named": true,
     "fields": {
       "element": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "(",
-            "named": false
-          },
-          {
-            "type": ")",
-            "named": false
-          },
-          {
             "type": "_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
@@ -1233,27 +1153,11 @@
           "named": true
         },
         {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "edition_dependent_trait_bound",
-          "named": true
-        },
-        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
         {
           "type": "lifetime",
-          "named": true
-        },
-        {
-          "type": "self",
-          "named": true
-        },
-        {
-          "type": "super",
           "named": true
         },
         {
@@ -1292,35 +1196,7 @@
           "named": true
         },
         {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "edition_dependent_trait_bound",
-          "named": true
-        },
-        {
-          "type": "higher_ranked_trait_bound",
-          "named": true
-        },
-        {
-          "type": "lifetime",
-          "named": true
-        },
-        {
           "type": "qualified_type",
-          "named": true
-        },
-        {
-          "type": "self",
-          "named": true
-        },
-        {
-          "type": "super",
-          "named": true
-        },
-        {
-          "type": "use_bounds",
           "named": true
         }
       ]
@@ -1530,16 +1406,6 @@
           }
         ]
       },
-      "prefix": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
       "return_type": {
         "multiple": false,
         "required": false,
@@ -1555,32 +1421,7 @@
   {
     "type": "closure_parameters",
     "named": true,
-    "fields": {
-      "closing_pipe": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "|",
-            "named": false
-          }
-        ]
-      },
-      "operator": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "|",
-            "named": false
-          },
-          {
-            "type": "||",
-            "named": false
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": false,
@@ -1867,14 +1708,6 @@
         "required": true,
         "types": [
           {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
             "type": "function_type",
             "named": true
           },
@@ -1887,31 +1720,11 @@
             "named": true
           },
           {
-            "type": "lifetime",
-            "named": true
-          },
-          {
             "type": "modified_trait_bound",
             "named": true
           },
           {
-            "type": "removed_trait_bound",
-            "named": true
-          },
-          {
-            "type": "return_type_notation",
-            "named": true
-          },
-          {
             "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
             "named": true
           },
           {
@@ -1920,10 +1733,6 @@
           },
           {
             "type": "type_identifier",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
@@ -1935,333 +1744,6 @@
       "types": [
         {
           "type": "lifetime",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "edition_dependent_expression",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "closure_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "edition_dependent_trait_bound",
-    "named": true,
-    "fields": {
-      "parameters": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "parameters",
-            "named": true
-          }
-        ]
-      },
-      "prefix": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "return_type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "abstract_type",
-            "named": true
-          },
-          {
-            "type": "array_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "dynamic_type",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_type",
-            "named": true
-          },
-          {
-            "type": "function_type",
-            "named": true
-          },
-          {
-            "type": "generic_type",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "macro_invocation",
-            "named": true
-          },
-          {
-            "type": "metavariable",
-            "named": true
-          },
-          {
-            "type": "never_type",
-            "named": true
-          },
-          {
-            "type": "pointer_type",
-            "named": true
-          },
-          {
-            "type": "primitive_type",
-            "named": true
-          },
-          {
-            "type": "reference_type",
-            "named": true
-          },
-          {
-            "type": "return_type_notation",
-            "named": true
-          },
-          {
-            "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "tuple_type",
-            "named": true
-          },
-          {
-            "type": "type_identifier",
-            "named": true
-          },
-          {
-            "type": "unit_type",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
-            "named": true
-          }
-        ]
-      },
-      "segment": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "type_identifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "type_arguments",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "edition_dependent_type",
-    "named": true,
-    "fields": {
-      "parameters": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "parameters",
-            "named": true
-          }
-        ]
-      },
-      "prefix": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "return_type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "abstract_type",
-            "named": true
-          },
-          {
-            "type": "array_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "dynamic_type",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_type",
-            "named": true
-          },
-          {
-            "type": "function_type",
-            "named": true
-          },
-          {
-            "type": "generic_type",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "macro_invocation",
-            "named": true
-          },
-          {
-            "type": "metavariable",
-            "named": true
-          },
-          {
-            "type": "never_type",
-            "named": true
-          },
-          {
-            "type": "pointer_type",
-            "named": true
-          },
-          {
-            "type": "primitive_type",
-            "named": true
-          },
-          {
-            "type": "reference_type",
-            "named": true
-          },
-          {
-            "type": "return_type_notation",
-            "named": true
-          },
-          {
-            "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "tuple_type",
-            "named": true
-          },
-          {
-            "type": "type_identifier",
-            "named": true
-          },
-          {
-            "type": "unit_type",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
-            "named": true
-          }
-        ]
-      },
-      "segment": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "type_identifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "type_arguments",
           "named": true
         }
       ]
@@ -2997,30 +2479,6 @@
           {
             "type": "_type",
             "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
-            "named": true
           }
         ]
       },
@@ -3029,19 +2487,7 @@
         "required": false,
         "types": [
           {
-            "type": "crate",
-            "named": true
-          },
-          {
             "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
             "named": true
           },
           {
@@ -3154,10 +2600,6 @@
         "required": true,
         "types": [
           {
-            "type": "crate",
-            "named": true
-          },
-          {
             "type": "identifier",
             "named": true
           },
@@ -3167,14 +2609,6 @@
           },
           {
             "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
             "named": true
           },
           {
@@ -3236,22 +2670,6 @@
           {
             "type": "_type",
             "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
           }
         ]
       },
@@ -3266,11 +2684,6 @@
         ]
       }
     }
-  },
-  {
-    "type": "identifier",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "if_expression",
@@ -3918,22 +3331,6 @@
           {
             "type": "_type",
             "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
           }
         ]
       }
@@ -4046,47 +3443,11 @@
         ]
       },
       "type": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "(",
-            "named": false
-          },
-          {
-            "type": ")",
-            "named": false
-          },
-          {
             "type": "_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
@@ -4124,39 +3485,11 @@
           "named": true
         },
         {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "edition_dependent_trait_bound",
-          "named": true
-        },
-        {
-          "type": "higher_ranked_trait_bound",
-          "named": true
-        },
-        {
-          "type": "lifetime",
-          "named": true
-        },
-        {
           "type": "parameter",
           "named": true
         },
         {
-          "type": "self",
-          "named": true
-        },
-        {
           "type": "self_parameter",
-          "named": true
-        },
-        {
-          "type": "super",
-          "named": true
-        },
-        {
-          "type": "use_bounds",
           "named": true
         },
         {
@@ -4196,30 +3529,6 @@
           {
             "type": "_type",
             "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
-            "named": true
           }
         ]
       }
@@ -4240,93 +3549,21 @@
     "named": true,
     "fields": {
       "alias": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "(",
-            "named": false
-          },
-          {
-            "type": ")",
-            "named": false
-          },
-          {
             "type": "_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
       },
       "type": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "(",
-            "named": false
-          },
-          {
-            "type": ")",
-            "named": false
-          },
-          {
             "type": "_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
@@ -4508,30 +3745,6 @@
           {
             "type": "_type",
             "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
-            "named": true
           }
         ]
       }
@@ -4566,18 +3779,6 @@
       "types": [
         {
           "type": "_type",
-          "named": true
-        },
-        {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "self",
-          "named": true
-        },
-        {
-          "type": "super",
           "named": true
         }
       ]
@@ -4619,38 +3820,6 @@
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "return_type_notation",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_type_identifier",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {
@@ -4720,18 +3889,6 @@
         "required": true,
         "types": [
           {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
             "type": "type_identifier",
             "named": true
           }
@@ -4750,10 +3907,6 @@
             "named": true
           },
           {
-            "type": "function_type",
-            "named": true
-          },
-          {
             "type": "generic_type",
             "named": true
           },
@@ -4766,15 +3919,7 @@
             "named": true
           },
           {
-            "type": "return_type_notation",
-            "named": true
-          },
-          {
             "type": "scoped_identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_type_identifier",
             "named": true
           },
           {
@@ -5497,31 +4642,11 @@
           "named": true
         },
         {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "edition_dependent_trait_bound",
-          "named": true
-        },
-        {
           "type": "higher_ranked_trait_bound",
           "named": true
         },
         {
           "type": "lifetime",
-          "named": true
-        },
-        {
-          "type": "self",
-          "named": true
-        },
-        {
-          "type": "super",
-          "named": true
-        },
-        {
-          "type": "use_bounds",
           "named": true
         }
       ]
@@ -5700,34 +4825,6 @@
         {
           "type": "_type",
           "named": true
-        },
-        {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "edition_dependent_trait_bound",
-          "named": true
-        },
-        {
-          "type": "higher_ranked_trait_bound",
-          "named": true
-        },
-        {
-          "type": "lifetime",
-          "named": true
-        },
-        {
-          "type": "self",
-          "named": true
-        },
-        {
-          "type": "super",
-          "named": true
-        },
-        {
-          "type": "use_bounds",
-          "named": true
         }
       ]
     }
@@ -5753,27 +4850,7 @@
           "named": true
         },
         {
-          "type": "crate",
-          "named": true
-        },
-        {
-          "type": "edition_dependent_trait_bound",
-          "named": true
-        },
-        {
-          "type": "higher_ranked_trait_bound",
-          "named": true
-        },
-        {
           "type": "lifetime",
-          "named": true
-        },
-        {
-          "type": "self",
-          "named": true
-        },
-        {
-          "type": "super",
           "named": true
         },
         {
@@ -5782,10 +4859,6 @@
         },
         {
           "type": "type_binding",
-          "named": true
-        },
-        {
-          "type": "use_bounds",
           "named": true
         }
       ]
@@ -5800,57 +4873,17 @@
         "required": true,
         "types": [
           {
-            "type": "return_type_notation",
-            "named": true
-          },
-          {
             "type": "type_identifier",
             "named": true
           }
         ]
       },
       "type": {
-        "multiple": true,
-        "required": false,
+        "multiple": false,
+        "required": true,
         "types": [
           {
-            "type": "(",
-            "named": false
-          },
-          {
-            "type": ")",
-            "named": false
-          },
-          {
             "type": "_type",
-            "named": true
-          },
-          {
-            "type": "crate",
-            "named": true
-          },
-          {
-            "type": "edition_dependent_trait_bound",
-            "named": true
-          },
-          {
-            "type": "higher_ranked_trait_bound",
-            "named": true
-          },
-          {
-            "type": "lifetime",
-            "named": true
-          },
-          {
-            "type": "self",
-            "named": true
-          },
-          {
-            "type": "super",
-            "named": true
-          },
-          {
-            "type": "use_bounds",
             "named": true
           }
         ]
@@ -5861,28 +4894,6 @@
         "types": [
           {
             "type": "type_arguments",
-            "named": true
-          }
-        ]
-      },
-      "value": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "_literal",
-            "named": true
-          },
-          {
-            "type": "block",
-            "named": true
-          },
-          {
-            "type": "const_block",
-            "named": true
-          },
-          {
-            "type": "negative_literal",
             "named": true
           }
         ]
@@ -6897,6 +5908,10 @@
   {
     "type": "ident",
     "named": false
+  },
+  {
+    "type": "identifier",
+    "named": true
   },
   {
     "type": "if",
