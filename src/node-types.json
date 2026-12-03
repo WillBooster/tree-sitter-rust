@@ -2241,6 +2241,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_item",
+          "named": true
+        },
+        {
           "type": "lifetime",
           "named": true
         }
