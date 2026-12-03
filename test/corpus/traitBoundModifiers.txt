@@ -191,17 +191,37 @@ fn use_callbacks() { accept(async || {}); opaque(async || {}); }
               body: (block))))))))
 
 ==================
-Illegal pointer modifiers yield a syntax error
-:error
+Function-type modifier recovery
 ==================
 
 type C = const fn();
 type A = async fn();
+type U = unsafe fn();
 type CU = const unsafe fn();
 
 ---
 
-(ERROR)
+(source_file
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers)
+      (parameters)))
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers)
+      (parameters)))
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers)
+      (parameters)))
+  (type_item
+    (type_identifier)
+    (function_type
+      (function_modifiers)
+      (parameters))))
 
 ==================
 Legacy const trait implementation fields

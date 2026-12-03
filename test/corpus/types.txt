@@ -1194,3 +1194,58 @@ fn conditions(f16: bool, u8: bool, f128: [u8; 1], x: ()) {
             (identifier))))
       (expression_statement
         (block)))))
+
+================================================================================
+Bounded type alias definitions
+================================================================================
+
+#[cfg(any())]
+type Alias<T>: Copy + 'static where T: Copy = T;
+
+#[cfg(any())]
+trait Trait {
+    default type Item: ?Sized + Send = str;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (attributed_declaration
+    (attribute_item
+      (attribute
+        (identifier)
+        arguments: (token_tree
+          (identifier)
+          (token_tree))))
+    declaration: (type_item
+      name: (type_identifier)
+      type_parameters: (type_parameters
+        (type_parameter
+          name: (type_identifier)))
+      bounds: (trait_bounds
+        (type_identifier)
+        (lifetime
+          (identifier)))
+      (where_clause
+        (where_predicate
+          left: (type_identifier)
+          bounds: (trait_bounds
+            (type_identifier))))
+      type: (type_identifier)))
+  (attributed_declaration
+    (attribute_item
+      (attribute
+        (identifier)
+        arguments: (token_tree
+          (identifier)
+          (token_tree))))
+    declaration: (trait_item
+      name: (type_identifier)
+      body: (declaration_list
+        (type_item
+          name: (type_identifier)
+          bounds: (trait_bounds
+            (removed_trait_bound
+              (type_identifier))
+            (type_identifier))
+          type: (primitive_type))))))

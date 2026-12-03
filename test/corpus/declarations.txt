@@ -4,14 +4,14 @@ Modules
 
 mod english;
 
-mod english {}
+unsafe mod english {}
 
 mod english {
     mod greetings {}
     mod farewells {}
 }
 
-pub mod english;
+pub unsafe mod english;
 
 --------------------------------------------------------------------------------
 
@@ -1220,8 +1220,6 @@ fn main() {
 Attributes
 ================================================================================
 
-#![allow(clippy::useless_transmute)]
-
 #[test]
 fn test_foo() {}
 
@@ -1234,18 +1232,14 @@ struct Foo;
 #[cfg(target_os = "macos")]
 mod macos_only {}
 
+#![allow(clippy::useless_transmute)]
+
 #[clippy::cyclomatic_complexity = "100"]
 fn complex() {}
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (inner_attribute_item
-    (attribute
-      (identifier)
-      arguments: (token_tree
-        (identifier)
-        (identifier))))
   (attributed_declaration
     (attribute_item
       (attribute
@@ -1282,6 +1276,12 @@ fn complex() {}
     declaration: (mod_item
       name: (identifier)
       body: (declaration_list)))
+  (inner_attribute_item
+    (attribute
+      (identifier)
+      arguments: (token_tree
+        (identifier)
+        (identifier))))
   (attributed_declaration
     (attribute_item
       (attribute
@@ -1325,18 +1325,18 @@ match ty {
     (match_expression
       value: (identifier)
       body: (match_block
-        (inner_attribute_item
-          (attribute
-            (identifier)
-            arguments: (token_tree
-              (identifier)
-              (token_tree
-                (identifier)
-                (identifier))
-              (identifier)
-              (token_tree
-                (identifier)))))
         (match_arm
+          (inner_attribute_item
+            (attribute
+              (identifier)
+              arguments: (token_tree
+                (identifier)
+                (token_tree
+                  (identifier)
+                  (identifier))
+                (identifier)
+                (token_tree
+                  (identifier)))))
           pattern: (match_pattern
             (tuple_struct_pattern
               type: (scoped_identifier

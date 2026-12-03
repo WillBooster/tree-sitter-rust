@@ -29,7 +29,6 @@ enum TokenType {
     FRONTMATTER_CONTEXT,
     ORDINARY_LINE_COMMENT,
     MACRO_DOC_SEPARATOR,
-    MISPLACED_LIFETIME_DOC_COMMENT,
     EXTRA_LINE_DOC_COMMENT_START,
     OUTER_LINE_COMMENT_START,
     ORDINARY_BLOCK_COMMENT_START,
@@ -42,13 +41,7 @@ enum TokenType {
     TRAILING_TYPE_BOUND_PLUS,
     SHEBANG,
     BREAK_BEFORE_BRACE,
-    MACRO_ESCAPED_DOLLAR_PREFIX,
-    HIGHER_RANKED_BINDER_OPEN,
-    HIGHER_RANKED_BINDER_CLOSE,
-    MACRO_INNER_DOC_CONTEXT,
-    LEADING_INNER_DOC_CONTEXT,
-    MISPLACED_JUMP_DOC_COMMENT,
-    FUNCTION_POINTER_SAFE
+    MACRO_ESCAPED_DOLLAR_PREFIX
 };
 
 #include "frontmatter.h"
@@ -56,7 +49,6 @@ enum TokenType {
 typedef struct {
     Frontmatter frontmatter;
     uint32_t skip_break_lookahead_until;
-    uint32_t binder_depth;
     uint8_t opening_hash_count;
     uint8_t literal_suffix_pending;
 } Scanner;
@@ -69,21 +61,17 @@ unsigned tree_sitter_rust_external_scanner_serialize(void *payload, char *buffer
     Scanner *scanner = (Scanner *)payload;
     const bool frontmatter = scanner->frontmatter.fence_length || scanner->frontmatter.allowed ||
         scanner->frontmatter.shebang_allowed;
-    if (!scanner->skip_break_lookahead_until && !scanner->binder_depth && !frontmatter &&
+    if (!scanner->skip_break_lookahead_until && !frontmatter &&
         !scanner->opening_hash_count && !scanner->literal_suffix_pending) return 0;
     buffer[0] = (char)scanner->opening_hash_count;
     buffer[1] = (char)scanner->literal_suffix_pending;
-    if (!scanner->skip_break_lookahead_until && !scanner->binder_depth && !frontmatter) return 2;
+    if (!scanner->skip_break_lookahead_until && !frontmatter) return 2;
     buffer[2] = (char)scanner->frontmatter.fence_length;
     buffer[3] = scanner->frontmatter.allowed;
     buffer[4] = scanner->frontmatter.shebang_allowed;
-    unsigned length = 5;
-    if (!scanner->skip_break_lookahead_until && !scanner->binder_depth) return length;
-    memcpy(buffer + length, &scanner->skip_break_lookahead_until, sizeof scanner->skip_break_lookahead_until);
-    length += sizeof scanner->skip_break_lookahead_until;
-    if (!scanner->binder_depth) return length;
-    memcpy(buffer + length, &scanner->binder_depth, sizeof scanner->binder_depth);
-    return length + sizeof scanner->binder_depth;
+    if (!scanner->skip_break_lookahead_until) return 5;
+    memcpy(buffer + 5, &scanner->skip_break_lookahead_until, sizeof scanner->skip_break_lookahead_until);
+    return 5 + sizeof scanner->skip_break_lookahead_until;
 }
 
 void tree_sitter_rust_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
@@ -97,13 +85,8 @@ void tree_sitter_rust_external_scanner_deserialize(void *payload, const char *bu
         scanner->frontmatter.allowed = buffer[3] != 0;
         scanner->frontmatter.shebang_allowed = buffer[4] != 0;
     }
-    unsigned offset = 5;
-    if (length >= offset + sizeof scanner->skip_break_lookahead_until) {
-        memcpy(&scanner->skip_break_lookahead_until, buffer + offset, sizeof scanner->skip_break_lookahead_until);
-        offset += sizeof scanner->skip_break_lookahead_until;
-        if (length >= offset + sizeof scanner->binder_depth) {
-            memcpy(&scanner->binder_depth, buffer + offset, sizeof scanner->binder_depth);
-        }
+    if (length == 5 + sizeof scanner->skip_break_lookahead_until) {
+        memcpy(&scanner->skip_break_lookahead_until, buffer + 5, sizeof scanner->skip_break_lookahead_until);
     }
 }
 
@@ -383,7 +366,6 @@ static inline bool scan_block_comment_content(TSLexer *lexer, int32_t first) {
 
 static bool scan_macro_metavariable_name(Scanner *scanner, TSLexer *lexer, bool raw_string_valid);
 static bool scan_foreign_declaration_start(TSLexer *lexer);
-static bool scan_function_pointer_safe(TSLexer *lexer);
 static bool skip_pub_visibility(TSLexer *lexer);
 static bool foreign_restricted_visibility(TSLexer *lexer);
 static bool foreign_in_path(TSLexer *lexer);
@@ -401,9 +383,6 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
 static bool can_look_past_break(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *boundary);
 static bool skip_break_comment(TSLexer *lexer, bool line, bool third_star);
-static bool scan_full_doc_comment(TSLexer *lexer, bool line, enum TokenType token);
-static enum TokenType doc_comment_diagnostic(const bool *valid_symbols, bool inner, bool doc, bool attached);
-static bool doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer);
 static bool look_past_break_comment(Scanner *scanner, TSLexer *lexer, const TSLexerCheckpoint *boundary,
                                     bool line, bool third_star);
 static inline bool is_outer_comment_prefix(TSLexer *lexer, bool line);
@@ -412,8 +391,7 @@ static bool outer_comment_has_following_token(TSLexer *lexer, bool line);
 static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only);
 static bool scan_trailing_type_bound_plus(TSLexer *lexer);
 static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer);
-static bool scan_higher_ranked_binder_delimiter(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
-static bool scan_word_or_literal(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 
 // code-gauge-allow functionCognitiveComplexity -- flat external-token dispatch entrypoint
 // code-gauge-allow functionNcss -- flat external-token dispatch entrypoint
@@ -462,9 +440,8 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (valid_symbols[MACRO_ESCAPED_DOLLAR_PREFIX] && lexer->lookahead == '$') {
         return scan_macro_escaped_dollar_prefix(lexer);
     }
-    if (scan_higher_ranked_binder_delimiter(scanner, lexer, valid_symbols)) return true;
     if (lexer->lookahead == '/') return scan_comment_start(scanner, lexer, valid_symbols, break_boundary);
-    if (mark_break_before_brace(lexer, break_boundary)) return true;
+    if (break_boundary && mark_break_before_brace(lexer, break_boundary)) return true;
     if (valid_symbols[FOREIGN_DECLARATION_CONTEXT] && valid_symbols[FOREIGN_DECLARATION_START]) {
         return scan_foreign_declaration_start(lexer);
     }
@@ -479,21 +456,7 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
         return scan_range_unary_endpoint_start(lexer);
     }
 
-    return scan_word_or_literal(scanner, lexer, valid_symbols);
-}
-
-static bool scan_higher_ranked_binder_delimiter(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if (valid_symbols[HIGHER_RANKED_BINDER_OPEN] && lexer->lookahead == '<') {
-        lexer->result_symbol = HIGHER_RANKED_BINDER_OPEN;
-        scanner->binder_depth++;
-    } else if (valid_symbols[HIGHER_RANKED_BINDER_CLOSE] && lexer->lookahead == '>') {
-        lexer->result_symbol = HIGHER_RANKED_BINDER_CLOSE;
-        if (scanner->binder_depth) scanner->binder_depth--;
-    } else {
-        return false;
-    }
-    advance(lexer);
-    return true;
+    return scan_literal_start_or_end(scanner, lexer, valid_symbols);
 }
 
 static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer) {
@@ -504,9 +467,7 @@ static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer) {
     return true;
 }
 
-static bool scan_word_or_literal(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if (valid_symbols[FUNCTION_POINTER_SAFE] && lexer->lookahead == 's') return scan_function_pointer_safe(lexer);
-
+static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[RAW_STRING_LITERAL_START] &&
         (lexer->lookahead == 'r' || lexer->lookahead == 'b' || lexer->lookahead == 'c')) {
         return scan_raw_string_start(scanner, lexer);
@@ -589,15 +550,6 @@ static bool scan_foreign_declaration_start(TSLexer *lexer) {
     if (function && !safe) return false;
     if (!foreign_word(lexer, function ? "fn" : "static")) return false;
     lexer->result_symbol = FOREIGN_DECLARATION_START;
-    return true;
-}
-
-static bool scan_function_pointer_safe(TSLexer *lexer) {
-    if (!foreign_word(lexer, "safe")) return false;
-    lexer->mark_end(lexer);
-    if (!scan_trivia(lexer, true)) return false;
-    if (!foreign_word(lexer, lexer->lookahead == 'f' ? "fn" : "extern")) return false;
-    lexer->result_symbol = FUNCTION_POINTER_SAFE;
     return true;
 }
 
@@ -725,7 +677,7 @@ static bool can_look_past_break(Scanner *scanner, TSLexer *lexer, const bool *va
 }
 
 static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *boundary) {
-    if (!boundary || lexer->lookahead != '{') return false;
+    if (lexer->lookahead != '{') return false;
     lexer->mark_start(lexer, boundary);
     lexer->mark_end_at(lexer, boundary);
     lexer->result_symbol = BREAK_BEFORE_BRACE;
@@ -733,7 +685,6 @@ static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *bou
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Keeps the comment token when break lookahead fails.
-// code-gauge-allow functionNcss -- Token start classification and break lookahead share the consumed comment prefix.
 static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const TSLexerCheckpoint *break_boundary) {
     advance(lexer);
     bool line = lexer->lookahead == '/';
@@ -743,10 +694,16 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
     bool inner = lexer->lookahead == '!';
     bool third_star = !line && lexer->lookahead == '*';
     bool doc = is_outer_comment_prefix(lexer, line);
-    bool attached = valid_symbols[line ? OUTER_LINE_COMMENT_START : OUTER_BLOCK_COMMENT_START];
-    enum TokenType diagnostic = doc_comment_diagnostic(valid_symbols, inner, doc, attached);
-    if (diagnostic != ERROR_SENTINEL) return scan_full_doc_comment(lexer, line, diagnostic);
-    if (doc_has_no_owner(valid_symbols, inner, scanner->binder_depth && doc && !attached)) return false;
+    if ((inner || doc) && valid_symbols[MACRO_DOC_SEPARATOR] && !valid_symbols[ERROR_SENTINEL]) {
+        if (line) {
+            while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
+        } else if (!skip_block_comment_body(lexer)) {
+            return false;
+        }
+        lexer->mark_end(lexer);
+        lexer->result_symbol = MACRO_DOC_SEPARATOR;
+        return true;
+    }
     if (line && inner) {
         if (!valid_symbols[EXTRA_LINE_DOC_COMMENT_START]) return false;
         lexer->result_symbol = EXTRA_LINE_DOC_COMMENT_START;
@@ -760,30 +717,6 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
         lexer->mark_end(lexer);
     }
     if (break_boundary && !doc && look_past_break_comment(scanner, lexer, break_boundary, line, third_star)) return true;
-    lexer->result_symbol = token;
-    return true;
-}
-
-static enum TokenType doc_comment_diagnostic(const bool *valid_symbols, bool inner, bool doc, bool attached) {
-    if (valid_symbols[ERROR_SENTINEL] || (!inner && !doc)) return ERROR_SENTINEL;
-    if (valid_symbols[MACRO_DOC_SEPARATOR]) return MACRO_DOC_SEPARATOR;
-    if (valid_symbols[MISPLACED_JUMP_DOC_COMMENT]) return MISPLACED_JUMP_DOC_COMMENT;
-    if ((inner || !attached) && valid_symbols[MISPLACED_LIFETIME_DOC_COMMENT]) return MISPLACED_LIFETIME_DOC_COMMENT;
-    return ERROR_SENTINEL;
-}
-
-static bool doc_has_no_owner(const bool *valid_symbols, bool inner, bool unattached_outer) {
-    if (valid_symbols[ERROR_SENTINEL] || valid_symbols[MACRO_INNER_DOC_CONTEXT]) return false;
-    return inner ? !valid_symbols[LEADING_INNER_DOC_CONTEXT] : unattached_outer;
-}
-
-static bool scan_full_doc_comment(TSLexer *lexer, bool line, enum TokenType token) {
-    if (line) {
-        while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
-    } else if (!skip_block_comment_body(lexer)) {
-        return false;
-    }
-    lexer->mark_end(lexer);
     lexer->result_symbol = token;
     return true;
 }
