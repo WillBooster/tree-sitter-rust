@@ -531,6 +531,7 @@ module.exports = grammar({
     mod_item: ($) =>
       seq(
         optional($.visibility_modifier),
+        optional('unsafe'),
         'mod',
         field('name', $.identifier),
         choice(';', field('body', $.declaration_list))
