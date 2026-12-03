@@ -1202,6 +1202,7 @@ Bounded type alias definitions
 #[cfg(any())]
 type Alias<T>: Copy + 'static where T: Copy = T;
 
+#[cfg(any())]
 trait Trait {
     default type Item: ?Sized + Send = str;
 }
@@ -1231,13 +1232,20 @@ trait Trait {
           bounds: (trait_bounds
             (type_identifier))))
       type: (type_identifier)))
-  (trait_item
-    name: (type_identifier)
-    body: (declaration_list
-      (type_item
-        name: (type_identifier)
-        bounds: (trait_bounds
-          (removed_trait_bound
+  (attributed_declaration
+    (attribute_item
+      (attribute
+        (identifier)
+        arguments: (token_tree
+          (identifier)
+          (token_tree))))
+    declaration: (trait_item
+      name: (type_identifier)
+      body: (declaration_list
+        (type_item
+          name: (type_identifier)
+          bounds: (trait_bounds
+            (removed_trait_bound
+              (type_identifier))
             (type_identifier))
-          (type_identifier))
-        type: (primitive_type)))))
+          type: (primitive_type))))))
