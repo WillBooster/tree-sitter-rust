@@ -70,8 +70,8 @@ parser.setLanguage(await Language.load(rust));
 The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-rust) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 26.3.0 through 27.x,
-the runtime this package is tested and fuzzed with. Upstream's `tree-sitter` crate and `willbooster-tree-sitter` releases
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 27.0.0,
+the runtime used by the package tests and fuzz target. Upstream's `tree-sitter` crate and `willbooster-tree-sitter` releases
 prior to `23.1.0` reject its ABI (`0x5742000e`):
 
 ```sh
