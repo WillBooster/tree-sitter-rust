@@ -27,8 +27,8 @@ new major versions.
 
 The npm package ships `tree-sitter-rust.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. The package requires `@willbooster/web-tree-sitter` `23.1.0` or later within major
-version 23. Its ABI (`0x5742000e`) rejects upstream Tree-sitter runtimes and WillBooster runtimes prior to `23.1.0`.
+browsers, and Cloudflare Workers. The package requires `@willbooster/web-tree-sitter` `26.3.0` or later within major
+version 26. Its ABI (`0x5742000e`) rejects upstream Tree-sitter runtimes and WillBooster runtimes prior to `23.1.0`.
 
 In Node.js and Bun, load the grammar from its path:
 
@@ -71,12 +71,12 @@ parser.setLanguage(await Language.load(rust));
 The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-rust) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) `23.1.0` or later within major version 23,
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) `26.3.0` or later within major version 26,
 the runtime this package is tested and fuzzed with. Upstream's `tree-sitter` crate and `willbooster-tree-sitter` releases
 prior to `23.1.0` reject its ABI (`0x5742000e`):
 
 ```sh
-cargo add willbooster-tree-sitter@23.1.1 --rename tree-sitter
+cargo add willbooster-tree-sitter@26.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-rust --rename tree-sitter-rust
 ```
 
