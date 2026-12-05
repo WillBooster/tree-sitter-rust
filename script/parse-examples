@@ -15,15 +15,28 @@ fi
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
 # The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
-    if [[ ! -d $dir/.git ]]; then
-      rm -rf "$dir"
-      git init -q "$dir"
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$(pwd -P)/$dir" ]]; then
+    rm -rf "$dir"
+    git init -q "$dir"
+  fi
+  if [[ $# -gt 0 ]]; then
+    if git -C "$dir" remote get-url origin > /dev/null 2>&1; then
+      git -C "$dir" remote set-url origin "$url"
+    else
+      git -C "$dir" remote add origin "$url"
     fi
+    git -C "$dir" sparse-checkout set --no-cone "$@"
+    set -- --filter=blob:none origin
+  else
+    set -- "$url"
+  fi
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if git -C "$dir" fetch -q --depth=1 "$@" "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +44,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -47,6 +59,13 @@ clone libc https://github.com/rust-lang/libc f9bac8dfd5a908d46519ba8d9a6c020f5b6
 clone regex https://github.com/rust-lang/regex 72d650cb0a880a01ab6dc2137c0888e8f89740f7
 clone serde https://github.com/serde-rs/serde 6693a89cca77e0151437da1c7f890090b9ebf04c
 clone tokio https://github.com/tokio-rs/tokio 4d71b417f4ee3494bb60addd280dd9bc212ce47b
+
+# MIT OR Unlicense
+clone ripgrep https://github.com/BurntSushi/ripgrep 3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f \
+  '/crates/core/**/*.rs' '!/crates/core/tests/'
+# Apache-2.0
+clone alacritty https://github.com/alacritty/alacritty e6b67c3ab1470bc42370d561e63c9e7f1ab549dc \
+  '/alacritty/src/**/*.rs' '/alacritty_terminal/src/**/*.rs' '!/alacritty_terminal/src/**/tests.rs'
 
 files=$(mktemp)
 output=$(mktemp)
