@@ -70,12 +70,12 @@ parser.setLanguage(await Language.load(rust));
 The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-rust) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 33.3.0,
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) 33.3.1,
 the runtime used by the package tests and fuzz target. Upstream's `tree-sitter` crate and `willbooster-tree-sitter` releases
 prior to `23.1.0` reject its ABI (`0x5742000e`):
 
 ```sh
-cargo add willbooster-tree-sitter@33.3.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-rust --rename tree-sitter-rust
 ```
 
@@ -153,12 +153,7 @@ not the ones this package ships with. Its first run downloads that CLI from the 
 with `cargo` (whose build runs the CMake that `mise.toml` pins) when the download fails or the release has no binary that runs here. Run other CLI
 commands through it as well (e.g. `script/tree-sitter parse file.rs`).
 
-`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
-files in `examples/`, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
-`tree-sitter.json`, a corpus case, or a tracked example,
-regenerate and commit `src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
-Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
-and the release build regenerate the parsers before compiling them.
+After changing the grammar or `tree-sitter.json`, run `bun run generate` and commit `src/`. The Wasm build regenerates the parser sources before compilation.
 
 `bun run test` runs:
 
