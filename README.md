@@ -173,7 +173,7 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
 The tests and `script/parse-examples` compile the parser into `.tmp/tree-sitter-lib` rather than the CLI's cache shared
 by every checkout.
 
-CI also runs these tests on Linux arm64 and macOS, where the Rust binding compiles the parser natively, and fuzzes the
+CI also runs these tests on Linux arm64, where the Rust binding compiles the parser natively, and fuzzes the
 parser with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
 
 ### References
