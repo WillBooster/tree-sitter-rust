@@ -70638,7 +70638,7 @@ static const uint32_t ts_parse_actions[] = {
   [11222] = REDUCE_RECORD(sym_line_comment, 3, 0, 9),
 };
 
-#define LANGUAGE_VERSION 0x5742000e
+#define LANGUAGE_VERSION 0x57420015
 enum ts_external_scanner_symbol_identifiers {
   ts_external_token_string_content = 0,
   ts_external_token_string_close = 1,
