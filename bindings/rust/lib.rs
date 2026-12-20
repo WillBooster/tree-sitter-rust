@@ -14,10 +14,10 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! Tests and fuzzing use [willbooster-tree-sitter] 36.0.3. Upstream's `tree-sitter` crate and `willbooster-tree-sitter`
+//! Tests and fuzzing use [willbooster-tree-sitter] 38.0.0. Upstream's `tree-sitter` crate and `willbooster-tree-sitter`
 //! releases prior to `33.4.0` reject its ABI (`0x57420015`).
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/36.0.3/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/38.0.0/tree_sitter/struct.Parser.html
 //! [willbooster-tree-sitter]: https://crates.io/crates/willbooster-tree-sitter
 //! [tree-sitter]: https://tree-sitter.github.io/
 
