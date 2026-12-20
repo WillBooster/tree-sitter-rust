@@ -259,7 +259,7 @@ module.exports = grammar({
     [$.field_initializer_list, $.block],
     [$._postfix_operand, $.shorthand_field_initializer],
     [$.function_modifiers, $.modified_trait_bound],
-    [$.function_modifiers, $.impl_item, $.modified_trait_bound],
+    [$.function_modifiers, $._impl_trait, $.modified_trait_bound],
     [$.const_item, $.function_modifiers],
     [$._associated_const_item, $.function_modifiers],
     // Local ambiguity due to anonymous types:
@@ -758,25 +758,26 @@ module.exports = grammar({
         optional('unsafe'),
         'impl',
         field('type_parameters', optional($.type_parameters)),
-        optional(
-          seq(
-            optional(choice('!', 'const', seq('~', 'const'))),
-            field(
-              'trait',
-              choice(
-                $._type_identifier_in_type_position,
-                alias(choice(...primitiveTypes), sym('type_identifier')),
-                $.scoped_type_identifier,
-                $.generic_type,
-                alias($._generic_type_turbofish, $.generic_type)
-              )
-            ),
-            'for'
-          )
-        ),
+        optional($._impl_trait),
         field('type', $._type),
         optional($.where_clause),
         choice(field('body', alias($._associated_declaration_list, $.declaration_list)), ';')
+      ),
+
+    _impl_trait: ($) =>
+      seq(
+        optional(choice('!', 'const', seq('~', 'const'))),
+        field(
+          'trait',
+          choice(
+            $._type_identifier_in_type_position,
+            alias(choice(...primitiveTypes), sym('type_identifier')),
+            $.scoped_type_identifier,
+            $.generic_type,
+            alias($._generic_type_turbofish, $.generic_type)
+          )
+        ),
+        'for'
       ),
 
     trait_item: ($) =>
@@ -1808,11 +1809,13 @@ module.exports = grammar({
     range_pattern: ($) =>
       choice(
         seq(
-          field('left', choice($._literal_pattern, $._path)),
-          choice(seq(choice('...', '..=', '..'), field('right', choice($._literal_pattern, $._path))), '..')
+          field('left', $._range_bound),
+          choice(seq(choice('...', '..=', '..'), field('right', $._range_bound)), '..')
         ),
-        seq(choice('..=', '..'), field('right', choice($._literal_pattern, $._path)))
+        seq(choice('..=', '..'), field('right', $._range_bound))
       ),
+
+    _range_bound: ($) => choice($._literal_pattern, $._path),
 
     ref_pattern: ($) => seq('ref', $._pattern),
 
