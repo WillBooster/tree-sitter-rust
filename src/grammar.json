@@ -1032,8 +1032,13 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "SYMBOL",
-              "name": "fragment_specifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              "named": true,
+              "value": "fragment_specifier"
             }
           }
         ]
@@ -1335,71 +1340,6 @@
           },
           "named": true,
           "value": "identifier"
-        }
-      ]
-    },
-    "fragment_specifier": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "block"
-        },
-        {
-          "type": "STRING",
-          "value": "expr"
-        },
-        {
-          "type": "STRING",
-          "value": "expr_2021"
-        },
-        {
-          "type": "STRING",
-          "value": "ident"
-        },
-        {
-          "type": "STRING",
-          "value": "item"
-        },
-        {
-          "type": "STRING",
-          "value": "lifetime"
-        },
-        {
-          "type": "STRING",
-          "value": "literal"
-        },
-        {
-          "type": "STRING",
-          "value": "meta"
-        },
-        {
-          "type": "STRING",
-          "value": "pat"
-        },
-        {
-          "type": "STRING",
-          "value": "pat_param"
-        },
-        {
-          "type": "STRING",
-          "value": "path"
-        },
-        {
-          "type": "STRING",
-          "value": "stmt"
-        },
-        {
-          "type": "STRING",
-          "value": "tt"
-        },
-        {
-          "type": "STRING",
-          "value": "ty"
-        },
-        {
-          "type": "STRING",
-          "value": "vis"
         }
       ]
     },

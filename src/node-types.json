@@ -2274,11 +2274,6 @@
     }
   },
   {
-    "type": "fragment_specifier",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "frontmatter",
     "named": true,
     "fields": {},
@@ -5790,10 +5785,6 @@
     "named": false
   },
   {
-    "type": "block",
-    "named": false
-  },
-  {
     "type": "box",
     "named": false
   },
@@ -5846,14 +5837,6 @@
     "named": true
   },
   {
-    "type": "expr",
-    "named": false
-  },
-  {
-    "type": "expr_2021",
-    "named": false
-  },
-  {
     "type": "extern",
     "named": false
   },
@@ -5874,6 +5857,10 @@
     "named": false
   },
   {
+    "type": "fragment_specifier",
+    "named": true
+  },
+  {
     "type": "frontmatter_content",
     "named": true
   },
@@ -5883,10 +5870,6 @@
   },
   {
     "type": "gen",
-    "named": false
-  },
-  {
-    "type": "ident",
     "named": false
   },
   {
@@ -5910,19 +5893,7 @@
     "named": true
   },
   {
-    "type": "item",
-    "named": false
-  },
-  {
     "type": "let",
-    "named": false
-  },
-  {
-    "type": "lifetime",
-    "named": false
-  },
-  {
-    "type": "literal",
     "named": false
   },
   {
@@ -5942,10 +5913,6 @@
     "named": false
   },
   {
-    "type": "meta",
-    "named": false
-  },
-  {
     "type": "mod",
     "named": false
   },
@@ -5960,18 +5927,6 @@
   {
     "type": "outer_doc_comment_marker",
     "named": true
-  },
-  {
-    "type": "pat",
-    "named": false
-  },
-  {
-    "type": "pat_param",
-    "named": false
-  },
-  {
-    "type": "path",
-    "named": false
   },
   {
     "type": "pub",
@@ -6010,10 +5965,6 @@
     "named": false
   },
   {
-    "type": "stmt",
-    "named": false
-  },
-  {
     "type": "string_content",
     "named": true
   },
@@ -6038,14 +5989,6 @@
     "named": false
   },
   {
-    "type": "tt",
-    "named": false
-  },
-  {
-    "type": "ty",
-    "named": false
-  },
-  {
     "type": "type",
     "named": false
   },
@@ -6063,10 +6006,6 @@
   },
   {
     "type": "use",
-    "named": false
-  },
-  {
-    "type": "vis",
     "named": false
   },
   {
