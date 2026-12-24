@@ -374,7 +374,10 @@ module.exports = grammar({
     _parenthesized_macro_pattern: ($) => seq('(', repeat($._token_pattern), ')'),
 
     token_binding_pattern: ($) =>
-      prec(1, seq(field('name', $._macro_metavariable), ':', field('type', $.fragment_specifier))),
+      prec(
+        1,
+        seq(field('name', $._macro_metavariable), ':', field('type', alias($.identifier, sym('fragment_specifier'))))
+      ),
 
     token_repetition_pattern: ($) =>
       prec.dynamic(2, seq('$', '(', repeat($._token_pattern), ')', macroRepetitionEnding($.repetition_separator))),
@@ -391,25 +394,6 @@ module.exports = grammar({
       ),
 
     _token_tree_lifetime: ($) => seq("'", alias(token.immediate(rustIdentifier), $.identifier)),
-
-    fragment_specifier: () =>
-      choice(
-        'block',
-        'expr',
-        'expr_2021',
-        'ident',
-        'item',
-        'lifetime',
-        'literal',
-        'meta',
-        'pat',
-        'pat_param',
-        'path',
-        'stmt',
-        'tt',
-        'ty',
-        'vis'
-      ),
 
     _tokens: ($) =>
       choice(
