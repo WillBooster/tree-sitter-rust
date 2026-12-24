@@ -16,7 +16,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier) body: (field_declaration_list (field_declaration name: (field_identifier) type: (primitive_type)))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (self_parameter (self))) return_type: (primitive_type) body: (block (let_declaration pattern: (struct_pattern type: (type_identifier) (field_pattern name: (shorthand_field_identifier))) value: (self)) (identifier))) (function_item name: (identifier) parameters: (parameters (parameter pattern: (struct_pattern type: (type_identifier) (field_pattern name: (shorthand_field_identifier))) type: (type_identifier))) return_type: (primitive_type) body: (block (identifier))) (function_item name: (identifier) parameters: (parameters (self_parameter (self))) body: (block (expression_statement (if_expression condition: (let_condition pattern: (struct_pattern type: (type_identifier) (field_pattern name: (shorthand_field_identifier))) value: (self)) consequence: (block (let_declaration value: (identifier))))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier) body: (field_declaration_list (field_declaration name: (field_identifier) type: (type_identifier)))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (self_parameter (self))) return_type: (type_identifier) body: (block (let_declaration pattern: (struct_pattern type: (type_identifier) (field_pattern name: (shorthand_field_identifier))) value: (self)) (identifier))) (function_item name: (identifier) parameters: (parameters (parameter pattern: (struct_pattern type: (type_identifier) (field_pattern name: (shorthand_field_identifier))) type: (type_identifier))) return_type: (type_identifier) body: (block (identifier))) (function_item name: (identifier) parameters: (parameters (self_parameter (self))) body: (block (expression_statement (if_expression condition: (let_condition pattern: (struct_pattern type: (type_identifier) (field_pattern name: (shorthand_field_identifier))) value: (self)) consequence: (block (let_declaration value: (identifier))))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: tuple-pattern
@@ -26,7 +26,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier) body: (ordered_field_declaration_list type: (primitive_type))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (self_parameter (self))) return_type: (primitive_type) body: (block (let_declaration pattern: (tuple_struct_pattern type: (identifier) (identifier)) value: (self)) (identifier))) (function_item name: (identifier) parameters: (parameters (parameter pattern: (tuple_struct_pattern type: (identifier) (identifier)) type: (type_identifier))) return_type: (primitive_type) body: (block (identifier))) (function_item name: (identifier) parameters: (parameters (self_parameter (self))) body: (block (expression_statement (if_expression condition: (let_condition pattern: (tuple_struct_pattern type: (identifier) (identifier)) value: (self)) consequence: (block (let_declaration value: (identifier))))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier) body: (ordered_field_declaration_list type: (type_identifier))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (self_parameter (self))) return_type: (type_identifier) body: (block (let_declaration pattern: (tuple_struct_pattern type: (identifier) (identifier)) value: (self)) (identifier))) (function_item name: (identifier) parameters: (parameters (parameter pattern: (tuple_struct_pattern type: (identifier) (identifier)) type: (type_identifier))) return_type: (type_identifier) body: (block (identifier))) (function_item name: (identifier) parameters: (parameters (self_parameter (self))) body: (block (expression_statement (if_expression condition: (let_condition pattern: (tuple_struct_pattern type: (identifier) (identifier)) value: (self)) consequence: (block (let_declaration value: (identifier))))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: unit-pattern
@@ -36,7 +36,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier)) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (self_parameter (self))) body: (block (let_declaration pattern: (identifier) value: (self)))) (function_item name: (identifier) parameters: (parameters (self_parameter (self))) return_type: (primitive_type) body: (block (expression_statement (match_expression value: (self) body: (match_block (match_arm pattern: (match_pattern (identifier)) value: (boolean_literal))))))) (function_item name: (identifier) parameters: (parameters (parameter pattern: (identifier) type: (type_identifier))) body: (block)))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier)) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (self_parameter (self))) body: (block (let_declaration pattern: (identifier) value: (self)))) (function_item name: (identifier) parameters: (parameters (self_parameter (self))) return_type: (type_identifier) body: (block (expression_statement (match_expression value: (self) body: (match_block (match_arm pattern: (match_pattern (identifier)) value: (boolean_literal))))))) (function_item name: (identifier) parameters: (parameters (parameter pattern: (identifier) type: (type_identifier))) body: (block)))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: capture
@@ -66,7 +66,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier) body: (field_declaration_list (field_declaration name: (field_identifier) type: (primitive_type)))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (parameter pattern: (struct_pattern type: (generic_type type: (type_identifier) type_arguments: (type_arguments)) (field_pattern name: (shorthand_field_identifier))) type: (type_identifier))) return_type: (primitive_type) body: (block (identifier))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier) body: (field_declaration_list (field_declaration name: (field_identifier) type: (type_identifier)))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (parameter pattern: (struct_pattern type: (generic_type type: (type_identifier) type_arguments: (type_arguments)) (field_pattern name: (shorthand_field_identifier))) type: (type_identifier))) return_type: (type_identifier) body: (block (identifier))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: self-empty-tuple-pattern
@@ -76,7 +76,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier) body: (ordered_field_declaration_list type: (primitive_type))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (parameter pattern: (tuple_struct_pattern type: (generic_type type: (type_identifier) type_arguments: (type_arguments)) (identifier)) type: (type_identifier))) return_type: (primitive_type) body: (block (identifier))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier) body: (ordered_field_declaration_list type: (type_identifier))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters (parameter pattern: (tuple_struct_pattern type: (generic_type type: (type_identifier) type_arguments: (type_arguments)) (identifier)) type: (type_identifier))) return_type: (type_identifier) body: (block (identifier))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: self-empty-struct-expression
@@ -86,7 +86,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier) body: (field_declaration_list (field_declaration name: (field_identifier) type: (primitive_type)))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters) return_type: (type_identifier) body: (block (struct_expression name: (generic_type_with_turbofish type: (type_identifier) type_arguments: (type_arguments)) body: (field_initializer_list (field_initializer field: (field_identifier) value: (integer_literal)))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier) body: (field_declaration_list (field_declaration name: (field_identifier) type: (type_identifier)))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters) return_type: (type_identifier) body: (block (struct_expression name: (generic_type_with_turbofish type: (type_identifier) type_arguments: (type_arguments)) body: (field_initializer_list (field_initializer field: (field_identifier) value: (integer_literal)))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: self-empty-tuple-expression
@@ -96,7 +96,7 @@ fn after() {}
 
 ---
 
-(source_file (struct_item name: (type_identifier) body: (ordered_field_declaration_list type: (primitive_type))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters) return_type: (type_identifier) body: (block (call_expression function: (generic_function function: (identifier) type_arguments: (type_arguments)) arguments: (arguments (integer_literal))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
+(source_file (struct_item name: (type_identifier) body: (ordered_field_declaration_list type: (type_identifier))) (impl_item type: (type_identifier) body: (declaration_list (function_item name: (identifier) parameters: (parameters) return_type: (type_identifier) body: (block (call_expression function: (generic_function function: (identifier) type_arguments: (type_arguments)) arguments: (arguments (integer_literal))))))) (function_item name: (identifier) parameters: (parameters) body: (block)))
 
 ==================
 Reserved context: self-empty-unit-expression

@@ -30,7 +30,7 @@ fn main() {}
     (declaration_list
       (const_item
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (associated_type
         (type_identifier))))
   (impl_item
@@ -42,11 +42,11 @@ fn main() {}
     (declaration_list
       (const_item
         (identifier)
-        (primitive_type)
+        (type_identifier)
         (integer_literal))
       (type_item
         (type_identifier)
-        (primitive_type))))
+        (type_identifier))))
   (function_item
     (identifier)
     (parameters)

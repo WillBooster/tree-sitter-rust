@@ -309,15 +309,15 @@ let size: f64 = 1.0 + -len(values) as f64 + 1.0;
   (expression_statement
     (type_cast_expression
       value: (integer_literal)
-      type: (primitive_type)))
+      type: (type_identifier)))
   (let_declaration
     pattern: (identifier)
     value: (type_cast_expression
       value: (identifier)
-      type: (primitive_type)))
+      type: (type_identifier)))
   (let_declaration
     pattern: (identifier)
-    type: (primitive_type)
+    type: (type_identifier)
     value: (binary_expression
       left: (binary_expression
         left: (float_literal)
@@ -327,7 +327,7 @@ let size: f64 = 1.0 + -len(values) as f64 + 1.0;
               function: (identifier)
               arguments: (arguments
                 (identifier))))
-          type: (primitive_type)))
+          type: (type_identifier)))
       right: (float_literal))))
 
 ================================================================================
@@ -1306,7 +1306,7 @@ foo::<8>();
           path: (identifier)
           name: (identifier))
         type_arguments: (type_arguments
-          (primitive_type)))
+          (type_identifier)))
       arguments: (arguments)))
   (expression_statement
     (call_expression
@@ -1397,7 +1397,7 @@ a.map(|b: usize| b.push(c));
           (closure_parameters
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (call_expression
             (field_expression
               (identifier)
@@ -1552,24 +1552,24 @@ fn main() {
 (source_file
   (type_item
     (type_identifier)
-    (primitive_type))
+    (type_identifier))
   (mod_item
     (identifier)
     (declaration_list
       (type_item
         (visibility_modifier)
         (type_identifier)
-        (primitive_type))))
+        (type_identifier))))
   (function_item
     (identifier)
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (binary_expression
         (binary_expression
@@ -1590,7 +1590,7 @@ fn main() {
             (binary_expression
               (type_cast_expression
                 (identifier)
-                (primitive_type))
+                (type_identifier))
               (identifier)))
           (binary_expression
             (parenthesized_expression
@@ -1615,7 +1615,7 @@ fn main() {
             (generic_type
               (type_identifier)
               (type_arguments
-                (primitive_type)))))
+                (type_identifier)))))
         (call_expression
           (scoped_identifier
             (identifier)
@@ -1662,17 +1662,17 @@ fn ranges(values: &mut Vec<usize>, written: &usize, flag: bool, signed: i32) {
           (generic_type
             (type_identifier)
             (type_arguments
-              (primitive_type)))))
+              (type_identifier)))))
       (parameter
         (identifier)
         (reference_type
-          (primitive_type)))
+          (type_identifier)))
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (block
       (expression_statement
         (call_expression
@@ -1739,15 +1739,15 @@ fn ranges(written: &usize, flag: bool, values: &[usize]) {
       (parameter
         (identifier)
         (reference_type
-          (primitive_type)))
+          (type_identifier)))
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
         (reference_type
           (array_type
-            (primitive_type)))))
+            (type_identifier)))))
     (block
       (let_declaration
         (range_expression
@@ -1855,13 +1855,13 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type)))))
+            (type_identifier)))))
     (generic_type
       (scoped_type_identifier
         (scoped_identifier
@@ -1869,14 +1869,14 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
           (identifier))
         (type_identifier))
       (type_arguments
-        (primitive_type)))
+        (type_identifier)))
     (block
       (let_declaration
         (closure_expression
           (closure_parameters
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (range_expression
             (integer_literal)
             (parenthesized_expression
@@ -1888,7 +1888,7 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
           (closure_parameters
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (range_expression
             (parenthesized_expression
               (binary_expression
@@ -1903,7 +1903,7 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
           (closure_parameters
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (range_expression
             (parenthesized_expression
               (binary_expression
@@ -1914,7 +1914,7 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
           (closure_parameters
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (range_expression
             (integer_literal)
             (parenthesized_expression
@@ -1926,7 +1926,7 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
           (closure_parameters
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (range_expression
             (integer_literal)
             (index_expression
@@ -2025,7 +2025,7 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
               (closure_parameters
                 (parameter
                   (identifier)
-                  (primitive_type)))
+                  (type_identifier)))
               (identifier)))
           (arguments
             (integer_literal))))
@@ -2035,8 +2035,8 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
             (closure_parameters
               (parameter
                 (identifier)
-                (primitive_type)))
-            (primitive_type)
+                (type_identifier)))
+            (type_identifier)
             (block
               (identifier)))
           (arguments
@@ -2046,7 +2046,7 @@ fn ranges(n: i32, values: Vec<i32>) -> std::ops::Range<i32> {
           (closure_expression
             (closure_parameters)
             (array_type
-              (primitive_type)
+              (type_identifier)
               (integer_literal))
             (block
               (array_expression
@@ -2163,13 +2163,13 @@ fn ranges(written: &usize, signed: i32, flag: bool) {
       (parameter
         (identifier)
         (reference_type
-          (primitive_type)))
+          (type_identifier)))
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (block
       (let_declaration
         (range_expression
@@ -2233,7 +2233,7 @@ fn main() {
           parameters: (closure_parameters
             (parameter
               pattern: (identifier)
-              type: (primitive_type)))
+              type: (type_identifier)))
           body: (identifier)))
       (let_declaration
         pattern: (identifier)
@@ -2253,10 +2253,10 @@ fn main() {
                 (identifier)
                 (identifier))
               type: (tuple_type
-                (primitive_type)
-                (primitive_type)))
+                (type_identifier)
+                (type_identifier)))
             (block_comment))
-          return_type: (primitive_type)
+          return_type: (type_identifier)
           body: (block
             (binary_expression
               left: (identifier)
@@ -2337,7 +2337,7 @@ fn example(value: &&Option<i32>) {
           type: (generic_type
             type: (type_identifier)
             type_arguments: (type_arguments
-              (primitive_type))))))
+              (type_identifier))))))
     body: (block
       (expression_statement
         (match_expression

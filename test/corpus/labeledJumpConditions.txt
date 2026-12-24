@@ -174,7 +174,7 @@ fn examples(flag: bool) {
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (block
       (expression_statement
         (loop_expression

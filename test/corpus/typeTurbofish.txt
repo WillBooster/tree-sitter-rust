@@ -18,7 +18,7 @@ fn main() {
     (generic_type
       (type_identifier)
       (type_arguments
-        (primitive_type))))
+        (type_identifier))))
   (struct_item
     (type_identifier)
     (ordered_field_declaration_list
@@ -29,7 +29,7 @@ fn main() {
             (identifier))
           (type_identifier))
         (type_arguments
-          (primitive_type)))))
+          (type_identifier)))))
   (function_item
     (identifier)
     (parameters
@@ -38,11 +38,11 @@ fn main() {
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type)))))
+            (type_identifier)))))
     (generic_type
       (type_identifier)
       (type_arguments
-        (primitive_type)))
+        (type_identifier)))
     (block
       (identifier)))
   (function_item
@@ -53,14 +53,14 @@ fn main() {
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type))))
+            (type_identifier))))
       (let_declaration
         (type_cast_expression
           (identifier)
           (generic_type
             (type_identifier)
             (type_arguments
-              (primitive_type))))))))
+              (type_identifier))))))))
 
 ================================================================================
 Turbofish in trait and associated types

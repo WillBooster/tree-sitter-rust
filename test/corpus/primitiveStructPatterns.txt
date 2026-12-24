@@ -45,20 +45,20 @@ fn inspect(a: f16<u8>, b: f128<u8>) {
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type))))
+            (type_identifier))))
       (parameter
         (identifier)
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type)))))
+            (type_identifier)))))
     (block
       (let_declaration
         (struct_pattern
           (generic_type
             (type_identifier)
             (type_arguments
-              (primitive_type)))
+              (type_identifier)))
           (field_pattern
             (attribute_item
               (attribute
@@ -72,7 +72,7 @@ fn inspect(a: f16<u8>, b: f128<u8>) {
           (generic_type
             (type_identifier)
             (type_arguments
-              (primitive_type)))
+              (type_identifier)))
           (field_pattern
             (field_identifier)
             (identifier)))

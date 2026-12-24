@@ -50,26 +50,6 @@ const nonAsciiOrRawMacroName = new RegExp(
   'v'
 );
 
-const extendedFloatTypes = ['f16', 'f128'];
-
-const numericTypes = [
-  'u8',
-  'i8',
-  'u16',
-  'i16',
-  'u32',
-  'i32',
-  'u64',
-  'i64',
-  'u128',
-  'i128',
-  'isize',
-  'usize',
-  'f32',
-  'f64',
-  ...extendedFloatTypes,
-];
-
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
   '+',
@@ -119,7 +99,6 @@ const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
   '~',
 ];
 
-const primitiveTypes = [...numericTypes, 'bool', 'str', 'char'];
 const reservedIdentifiers = ['default', 'union', 'gen', 'raw'];
 const globalKeywords = [
   '_',
@@ -171,7 +150,7 @@ const globalKeywords = [
   'virtual',
   'yield',
 ];
-const fieldIdentifierKeywords = [...reservedIdentifiers, ...primitiveTypes, 'auto'];
+const fieldIdentifierKeywords = [...reservedIdentifiers, 'auto'];
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = grammar({
@@ -462,8 +441,6 @@ module.exports = grammar({
         $.self,
         $.super,
         $.crate,
-        alias(choice(...primitiveTypes.filter((type) => !extendedFloatTypes.includes(type))), sym('primitive_type')),
-        alias(choice(...extendedFloatTypes), $.identifier),
         prec.right(repeat1(choice(...TOKEN_TREE_NON_SPECIAL_PUNCTUATION))),
         "'",
         alias(choice('abstract', 'do', 'final', 'override', 'priv', 'typeof', 'unsized', 'virtual'), $.identifier),
@@ -745,8 +722,7 @@ module.exports = grammar({
             $.macro_invocation,
             $.never_type,
             $.array_type,
-            $.higher_ranked_trait_bound,
-            alias(choice(...primitiveTypes), sym('primitive_type'))
+            $.higher_ranked_trait_bound
           )
         ),
         field('bounds', $.trait_bounds)
@@ -771,7 +747,6 @@ module.exports = grammar({
           'trait',
           choice(
             $._type_identifier_in_type_position,
-            alias(choice(...primitiveTypes), sym('type_identifier')),
             $.scoped_type_identifier,
             $.generic_type,
             alias($._generic_type_turbofish, $.generic_type)
@@ -864,7 +839,7 @@ module.exports = grammar({
       prec(
         1,
         seq(
-          field('name', choice($._type_identifier, alias(choice(...primitiveTypes), sym('type_identifier')))),
+          field('name', $._type_identifier),
           optional(field('bounds', $.trait_bounds)),
           optional(seq('=', field('default_type', $._type)))
         )
@@ -943,8 +918,7 @@ module.exports = grammar({
         $.bounded_type,
         alias($._trailing_bounded_type, $.bounded_type),
         $.removed_trait_bound,
-        $.modified_trait_bound,
-        alias(choice(...primitiveTypes), sym('primitive_type'))
+        $.modified_trait_bound
       ),
 
     bracketed_type: ($) => seq('<', choice($._type, $.qualified_type), '>'),
@@ -981,14 +955,7 @@ module.exports = grammar({
           PREC.call,
           seq(
             choice(
-              field(
-                'trait',
-                choice(
-                  $._type_identifier_in_type_position,
-                  $.scoped_type_identifier,
-                  alias(choice(...primitiveTypes), sym('type_identifier'))
-                )
-              ),
+              field('trait', choice($._type_identifier_in_type_position, $.scoped_type_identifier)),
               seq(optional($.function_modifiers), 'fn')
             ),
             field('parameters', $.parameters)
@@ -1011,7 +978,6 @@ module.exports = grammar({
               $.identifier,
               alias('Self', $.identifier),
               $._reserved_identifier,
-              alias(choice(...primitiveTypes), $.identifier),
               $.scoped_identifier,
               $.field_expression
             )
@@ -1030,7 +996,6 @@ module.exports = grammar({
             choice(
               $._type_identifier,
               alias('Self', sym('type_identifier')),
-              alias(choice(...primitiveTypes), sym('type_identifier')),
               alias(choice(...reservedIdentifiers), $.identifier),
               $.scoped_type_identifier
             )
@@ -1046,7 +1011,7 @@ module.exports = grammar({
           choice(
             $._type_identifier,
             alias('Self', sym('type_identifier')),
-            alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
+            alias(choice(...reservedIdentifiers), sym('type_identifier')),
             $.scoped_identifier
           )
         ),
@@ -1087,10 +1052,7 @@ module.exports = grammar({
           seq(
             sepBy1(
               ',',
-              choice(
-                seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds)),
-                prec(1, seq(alias(choice(...primitiveTypes), sym('type_identifier')), $.trait_bounds))
-              )
+              seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds))
             ),
             optional(',')
           )
@@ -1100,10 +1062,7 @@ module.exports = grammar({
 
     type_binding: ($) =>
       seq(
-        field(
-          'name',
-          choice($._type_identifier_in_type_position, alias(choice(...primitiveTypes), sym('type_identifier')))
-        ),
+        field('name', $._type_identifier_in_type_position),
         field('type_arguments', optional($.type_arguments)),
         '=',
         field('type', $._type)
@@ -1126,7 +1085,6 @@ module.exports = grammar({
             1,
             choice(
               $._type_identifier_in_type_position,
-              alias(choice(...primitiveTypes), sym('type_identifier')),
               $.scoped_type_identifier,
               $.removed_trait_bound,
               $.modified_trait_bound,
@@ -1150,7 +1108,6 @@ module.exports = grammar({
             $.higher_ranked_trait_bound,
             $.modified_trait_bound,
             $._type_identifier_in_type_position,
-            alias(choice(...primitiveTypes), sym('type_identifier')),
             $.scoped_type_identifier,
             $.generic_type,
             alias($._generic_type_turbofish, $.generic_type),
@@ -1186,7 +1143,6 @@ module.exports = grammar({
         $._literal,
         prec.left($.identifier),
         alias(choice('_', 'Self'), $.identifier),
-        alias(choice(...primitiveTypes), $.identifier),
         prec.left($._reserved_identifier),
         $.self,
         $.scoped_identifier,
@@ -1227,15 +1183,7 @@ module.exports = grammar({
 
     macro_invocation: ($) =>
       seq(
-        field(
-          'macro',
-          choice(
-            $.scoped_identifier,
-            $.identifier,
-            alias(choice(...primitiveTypes), $.identifier),
-            $._reserved_identifier
-          )
-        ),
+        field('macro', choice($.scoped_identifier, $.identifier, $._reserved_identifier)),
         '!',
         alias($.delim_token_tree, $.token_tree)
       ),
@@ -1471,7 +1419,7 @@ module.exports = grammar({
       choice(
         $._type_identifier,
         alias('Self', sym('type_identifier')),
-        prec.dynamic(-1, alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier'))),
+        prec.dynamic(-1, alias(choice(...reservedIdentifiers), sym('type_identifier'))),
         alias($.scoped_type_identifier_in_expression_position, $.scoped_type_identifier),
         $.generic_type_with_turbofish
       ),
@@ -1686,7 +1634,6 @@ module.exports = grammar({
     _pattern: ($) =>
       choice(
         $._literal_pattern,
-        alias(choice(...primitiveTypes), $.identifier),
         $.identifier,
         alias('Self', $.identifier),
         $.scoped_identifier,
@@ -1711,13 +1658,7 @@ module.exports = grammar({
 
     generic_pattern: ($) =>
       seq(
-        choice(
-          $.identifier,
-          alias('Self', $.identifier),
-          $._reserved_identifier,
-          alias(choice(...primitiveTypes), $.identifier),
-          $.scoped_identifier
-        ),
+        choice($.identifier, alias('Self', $.identifier), $._reserved_identifier, $.scoped_identifier),
 
         '::',
         field('type_arguments', $.type_arguments)
@@ -1735,7 +1676,6 @@ module.exports = grammar({
             $.identifier,
             alias('Self', $.identifier),
             $._reserved_identifier,
-            alias(choice(...primitiveTypes), $.identifier),
             $.scoped_identifier,
             alias($.generic_type_with_turbofish, $.generic_type)
           )
@@ -1753,7 +1693,7 @@ module.exports = grammar({
           choice(
             $._type_identifier,
             alias('Self', sym('type_identifier')),
-            alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
+            alias(choice(...reservedIdentifiers), sym('type_identifier')),
             $.scoped_type_identifier,
             alias($._generic_struct_pattern_type, $.generic_type)
           )
@@ -1771,7 +1711,7 @@ module.exports = grammar({
           choice(
             $._type_identifier,
             alias('Self', sym('type_identifier')),
-            alias(choice(...primitiveTypes, ...reservedIdentifiers), sym('type_identifier')),
+            alias(choice(...reservedIdentifiers), sym('type_identifier')),
             $.scoped_type_identifier
           )
         ),
@@ -1821,12 +1761,7 @@ module.exports = grammar({
 
     box_pattern: ($) => seq('box', field('pattern', $._pattern)),
 
-    captured_pattern: ($) =>
-      seq(
-        choice($.identifier, $._reserved_identifier, alias(choice(...primitiveTypes), $.identifier)),
-        '@',
-        $._pattern
-      ),
+    captured_pattern: ($) => seq(choice($.identifier, $._reserved_identifier), '@', $._pattern),
 
     reference_pattern: ($) => seq(choice('&', '&&'), optional($.mutable_specifier), $._pattern),
 
@@ -1975,7 +1910,6 @@ module.exports = grammar({
       choice(
         $.self,
         alias('Self', $.identifier),
-        alias(choice(...primitiveTypes), $.identifier),
         $.metavariable,
         $.super,
         $.crate,
@@ -2021,7 +1955,6 @@ module.exports = grammar({
             choice(
               $._type_identifier,
               alias('Self', sym('type_identifier')),
-              alias(choice(...primitiveTypes), sym('type_identifier')),
               alias(choice(...reservedIdentifiers), $.identifier),
               $.scoped_type_identifier
             )

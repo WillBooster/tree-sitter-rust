@@ -23,7 +23,7 @@ type A = (i32, String);
   (type_item
     (type_identifier)
     (tuple_type
-      (primitive_type)
+      (type_identifier)
       (type_identifier))))
 
 ================================================================================
@@ -46,14 +46,14 @@ type D = &'a mut str;
     (reference_type
       (lifetime
         (identifier))
-      (primitive_type)))
+      (type_identifier)))
   (type_item
     (type_identifier)
     (reference_type
       (lifetime
         (identifier))
       (mutable_specifier)
-      (primitive_type))))
+      (type_identifier))))
 
 ================================================================================
 Raw pointer types
@@ -73,7 +73,7 @@ type C = *const str;
   (type_item
     (type_identifier)
     (pointer_type
-      (primitive_type))))
+      (type_identifier))))
 
 ================================================================================
 Generic types
@@ -99,7 +99,7 @@ type J = H<K=L>;
       (type_identifier)
       (type_arguments
         (type_identifier)
-        (primitive_type))))
+        (type_identifier))))
   (type_item
     (type_identifier)
     (generic_type
@@ -203,27 +203,27 @@ type F = for<'a, 'b> fn(x: &'a A, y: &'a mut B<'i, 't>,) -> C;
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
         (function_type
           (parameters
-            (primitive_type)))))
-    (primitive_type)
+            (type_identifier)))))
+    (type_identifier)
     (block))
   (function_item
     (identifier)
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
         (function_type
           (parameters
-            (primitive_type))
-          (primitive_type))))
-    (primitive_type)
+            (type_identifier))
+          (type_identifier))))
+    (type_identifier)
     (block
       (call_expression
         (identifier)
@@ -234,16 +234,16 @@ type F = for<'a, 'b> fn(x: &'a A, y: &'a mut B<'i, 't>,) -> C;
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
         (reference_type
           (function_type
             (type_identifier)
             (parameters
-              (primitive_type))
-            (primitive_type)))))
-    (primitive_type)
+              (type_identifier))
+            (type_identifier)))))
+    (type_identifier)
     (block
       (call_expression
         (identifier)
@@ -496,18 +496,18 @@ mod trait_bound_names {
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (tuple_type
-      (primitive_type)
-      (primitive_type))
+      (type_identifier)
+      (type_identifier))
     (block
       (let_declaration
         (identifier)
         (array_type
-          (primitive_type)
+          (type_identifier)
           (integer_literal))
         (array_expression
           (float_literal)
@@ -523,17 +523,17 @@ mod trait_bound_names {
           (float_literal)))))
   (type_item
     (type_identifier)
-    (primitive_type))
+    (type_identifier))
   (function_item
     (identifier)
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (binary_expression
         (identifier)
@@ -575,7 +575,7 @@ mod trait_bound_names {
               (generic_function
                 (identifier)
                 (type_arguments
-                  (primitive_type)))
+                  (type_identifier)))
               (arguments
                 (integer_literal))))
           (let_declaration
@@ -584,7 +584,7 @@ mod trait_bound_names {
               (generic_function
                 (identifier)
                 (type_arguments
-                  (primitive_type)))
+                  (type_identifier)))
               (arguments
                 (integer_literal))))
           (let_declaration
@@ -630,7 +630,7 @@ mod trait_bound_names {
         (field_declaration_list
           (field_declaration
             (field_identifier)
-            (primitive_type))))
+            (type_identifier))))
       (impl_item
         (type_parameters
           (type_parameter
@@ -642,7 +642,7 @@ mod trait_bound_names {
         (declaration_list
           (const_item
             (identifier)
-            (primitive_type)
+            (type_identifier)
             (integer_literal))))
       (function_item
         (identifier)
@@ -653,7 +653,7 @@ mod trait_bound_names {
             (generic_type
               (type_identifier)
               (type_arguments
-                (primitive_type)))
+                (type_identifier)))
             (call_expression
               (identifier)
               (arguments
@@ -680,7 +680,7 @@ mod trait_bound_names {
                 (generic_type
                   (type_identifier)
                   (type_arguments
-                    (primitive_type)))
+                    (type_identifier)))
                 (identifier))))))))
   (mod_item
     (identifier)
@@ -736,10 +736,10 @@ mod trait_bound_names {
                 (type_arguments
                   (type_binding
                     (type_identifier)
-                    (primitive_type))
+                    (type_identifier))
                   (type_binding
                     (type_identifier)
-                    (primitive_type)))))))
+                    (type_identifier)))))))
         (block))))
   (mod_item
     (identifier)
@@ -765,16 +765,16 @@ mod trait_bound_names {
               (function_type
                 (type_identifier)
                 (parameters
-                  (primitive_type))
-                (primitive_type))))
+                  (type_identifier))
+                (type_identifier))))
           (type_parameter
             (type_identifier)
             (trait_bounds
               (function_type
                 (type_identifier)
                 (parameters
-                  (primitive_type))
-                (primitive_type)))))
+                  (type_identifier))
+                (type_identifier)))))
         (parameters
           (parameter
             (identifier)
@@ -783,7 +783,7 @@ mod trait_bound_names {
             (mutable_specifier)
             (identifier)
             (type_identifier)))
-        (primitive_type)
+        (type_identifier)
         (block
           (call_expression
             (identifier)
@@ -813,7 +813,7 @@ mod trait_bound_names {
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type)))
+            (type_identifier)))
         (declaration_list))
       (impl_item
         (type_parameters
@@ -824,14 +824,14 @@ mod trait_bound_names {
         (generic_type
           (type_identifier)
           (type_arguments
-            (primitive_type)))
+            (type_identifier)))
         (declaration_list
           (function_item
             (identifier)
             (parameters
               (self_parameter
                 (self)))
-            (primitive_type)
+            (type_identifier)
             (block
               (call_expression
                 (field_expression
@@ -849,13 +849,13 @@ mod trait_bound_names {
       (trait_item
         (type_identifier)
         (trait_bounds
-          (primitive_type))
+          (type_identifier))
         (declaration_list))
       (trait_alias
         (type_identifier)
         (trait_alias_bounds
-          (primitive_type)
-          (primitive_type)))
+          (type_identifier)
+          (type_identifier)))
       (struct_item
         (type_identifier))
       (impl_item
@@ -873,19 +873,19 @@ mod trait_bound_names {
             (reference_type
               (dynamic_type
                 (tuple_type
-                  (primitive_type)))))
+                  (type_identifier)))))
           (parameter
             (reference_type
               (dynamic_type
                 (tuple_type
-                  (primitive_type))))))
+                  (type_identifier))))))
         (block))
       (function_item
         (identifier)
         (parameters)
         (abstract_type
           (tuple_type
-            (primitive_type)))
+            (type_identifier)))
         (block
           (identifier)))
       (function_item
@@ -893,7 +893,7 @@ mod trait_bound_names {
         (parameters)
         (abstract_type
           (tuple_type
-            (primitive_type)))
+            (type_identifier)))
         (block
           (identifier)))
       (function_item
@@ -902,7 +902,7 @@ mod trait_bound_names {
         (bounded_type
           (abstract_type
             (type_identifier))
-          (primitive_type))
+          (type_identifier))
         (block
           (identifier)))
       (mod_item
@@ -949,7 +949,7 @@ mod trait_bound_names {
             (bounded_type
               (dynamic_type
                 (type_identifier))
-              (primitive_type)))
+              (type_identifier)))
           (type_item
             (type_identifier)
             (generic_type
@@ -958,7 +958,7 @@ mod trait_bound_names {
                 (bounded_type
                   (dynamic_type
                     (type_identifier))
-                  (primitive_type)))))))
+                  (type_identifier)))))))
       (mod_item
         (identifier)
         (declaration_list
@@ -986,7 +986,7 @@ mod trait_bound_names {
               (bracketed_type
                 (qualified_type
                   (type_identifier)
-                  (primitive_type)))
+                  (type_identifier)))
               (type_identifier)))
           (function_item
             (identifier)
@@ -998,7 +998,7 @@ mod trait_bound_names {
                     (bracketed_type
                       (qualified_type
                         (type_identifier)
-                        (primitive_type)))
+                        (type_identifier)))
                     (identifier))
                   (arguments)))))))
       (function_item
@@ -1007,7 +1007,7 @@ mod trait_bound_names {
           (type_parameter
             (type_identifier)
             (trait_bounds
-              (primitive_type))))
+              (type_identifier))))
         (parameters)
         (block))
       (function_item
@@ -1020,7 +1020,7 @@ mod trait_bound_names {
           (where_predicate
             (type_identifier)
             (trait_bounds
-              (primitive_type))))
+              (type_identifier))))
         (block))
       (function_item
         (identifier)
@@ -1029,7 +1029,7 @@ mod trait_bound_names {
             (type_identifier)
             (trait_bounds
               (tuple_type
-                (primitive_type)))))
+                (type_identifier)))))
         (parameters)
         (block))
       (mod_item
@@ -1078,7 +1078,7 @@ mod trait_bound_names {
                 (type_identifier)
                 (trait_bounds
                   (removed_trait_bound
-                    (primitive_type)))))
+                    (type_identifier)))))
             (parameters)
             (block)))))))
 
@@ -1101,13 +1101,13 @@ fn arithmetic(x: i32, y: i32) -> i32 { x as ((i32)) + y }
   (type_item
     (type_identifier)
     (bounded_type
-      (primitive_type)
+      (type_identifier)
       (type_identifier)))
   (type_item
     (type_identifier)
     (bounded_type
       (tuple_type
-        (primitive_type))
+        (type_identifier))
       (type_identifier)))
   (type_item
     (type_identifier)
@@ -1120,25 +1120,25 @@ fn arithmetic(x: i32, y: i32) -> i32 { x as ((i32)) + y }
         (identifier))
       (tuple_type
         (bounded_type
-          (primitive_type)
+          (type_identifier)
           (type_identifier)))))
   (function_item
     (identifier)
     (parameters
       (parameter
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (binary_expression
         (type_cast_expression
           (identifier)
           (tuple_type
             (tuple_type
-              (primitive_type))))
+              (type_identifier))))
         (identifier)))))
 
 ================================================================================
@@ -1159,14 +1159,14 @@ fn conditions(f16: bool, u8: bool, f128: [u8; 1], x: ()) {
     parameters: (parameters
       (parameter
         pattern: (identifier)
-        type: (primitive_type))
+        type: (type_identifier))
       (parameter
         pattern: (identifier)
-        type: (primitive_type))
+        type: (type_identifier))
       (parameter
         pattern: (identifier)
         type: (array_type
-          element: (primitive_type)
+          element: (type_identifier)
           length: (integer_literal)))
       (parameter
         pattern: (identifier)
@@ -1248,4 +1248,4 @@ trait Trait {
             (removed_trait_bound
               (type_identifier))
             (type_identifier))
-          type: (primitive_type))))))
+          type: (type_identifier))))))

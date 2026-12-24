@@ -16,7 +16,7 @@ struct Record where i32: Copy { value: i32 }
     name: (type_identifier)
     (where_clause
       (where_predicate
-        left: (primitive_type)
+        left: (type_identifier)
         bounds: (trait_bounds
           (type_identifier)))))
   (struct_item
@@ -25,11 +25,11 @@ struct Record where i32: Copy { value: i32 }
     type_parameters: (type_parameters
       (const_parameter
         name: (identifier)
-        type: (primitive_type)))
+        type: (type_identifier)))
     (where_clause
       (where_predicate
         left: (array_type
-          element: (primitive_type)
+          element: (type_identifier)
           length: (identifier))
         bounds: (trait_bounds
           (type_identifier)))))
@@ -41,20 +41,20 @@ struct Record where i32: Copy { value: i32 }
   (struct_item
     name: (type_identifier)
     body: (ordered_field_declaration_list
-      type: (primitive_type))
+      type: (type_identifier))
     (where_clause
       (where_predicate
-        left: (primitive_type)
+        left: (type_identifier)
         bounds: (trait_bounds
           (type_identifier)))))
   (struct_item
     name: (type_identifier)
     (where_clause
       (where_predicate
-        left: (primitive_type)
+        left: (type_identifier)
         bounds: (trait_bounds
           (type_identifier))))
     body: (field_declaration_list
       (field_declaration
         name: (field_identifier)
-        type: (primitive_type)))))
+        type: (type_identifier)))))
