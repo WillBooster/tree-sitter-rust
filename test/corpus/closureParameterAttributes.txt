@@ -27,7 +27,7 @@ fn main() {
                   (identifier))))
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (integer_literal)))
       (let_declaration
         (identifier)
@@ -54,8 +54,8 @@ fn main() {
                 (identifier)
                 (identifier))
               (tuple_type
-                (primitive_type)
-                (primitive_type))))
+                (type_identifier)
+                (type_identifier))))
           (binary_expression
             (identifier)
             (identifier))))
@@ -76,7 +76,7 @@ fn main() {
             (parameter
               (mutable_specifier)
               (identifier)
-              (primitive_type))
+              (type_identifier))
             (attribute_item
               (attribute
                 (identifier)
@@ -84,5 +84,5 @@ fn main() {
                   (identifier))))
             (parameter
               (identifier)
-              (primitive_type)))
+              (type_identifier)))
           (identifier))))))

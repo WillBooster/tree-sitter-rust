@@ -53,7 +53,7 @@ type GenMacro = gen!();
     (generic_type
       (identifier)
       (type_arguments
-        (primitive_type))))
+        (type_identifier))))
   (type_item
     (type_identifier)
     (macro_invocation
@@ -129,11 +129,11 @@ type Callable = raw(u8) -> u8;
       (type_arguments
         (type_binding
           (type_identifier)
-          (primitive_type)))))
+          (type_identifier)))))
   (type_item
     (type_identifier)
     (function_type
       (type_identifier)
       (parameters
-        (primitive_type))
-      (primitive_type))))
+        (type_identifier))
+      (type_identifier))))

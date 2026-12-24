@@ -266,11 +266,11 @@ swallow!(1e3efoo 1e3Efoo 1.0e3efoo 1.0E3Efoo 0x1efoo 0_unit 0_foo 00bfoo 1e3_类
           name: (metavariable)
           type: (fragment_specifier)))
       right: (token_tree
-        (primitive_type)
+        (identifier)
         (identifier)
         (token_tree
           (metavariable))
-        (primitive_type)
+        (identifier)
         (metavariable))))
   (macro_definition
     name: (identifier)

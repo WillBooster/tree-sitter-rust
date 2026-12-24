@@ -176,7 +176,7 @@ fn main() {
         (identifier)
         (parameters
           (parameter
-            (primitive_type)))
+            (type_identifier)))
         (block))
       (function_item
         (identifier)
@@ -187,7 +187,7 @@ fn main() {
               (generic_function
                 (identifier)
                 (type_arguments
-                  (primitive_type)))
+                  (type_identifier)))
               (arguments)))
           (let_declaration
             (identifier)
@@ -195,7 +195,7 @@ fn main() {
               (generic_function
                 (identifier)
                 (type_arguments
-                  (primitive_type)))
+                  (type_identifier)))
               (arguments)))
           (expression_statement
             (call_expression
@@ -205,7 +205,7 @@ fn main() {
                   (generic_function
                     (identifier)
                     (type_arguments
-                      (primitive_type)))
+                      (type_identifier)))
                   (arguments)))))
           (expression_statement
             (call_expression
@@ -214,7 +214,7 @@ fn main() {
                   (self)
                   (identifier))
                 (type_arguments
-                  (primitive_type)))
+                  (type_identifier)))
               (arguments)))
           (let_declaration
             (identifier)
@@ -223,14 +223,14 @@ fn main() {
                 (self)
                 (identifier))
               (type_arguments
-                (primitive_type))))))))
+                (type_identifier))))))))
   (mod_item
     (identifier)
     (declaration_list
       (struct_item
         (type_identifier)
         (ordered_field_declaration_list
-          (primitive_type)))
+          (type_identifier)))
       (function_item
         (identifier)
         (parameters
@@ -326,7 +326,7 @@ fn main() {
                     (identifier))
                   (identifier))
                 (type_arguments
-                  (primitive_type)))
+                  (type_identifier)))
               (arguments)))
           (let_declaration
             (generic_function
@@ -336,7 +336,7 @@ fn main() {
                   (identifier))
                 (identifier))
               (type_arguments
-                (primitive_type))))))))
+                (type_identifier))))))))
   (mod_item
     (identifier)
     (declaration_list
@@ -370,7 +370,7 @@ fn main() {
       (let_declaration
         (mutable_specifier)
         (identifier)
-        (primitive_type)
+        (type_identifier)
         (integer_literal))
       (expression_statement
         (identifier))

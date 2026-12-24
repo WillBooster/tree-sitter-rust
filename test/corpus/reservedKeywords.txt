@@ -14,8 +14,8 @@ fn after() {}
   (struct_item name: (type_identifier))
   (impl_item type: (type_identifier) body: (declaration_list
     (function_item name: (identifier) parameters: (parameters
-      (parameter pattern: (identifier) type: (reference_type (lifetime (identifier)) type: (primitive_type))))
-      return_type: (reference_type (lifetime (identifier)) type: (primitive_type))
+      (parameter pattern: (identifier) type: (reference_type (lifetime (identifier)) type: (type_identifier))))
+      return_type: (reference_type (lifetime (identifier)) type: (type_identifier))
       body: (block (identifier)))
     (function_item name: (identifier) parameters: (parameters) return_type: (type_identifier)
       body: (block (struct_expression name: (type_identifier) body: (field_initializer_list))))))

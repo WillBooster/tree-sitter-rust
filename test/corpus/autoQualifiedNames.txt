@@ -42,25 +42,25 @@ fn record_union() -> records::union { records::union { value: 1 } }
         name: (type_identifier)
         body: (ordered_field_declaration_list
           (visibility_modifier)
-          type: (primitive_type)))
+          type: (type_identifier)))
       (struct_item
         (visibility_modifier)
         name: (type_identifier)
         body: (ordered_field_declaration_list
           (visibility_modifier)
-          type: (primitive_type)))
+          type: (type_identifier)))
       (struct_item
         (visibility_modifier)
         name: (type_identifier)
         body: (ordered_field_declaration_list
           (visibility_modifier)
-          type: (primitive_type)))
+          type: (type_identifier)))
       (struct_item
         (visibility_modifier)
         name: (type_identifier)
         body: (ordered_field_declaration_list
           (visibility_modifier)
-          type: (primitive_type)))))
+          type: (type_identifier)))))
   (function_item
     name: (identifier)
     parameters: (parameters
@@ -171,7 +171,7 @@ fn record_union() -> records::union { records::union { value: 1 } }
           (field_declaration
             (visibility_modifier)
             name: (field_identifier)
-            type: (primitive_type))))
+            type: (type_identifier))))
       (struct_item
         (visibility_modifier)
         name: (type_identifier)
@@ -179,7 +179,7 @@ fn record_union() -> records::union { records::union { value: 1 } }
           (field_declaration
             (visibility_modifier)
             name: (field_identifier)
-            type: (primitive_type))))
+            type: (type_identifier))))
       (struct_item
         (visibility_modifier)
         name: (type_identifier)
@@ -187,7 +187,7 @@ fn record_union() -> records::union { records::union { value: 1 } }
           (field_declaration
             (visibility_modifier)
             name: (field_identifier)
-            type: (primitive_type))))
+            type: (type_identifier))))
       (struct_item
         (visibility_modifier)
         name: (type_identifier)
@@ -195,7 +195,7 @@ fn record_union() -> records::union { records::union { value: 1 } }
           (field_declaration
             (visibility_modifier)
             name: (field_identifier)
-            type: (primitive_type))))))
+            type: (type_identifier))))))
   (function_item
     name: (identifier)
     parameters: (parameters)

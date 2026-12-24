@@ -79,7 +79,7 @@ fn parameter(Pair { 0: first, 1: second }: Pair) {}
           (generic_type
             (type_identifier)
             (type_arguments
-              (primitive_type)))
+              (type_identifier)))
           (field_pattern
             (integer_literal)
             (identifier))

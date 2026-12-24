@@ -132,7 +132,7 @@ match y {
                 (generic_type
                   (type_identifier)
                   (type_arguments
-                    (primitive_type)))
+                    (type_identifier)))
                 (identifier))))
           (macro_invocation
             (identifier)
@@ -437,7 +437,7 @@ if let x!() | y!() = () {}
               (integer_literal)
               (integer_literal))
             (integer_literal)))
-        type: (primitive_type)))
+        type: (type_identifier)))
     body: (block))
   (expression_statement
     (if_expression
@@ -479,11 +479,11 @@ fn foo(x: i32) {
     parameters: (parameters
       (parameter
         pattern: (identifier)
-        type: (primitive_type)))
+        type: (type_identifier)))
     body: (block
       (const_item
         name: (identifier)
-        type: (primitive_type)
+        type: (type_identifier)
         value: (call_expression
           function: (field_expression
             value: (integer_literal)
@@ -510,7 +510,7 @@ fn foo(x: i32) {
     parameters: (parameters
       (parameter
         pattern: (identifier)
-        type: (primitive_type)))
+        type: (type_identifier)))
     body: (block
       (expression_statement
         (match_expression
@@ -612,7 +612,7 @@ fn main() {
               (identifier)
               (type_identifier))
             (type_arguments
-              (primitive_type)))
+              (type_identifier)))
           (field_pattern
             (attribute_item
               (attribute
@@ -633,8 +633,8 @@ fn main() {
             (identifier)
             (type_identifier))
           (type_arguments
-            (primitive_type)))))
-    (primitive_type)
+            (type_identifier)))))
+    (type_identifier)
     (block
       (identifier)))
   (function_item
@@ -661,7 +661,7 @@ fn main() {
               (identifier)
               (type_identifier))
             (type_arguments
-              (primitive_type)))
+              (type_identifier)))
           (field_pattern
             (attribute_item
               (attribute
@@ -714,7 +714,7 @@ fn nested(value: Box<Box<(i32, i32)>>) {
             (generic_type
               (type_identifier)
               (type_arguments
-                (primitive_type)))))))
+                (type_identifier)))))))
     (block
       (expression_statement
         (match_expression
@@ -744,8 +744,8 @@ fn nested(value: Box<Box<(i32, i32)>>) {
               (type_identifier)
               (type_arguments
                 (tuple_type
-                  (primitive_type)
-                  (primitive_type))))))))
+                  (type_identifier)
+                  (type_identifier))))))))
     (block
       (let_declaration
         (box_pattern

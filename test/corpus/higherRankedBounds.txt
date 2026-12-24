@@ -79,8 +79,8 @@ type Callable = dyn Send + for<'a> Fn(&'a str) -> bool;
           (reference_type
             (lifetime
               (identifier))
-            (primitive_type)))
-        (primitive_type)))))
+            (type_identifier)))
+        (type_identifier)))))
 
 ==================
 Attributes on function type binders
@@ -119,8 +119,8 @@ type Callback = for<#[allow(unused)] 'a, #[cfg(all())] #[allow(unused)] 'b,> fn(
         (reference_type
           (lifetime
             (identifier))
-          (primitive_type))
+          (type_identifier))
         (reference_type
           (lifetime
             (identifier))
-          (primitive_type))))))
+          (type_identifier))))))

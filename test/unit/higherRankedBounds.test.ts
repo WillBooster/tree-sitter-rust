@@ -49,7 +49,7 @@ test.each(['dyn Send', 'impl Send', 'Send'])('preserves the function binder afte
       'for_lifetimes',
       'type_identifier',
       'parameters',
-      'primitive_type',
+      'type_identifier',
     ]);
     expect(functionType.namedChildren[0]?.text).toBe("for<'a>");
   } finally {

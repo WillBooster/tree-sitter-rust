@@ -26,9 +26,9 @@ fn callback() -> impl Fn(u8) -> (u8) + Send { |value| value }
             trait: (function_type
               trait: (type_identifier)
               parameters: (parameters
-                (primitive_type))
+                (type_identifier))
               return_type: (tuple_type
-                (primitive_type))))
+                (type_identifier))))
           (type_identifier)))))
   (type_item
     name: (type_identifier)
@@ -41,10 +41,10 @@ fn callback() -> impl Fn(u8) -> (u8) + Send { |value| value }
               trait: (function_type
                 trait: (type_identifier)
                 parameters: (parameters
-                  (primitive_type))
+                  (type_identifier))
                 return_type: (tuple_type
                   (tuple_type
-                    (primitive_type)))))
+                    (type_identifier)))))
             (type_identifier))
           (type_identifier)))))
   (function_item
@@ -55,9 +55,9 @@ fn callback() -> impl Fn(u8) -> (u8) + Send { |value| value }
         trait: (function_type
           trait: (type_identifier)
           parameters: (parameters
-            (primitive_type))
+            (type_identifier))
           return_type: (tuple_type
-            (primitive_type))))
+            (type_identifier))))
       (type_identifier))
     body: (block
       (closure_expression

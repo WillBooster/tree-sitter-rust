@@ -17,7 +17,7 @@ const A: &[&str] = &[
     type: (reference_type
       type: (array_type
         element: (reference_type
-          type: (primitive_type))))
+          type: (type_identifier))))
     value: (reference_expression
       value: (array_expression
         (ERROR)

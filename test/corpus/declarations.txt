@@ -103,11 +103,11 @@ fn foo(bar: impl for<'a> Baz<Quux<'a>>) {}
     parameters: (parameters
       (parameter
         pattern: (identifier)
-        type: (primitive_type))
+        type: (type_identifier))
       (parameter
         pattern: (identifier)
-        type: (primitive_type)))
-    return_type: (primitive_type)
+        type: (type_identifier)))
+    return_type: (type_identifier)
     body: (block
       (expression_statement
         (return_expression
@@ -120,7 +120,7 @@ fn foo(bar: impl for<'a> Baz<Quux<'a>>) {}
       (parameter
         pattern: (identifier)
         type: (reference_type
-          type: (primitive_type))))
+          type: (type_identifier))))
     body: (block
       (expression_statement
         (macro_invocation
@@ -133,7 +133,7 @@ fn foo(bar: impl for<'a> Baz<Quux<'a>>) {}
     name: (identifier)
     parameters: (parameters)
     return_type: (array_type
-      element: (primitive_type)
+      element: (type_identifier)
       length: (integer_literal))
     body: (block
       (expression_statement
@@ -145,8 +145,8 @@ fn foo(bar: impl for<'a> Baz<Quux<'a>>) {}
     name: (identifier)
     parameters: (parameters)
     return_type: (tuple_type
-      (primitive_type)
-      (primitive_type))
+      (type_identifier)
+      (type_identifier))
     body: (block
       (expression_statement
         (return_expression
@@ -183,13 +183,13 @@ fn foo(bar: impl for<'a> Baz<Quux<'a>>) {}
           (identifier)))
       (parameter
         pattern: (identifier)
-        type: (primitive_type))
+        type: (type_identifier))
       (attribute_item
         (attribute
           (identifier)))
       (parameter
         pattern: (identifier)
-        type: (primitive_type)))
+        type: (type_identifier)))
     body: (block))
   (function_item
     name: (identifier)
@@ -263,7 +263,7 @@ fn triples(a: impl B) -> impl Iterator<Item=(usize)> {
           (type_binding
             (type_identifier)
             (tuple_type
-              (primitive_type))))))
+              (type_identifier))))))
     (block)))
 
 ================================================================================
@@ -316,7 +316,7 @@ fn capture<T>(&self) -> impl Iterator<Item = usize> + use<'_, T> {
           (type_arguments
             (type_binding
               (type_identifier)
-              (primitive_type)))))
+              (type_identifier)))))
       (use_bounds
         (lifetime
           (identifier))
@@ -345,7 +345,7 @@ fn capture(&self) -> impl Iterator<Item = usize> + use<> {
           (type_arguments
             (type_binding
               (type_identifier)
-              (primitive_type)))))
+              (type_identifier)))))
       (use_bounds))
     (block)))
 
@@ -413,11 +413,11 @@ pub unsafe extern "C" fn c_variadic_no_use(fmt: *const i8, mut ap: ...) -> i32 {
       (parameter
         (identifier)
         (pointer_type
-          (primitive_type)))
+          (type_identifier)))
       (variadic_parameter
         (mutable_specifier)
         (identifier)))
-    (primitive_type)
+    (type_identifier)
     (block
       (line_comment)
       (call_expression
@@ -552,10 +552,10 @@ let u32: str = "";
     (integer_literal))
   (let_declaration
     (identifier)
-    (primitive_type))
+    (type_identifier))
   (let_declaration
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal))
   (let_declaration
     (mutable_specifier)
@@ -563,15 +563,15 @@ let u32: str = "";
     (integer_literal))
   (let_declaration
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (boolean_literal))
   (let_declaration
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (boolean_literal))
   (let_declaration
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (string_literal)))
 
 ================================================================================
@@ -714,30 +714,30 @@ struct Empty(pub ());
       (field_declaration
         (visibility_modifier)
         (field_identifier)
-        (primitive_type))))
+        (type_identifier))))
   (struct_item
     (type_identifier)
     (field_declaration_list
       (field_declaration
         (field_identifier)
-        (primitive_type))
+        (type_identifier))
       (attribute_item
         (attribute
           (identifier)))
       (field_declaration
         (field_identifier)
-        (primitive_type))))
+        (type_identifier))))
   (struct_item
     (type_identifier)
     (ordered_field_declaration_list
       (visibility_modifier)
-      (primitive_type)
-      (primitive_type)
-      (primitive_type)))
+      (type_identifier)
+      (type_identifier)
+      (type_identifier)))
   (struct_item
     (type_identifier)
     (ordered_field_declaration_list
-      (primitive_type)))
+      (type_identifier)))
   (struct_item
     (type_identifier)
     (ordered_field_declaration_list
@@ -783,7 +783,7 @@ pub union in6_addr__bindgen_ty_1 {
       (field_declaration
         (field_identifier)
         (array_type
-          (primitive_type)
+          (type_identifier)
           (integer_literal))))))
 
 ================================================================================
@@ -827,7 +827,7 @@ struct E<#[attr] T> {}
     type_parameters: (type_parameters
       (const_parameter
         name: (identifier)
-        type: (primitive_type)))
+        type: (type_identifier)))
     body: (field_declaration_list))
   (struct_item
     name: (type_identifier)
@@ -899,7 +899,7 @@ pub enum Node<T: Item> {
                     (type_identifier))))))
           (field_declaration
             (field_identifier)
-            (primitive_type))))
+            (type_identifier))))
       (attribute_item
         (attribute
           (identifier)))
@@ -967,7 +967,7 @@ pub fn uninit_array<const LEN: usize>() -> [Self; LEN] {}
         type: (generic_type
           type: (type_identifier)
           type_arguments: (type_arguments
-            (primitive_type))))
+            (type_identifier))))
       (parameter
         pattern: (identifier)
         type: (type_identifier)))
@@ -978,7 +978,7 @@ pub fn uninit_array<const LEN: usize>() -> [Self; LEN] {}
     type_parameters: (type_parameters
       (const_parameter
         name: (identifier)
-        type: (primitive_type)))
+        type: (type_identifier)))
     parameters: (parameters)
     return_type: (array_type
       element: (type_identifier)
@@ -1001,7 +1001,7 @@ fn foo(mut x : u32) {
       (parameter
         (mutable_specifier)
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (block)))
 
 ================================================================================
@@ -1023,7 +1023,7 @@ fn f3((x, y): (T, U)) {}
           (identifier)
           (identifier))
         (array_type
-          (primitive_type)
+          (type_identifier)
           (integer_literal))))
     (block))
   (function_item
@@ -1086,14 +1086,14 @@ trait Foo {
 (source_file
   (const_item
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal))
   (trait_item
     (type_identifier)
     (declaration_list
       (const_item
         (identifier)
-        (primitive_type)))))
+        (type_identifier)))))
 
 ================================================================================
 Static items
@@ -1107,7 +1107,7 @@ static mut __progname: *mut ::c_char;
 (source_file
   (static_item
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal))
   (static_item
     (mutable_specifier)
@@ -1128,7 +1128,7 @@ static ref ONE: usize = 0;
 (source_file
   (static_item
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal)))
 
 ================================================================================
@@ -1144,7 +1144,7 @@ type LazyResolve = impl (FnOnce() -> Capture) + Send + Sync + UnwindSafe;
 (source_file
   (type_item
     (type_identifier)
-    (primitive_type))
+    (type_identifier))
   (type_item
     (type_identifier)
     (type_parameters
@@ -1498,7 +1498,7 @@ pub enum Error {
           (field_declaration_list
             (field_declaration
               (field_identifier)
-              (primitive_type))
+              (type_identifier))
             (field_declaration
               (field_identifier)
               (type_identifier))))))))
@@ -1577,7 +1577,7 @@ impl Machine<{State::Init}> {}
     body: (declaration_list
       (const_item
         name: (identifier)
-        type: (primitive_type)
+        type: (type_identifier)
         value: (integer_literal))
       (function_item
         name: (identifier)
@@ -1651,20 +1651,20 @@ impl ConvertTo<i64> for i32 {
     trait: (generic_type
       type: (type_identifier)
       type_arguments: (type_arguments
-        (primitive_type)))
-    type: (primitive_type)
+        (type_identifier)))
+    type: (type_identifier)
     body: (declaration_list
       (function_item
         name: (identifier)
         parameters: (parameters
           (self_parameter
             (self)))
-        return_type: (primitive_type)
+        return_type: (type_identifier)
         body: (block
           (type_cast_expression
             value: (unary_expression
               (self))
-            type: (primitive_type)))))))
+            type: (type_identifier)))))))
 
 ================================================================================
 Unsafe impls
@@ -1779,7 +1779,7 @@ impl Foo {
         (function_modifiers)
         (identifier)
         (parameters)
-        (primitive_type)
+        (type_identifier)
         (block
           (line_comment)
           (expression_statement
@@ -2130,7 +2130,7 @@ type FnObject<'b> = dyn for<'a> FnLike<&'a isize, &'a isize> + 'b;
             (reference_type
               (lifetime
                 (identifier))
-              (primitive_type))))))
+              (type_identifier))))))
     (declaration_list))
   (type_item
     (type_identifier)
@@ -2151,11 +2151,11 @@ type FnObject<'b> = dyn for<'a> FnLike<&'a isize, &'a isize> + 'b;
               (reference_type
                 (lifetime
                   (identifier))
-                (primitive_type))
+                (type_identifier))
               (reference_type
                 (lifetime
                   (identifier))
-                (primitive_type))))))
+                (type_identifier))))))
       (lifetime
         (identifier)))))
 
@@ -2227,7 +2227,7 @@ fn bar(bool: bool) {}
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (block)))
 
 ================================================================================
@@ -2286,7 +2286,7 @@ impl<A> Default for B<A> where *mut A: C + D {}
         type: (reference_type
           (mutable_specifier)
           type: (type_identifier))))
-    return_type: (primitive_type)
+    return_type: (type_identifier)
     (where_clause
       (where_predicate
         left: (type_identifier)
@@ -2296,7 +2296,7 @@ impl<A> Default for B<A> where *mut A: C + D {}
             parameters: (parameters
               (reference_type
                 type: (type_identifier)))
-            return_type: (primitive_type)))))
+            return_type: (type_identifier)))))
     body: (block
       (return_expression
         (boolean_literal))))
@@ -2442,9 +2442,9 @@ impl<A> Default for B<A> where *mut A: C + D {}
           (generic_type
             type: (type_identifier)
             type_arguments: (type_arguments
-              (primitive_type)))))
+              (type_identifier)))))
       (where_predicate
-        left: (primitive_type)
+        left: (type_identifier)
         bounds: (trait_bounds
           (generic_type
             type: (type_identifier)
@@ -2533,8 +2533,8 @@ unsafe extern "C" {
         (parameters
           (parameter
             (identifier)
-            (primitive_type)))
-        (primitive_type))
+            (type_identifier)))
+        (type_identifier))
       (function_signature_item
         (visibility_modifier)
         (function_modifiers)
@@ -2543,16 +2543,16 @@ unsafe extern "C" {
           (parameter
             (identifier)
             (pointer_type
-              (primitive_type))))
-        (primitive_type))
+              (type_identifier))))
+        (type_identifier))
       (static_item
         (identifier)
-        (primitive_type))
+        (type_identifier))
       (static_item
         (visibility_modifier)
         (mutable_specifier)
         (identifier)
-        (primitive_type)))))
+        (type_identifier)))))
 
 ================================================================================
 Safe as an identifier
@@ -2577,7 +2577,7 @@ fn f() {
 (source_file
   (const_item
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal))
   (type_item
     (type_identifier)
@@ -2663,7 +2663,7 @@ crate const X: u32 = 0;
     (visibility_modifier
       (crate))
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal)))
 
 ================================================================================
@@ -2717,7 +2717,7 @@ where
     (where_clause
       (where_predicate
         (array_type
-          (primitive_type)
+          (type_identifier)
           (integer_literal))
         (trait_bounds
           (generic_type
@@ -2745,7 +2745,7 @@ pub struct Loaf<T: Sized, const N: usize = 1>([T; N]);
           (type_identifier)))
       (const_parameter
         (identifier)
-        (primitive_type)
+        (type_identifier)
         (integer_literal)))
     (ordered_field_declaration_list
       (array_type
@@ -2789,8 +2789,8 @@ fn main() { assert_eq!(value(2), 1); S.method(3); }
       (parameter
         (mutable_specifier)
         pattern: (identifier)
-        type: (primitive_type)))
-    return_type: (primitive_type)
+        type: (type_identifier)))
+    return_type: (type_identifier)
     body: (block
       (integer_literal)))
   (struct_item
@@ -2827,7 +2827,7 @@ fn main() { assert_eq!(value(2), 1); S.method(3); }
           (parameter
             (mutable_specifier)
             pattern: (identifier)
-            type: (primitive_type)))
+            type: (type_identifier)))
         body: (block))))
   (function_item
     name: (identifier)

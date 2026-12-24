@@ -71,7 +71,7 @@ fn trailing<'a: 'static +, T: Copy +>() where T: Copy +, 'a: 'static + {}
         (type_identifier)
         (trait_bounds
           (type_identifier))
-        (primitive_type)))
+        (type_identifier)))
     (field_declaration_list
       (field_declaration
         (field_identifier)

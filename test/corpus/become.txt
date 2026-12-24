@@ -41,8 +41,8 @@ fn raw_name() { r#become(); }
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (identifier)))
   (function_item
@@ -50,8 +50,8 @@ fn raw_name() { r#become(); }
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (expression_statement
         (if_expression
@@ -74,15 +74,15 @@ fn raw_name() { r#become(); }
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (let_declaration
         (identifier)
         (function_type
           (parameters
-            (primitive_type))
-          (primitive_type))
+            (type_identifier))
+          (type_identifier))
         (identifier))
       (expression_statement
         (become_expression
@@ -95,8 +95,8 @@ fn raw_name() { r#become(); }
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (let_declaration
         (identifier)
@@ -106,8 +106,8 @@ fn raw_name() { r#become(); }
         (array_type
           (function_type
             (parameters
-              (primitive_type))
-            (primitive_type))
+              (type_identifier))
+            (type_identifier))
           (integer_literal))
         (array_expression
           (identifier)))
@@ -132,8 +132,8 @@ fn raw_name() { r#become(); }
     (parameters
       (parameter
         (identifier)
-        (primitive_type)))
-    (primitive_type)
+        (type_identifier)))
+    (type_identifier)
     (block
       (macro_invocation
         (identifier)

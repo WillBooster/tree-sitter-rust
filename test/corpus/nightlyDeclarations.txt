@@ -95,7 +95,7 @@ fn main() { assert_eq!(identity!(1), choose!(1)); }
             (reference_type
               (lifetime
                 (identifier))
-              type: (primitive_type)))))))
+              type: (type_identifier)))))))
   (trait_alias
     name: (type_identifier)
     bounds: (trait_alias_bounds
@@ -284,7 +284,7 @@ pub const RULES: &str = list_rules!(a;b);
     (visibility_modifier)
     name: (identifier)
     type: (reference_type
-      type: (primitive_type))
+      type: (type_identifier))
     value: (macro_invocation
       macro: (identifier)
       (token_tree
@@ -294,7 +294,7 @@ pub const RULES: &str = list_rules!(a;b);
     (visibility_modifier)
     name: (identifier)
     type: (reference_type
-      type: (primitive_type))
+      type: (type_identifier))
     value: (macro_invocation
       macro: (identifier)
       (token_tree

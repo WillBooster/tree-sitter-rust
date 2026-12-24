@@ -466,10 +466,6 @@
         "named": true
       },
       {
-        "type": "primitive_type",
-        "named": true
-      },
-      {
         "type": "reference_type",
         "named": true
       },
@@ -4338,10 +4334,6 @@
           "named": true
         },
         {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
           "type": "self",
           "named": true
         },
@@ -4408,10 +4400,6 @@
           "named": true
         },
         {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
           "type": "self",
           "named": true
         },
@@ -4475,10 +4463,6 @@
           "named": true
         },
         {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
           "type": "self",
           "named": true
         },
@@ -4531,10 +4515,6 @@
         },
         {
           "type": "mutable_specifier",
-          "named": true
-        },
-        {
-          "type": "primitive_type",
           "named": true
         },
         {
@@ -5495,10 +5475,6 @@
             "named": true
           },
           {
-            "type": "primitive_type",
-            "named": true
-          },
-          {
             "type": "reference_type",
             "named": true
           },
@@ -5996,10 +5972,6 @@
   {
     "type": "path",
     "named": false
-  },
-  {
-    "type": "primitive_type",
-    "named": true
   },
   {
     "type": "pub",

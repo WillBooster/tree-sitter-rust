@@ -35,7 +35,7 @@ fn main() { for value in Container.iter() { assert_eq!(value, 3); } }
     (function_modifiers)
     (identifier)
     (parameters)
-    (primitive_type)
+    (type_identifier)
     (block
       (expression_statement
         (yield_expression
@@ -47,7 +47,7 @@ fn main() { for value in Container.iter() { assert_eq!(value, 3); } }
     (function_modifiers)
     (identifier)
     (parameters)
-    (primitive_type)
+    (type_identifier)
     (block
       (expression_statement
         (yield_expression
@@ -64,7 +64,7 @@ fn main() { for value in Container.iter() { assert_eq!(value, 3); } }
         (parameters
           (self_parameter
             (self)))
-        (primitive_type)
+        (type_identifier)
         (block
           (expression_statement
             (yield_expression
@@ -140,12 +140,12 @@ mod m { static gen: u8 = 1; }
         (identifier))))
   (const_item
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal))
   (const_item
     (visibility_modifier)
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (identifier))
   (struct_item
     (type_identifier))
@@ -154,34 +154,34 @@ mod m { static gen: u8 = 1; }
     (declaration_list
       (const_item
         (identifier)
-        (primitive_type)
+        (type_identifier)
         (integer_literal))))
   (trait_item
     (type_identifier)
     (declaration_list
       (const_item
         (identifier)
-        (primitive_type))))
+        (type_identifier))))
   (function_item
     (identifier)
     (type_parameters
       (const_parameter
         (identifier)
-        (primitive_type)))
+        (type_identifier)))
     (parameters)
     (block
       (const_item
         (identifier)
-        (primitive_type)
+        (type_identifier)
         (integer_literal))))
   (static_item
     (identifier)
-    (primitive_type)
+    (type_identifier)
     (integer_literal))
   (mod_item
     (identifier)
     (declaration_list
       (static_item
         (identifier)
-        (primitive_type)
+        (type_identifier)
         (integer_literal)))))
