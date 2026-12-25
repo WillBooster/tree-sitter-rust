@@ -18,8 +18,6 @@ enum TokenType {
     LINE_DOC_CONTENT,
     RANGE_UNARY_ENDPOINT_START,
     ERROR_SENTINEL,
-    FOREIGN_DECLARATION_CONTEXT,
-    FOREIGN_DECLARATION_START,
     MACRO_METAVARIABLE_NAME,
     LITERAL_SUFFIX_START,
     FRONTMATTER_START,
@@ -362,14 +360,8 @@ static inline bool scan_block_comment_content(TSLexer *lexer, int32_t first) {
 }
 
 static bool scan_macro_metavariable_name(Scanner *scanner, TSLexer *lexer, bool raw_string_valid);
-static bool scan_foreign_declaration_start(TSLexer *lexer);
-static bool skip_pub_visibility(TSLexer *lexer);
-static bool foreign_restricted_visibility(TSLexer *lexer);
-static bool foreign_in_path(TSLexer *lexer);
-static bool foreign_path_sep(TSLexer *lexer);
-static bool foreign_identifier(TSLexer *lexer);
-static bool foreign_word(TSLexer *lexer, const char *word);
-static inline bool foreign_identifier_continue(int32_t c);
+static bool scan_word(TSLexer *lexer, const char *word);
+static inline bool identifier_continue(int32_t c);
 static bool skip_trivia(TSLexer *lexer);
 static bool scan_trivia(TSLexer *lexer, bool stop_at_outer_doc);
 static bool skip_trivia_comment(TSLexer *lexer, bool stop_at_outer_doc);
@@ -438,9 +430,6 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
     if (lexer->lookahead == '/') return scan_comment_start(scanner, lexer, valid_symbols, break_boundary);
     if (break_boundary && mark_break_before_brace(lexer, break_boundary)) return true;
-    if (valid_symbols[FOREIGN_DECLARATION_CONTEXT] && valid_symbols[FOREIGN_DECLARATION_START]) {
-        return scan_foreign_declaration_start(lexer);
-    }
 
     if (valid_symbols[MACRO_METAVARIABLE_NAME] && ascii_identifier_start(lexer->lookahead)) {
         return scan_macro_metavariable_name(scanner, lexer, valid_symbols[RAW_STRING_LITERAL_START]);
@@ -494,7 +483,7 @@ static bool scan_trailing_type_bound_plus(TSLexer *lexer) {
             advance(lexer);
             return lexer->lookahead != ':';
         case 'w':
-            return foreign_word(lexer, "where");
+            return scan_word(lexer, "where");
         default:
             return at_eof(lexer);
     }
@@ -536,80 +525,15 @@ static inline bool scan_range_unary_endpoint_start(TSLexer *lexer) {
     return true;
 }
 
-static bool scan_foreign_declaration_start(TSLexer *lexer) {
-    lexer->mark_end(lexer);
-    if (lexer->lookahead == 'p' && !skip_pub_visibility(lexer)) return false;
-    if (lexer->lookahead == 'c' && (!foreign_word(lexer, "crate") || !skip_trivia(lexer))) return false;
-    bool safe = lexer->lookahead == 's';
-    if (!foreign_word(lexer, safe ? "safe" : "unsafe") || !skip_trivia(lexer)) return false;
-    bool function = lexer->lookahead == 'f';
-    if (function && !safe) return false;
-    if (!foreign_word(lexer, function ? "fn" : "static")) return false;
-    lexer->result_symbol = FOREIGN_DECLARATION_START;
-    return true;
-}
-
-static bool skip_pub_visibility(TSLexer *lexer) {
-    if (!foreign_word(lexer, "pub") || !skip_trivia(lexer)) return false;
-    if (lexer->lookahead != '(') return true;
-    advance(lexer);
-    if (!foreign_restricted_visibility(lexer) || lexer->lookahead != ')') return false;
-    advance(lexer);
-    return skip_trivia(lexer);
-}
-
-static bool foreign_restricted_visibility(TSLexer *lexer) {
-    if (!skip_trivia(lexer)) return false;
-    if (lexer->lookahead == 'i') return foreign_in_path(lexer);
-    if (lexer->lookahead == 'c') return foreign_word(lexer, "crate") && skip_trivia(lexer);
-    if (lexer->lookahead != 's') return false;
-    advance(lexer);
-    return foreign_word(lexer, lexer->lookahead == 'e' ? "elf" : "uper") && skip_trivia(lexer);
-}
-
-static bool foreign_in_path(TSLexer *lexer) {
-    if (!foreign_word(lexer, "in") || !skip_trivia(lexer)) return false;
-    if (lexer->lookahead == ':' && !foreign_path_sep(lexer)) return false;
-    for (;;) {
-        if (!foreign_identifier(lexer) || !skip_trivia(lexer)) return false;
-        if (lexer->lookahead != ':') return true;
-        if (!foreign_path_sep(lexer)) return false;
-    }
-}
-
-static bool foreign_path_sep(TSLexer *lexer) {
-    advance(lexer);
-    if (lexer->lookahead != ':') return false;
-    advance(lexer);
-    return skip_trivia(lexer);
-}
-
-static bool foreign_identifier(TSLexer *lexer) {
-    if (lexer->lookahead == '$') advance(lexer);
-    bool started = false;
-    if (lexer->lookahead == 'r') {
-        advance(lexer);
-        started = true;
-        if (lexer->lookahead == '#') { advance(lexer); started = false; }
-    }
-    if (!started) {
-        int32_t c = lexer->lookahead;
-        if (!ascii_identifier_start(c) && !(c >= 0x80 && !rust_whitespace(c))) return false;
-        advance(lexer);
-    }
-    while (foreign_identifier_continue(lexer->lookahead)) advance(lexer);
-    return true;
-}
-
-static bool foreign_word(TSLexer *lexer, const char *word) {
+static bool scan_word(TSLexer *lexer, const char *word) {
     for (; *word; word++) {
         if (lexer->lookahead != *word) return false;
         advance(lexer);
     }
-    return !foreign_identifier_continue(lexer->lookahead);
+    return !identifier_continue(lexer->lookahead);
 }
 
-static inline bool foreign_identifier_continue(int32_t c) {
+static inline bool identifier_continue(int32_t c) {
     return ascii_identifier_start(c) || is_ascii_digit(c) || (c >= 0x80 && !rust_whitespace(c));
 }
 

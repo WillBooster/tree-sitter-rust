@@ -306,24 +306,6 @@
         {
           "type": "SYMBOL",
           "name": "static_item"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_safe_function_signature_item"
-          },
-          "named": true,
-          "value": "function_signature_item"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_qualified_static_item"
-          },
-          "named": true,
-          "value": "static_item"
         }
       ]
     },
@@ -450,24 +432,6 @@
         {
           "type": "SYMBOL",
           "name": "static_item"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_safe_function_signature_item"
-          },
-          "named": true,
-          "value": "function_signature_item"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_qualified_static_item"
-          },
-          "named": true,
-          "value": "static_item"
         }
       ]
     },
@@ -2333,39 +2297,13 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_foreign_declaration_context"
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_foreign_declaration_statement"
-                    },
-                    "named": true,
-                    "value": "_declaration_statement"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_item_macro"
-                  }
-                ]
-              }
-            ]
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_foreign_declaration_statement"
+            },
+            "named": true,
+            "value": "_declaration_statement"
           }
         },
         {
@@ -2387,7 +2325,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_attributable_declaration"
+          "name": "_foreign_item"
         },
         {
           "type": "ALIAS",
@@ -2408,34 +2346,53 @@
           "name": "_outer_attributes"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_foreign_declaration_context"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "FIELD",
           "name": "declaration",
           "content": {
             "type": "SYMBOL",
-            "name": "_attributable_declaration"
+            "name": "_foreign_item"
           }
         }
       ]
     },
-    "_safe_function_signature_item": {
-      "type": "SEQ",
+    "_foreign_item": {
+      "type": "CHOICE",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_foreign_declaration_start"
+          "name": "macro_invocation"
         },
+        {
+          "type": "SYMBOL",
+          "name": "associated_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_item"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_foreign_function"
+          },
+          "named": true,
+          "value": "function_signature_item"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_foreign_static"
+          },
+          "named": true,
+          "value": "static_item"
+        }
+      ]
+    },
+    "_foreign_function": {
+      "type": "SEQ",
+      "members": [
         {
           "type": "CHOICE",
           "members": [
@@ -2449,13 +2406,21 @@
           ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_safe_modifier"
-          },
-          "named": true,
-          "value": "function_modifiers"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_foreign_function_modifiers"
+              },
+              "named": true,
+              "value": "function_modifiers"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -2463,17 +2428,29 @@
         }
       ]
     },
-    "_safe_modifier": {
-      "type": "STRING",
-      "value": "safe"
+    "_foreign_function_modifiers": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "async"
+          },
+          {
+            "type": "STRING",
+            "value": "safe"
+          },
+          {
+            "type": "STRING",
+            "value": "unsafe"
+          }
+        ]
+      }
     },
-    "_qualified_static_item": {
+    "_foreign_static": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_foreign_declaration_start"
-        },
         {
           "type": "CHOICE",
           "members": [
@@ -2490,12 +2467,20 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": "safe"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "safe"
+                },
+                {
+                  "type": "STRING",
+                  "value": "unsafe"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "unsafe"
+              "type": "BLANK"
             }
           ]
         },
@@ -13133,14 +13118,6 @@
     {
       "type": "SYMBOL",
       "name": "_error_sentinel"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_foreign_declaration_context"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_foreign_declaration_start"
     },
     {
       "type": "SYMBOL",
