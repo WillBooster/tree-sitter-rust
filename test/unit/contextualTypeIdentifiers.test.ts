@@ -59,7 +59,7 @@ test.each(contextualNames)('preserves %s in bounds and trait type positions', (n
   }
 });
 
-test('keeps existing contextual generic type names as identifier nodes', () => {
+test('names contextual generic types with type identifiers', () => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const name of contextualNames) {
@@ -71,8 +71,8 @@ test('keeps existing contextual generic type names as identifier nodes', () => {
             .descendantsOfType('generic_type')
             .map((node) => [node.childForFieldName('type')?.type, node.childForFieldName('type')?.text])
         ).toEqual([
-          ['identifier', name],
-          ['identifier', name],
+          ['type_identifier', name],
+          ['type_identifier', name],
         ]);
       } finally {
         tree.delete();

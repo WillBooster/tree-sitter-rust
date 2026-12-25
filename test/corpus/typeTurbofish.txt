@@ -191,3 +191,108 @@ fn take(E::<A>::V: T) {}
           (identifier))
         (type_identifier)))
     (block)))
+
+================================================================================
+Turbofish paths in struct patterns and bounds
+================================================================================
+
+fn main() {
+    let E::<A>::V { x } = v;
+}
+fn take<T: E::<A>::V>() where E::<A>::V: Clone {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (struct_pattern
+          (scoped_type_identifier
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))
+            (type_identifier))
+          (field_pattern
+            (shorthand_field_identifier)))
+        (identifier))))
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (scoped_type_identifier
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))
+            (type_identifier)))))
+    (parameters)
+    (where_clause
+      (where_predicate
+        (scoped_type_identifier
+          (generic_type
+            (type_identifier)
+            (type_arguments
+              (type_identifier)))
+          (type_identifier))
+        (trait_bounds
+          (type_identifier))))
+    (block)))
+
+================================================================================
+Turbofish values before a block
+================================================================================
+
+fn main() {
+    match None::<A> { _ => {} }
+    if x == a::B::<A> { y(); }
+    let _ = S::<A> { y: 1 };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (match_expression
+          (generic_function
+            (identifier)
+            (type_arguments
+              (type_identifier)))
+          (match_block
+            (match_arm
+              (match_pattern)
+              (block)))))
+      (expression_statement
+        (if_expression
+          (binary_expression
+            (identifier)
+            (generic_function
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (type_arguments
+                (type_identifier))))
+          (block
+            (expression_statement
+              (call_expression
+                (identifier)
+                (arguments))))))
+      (let_declaration
+        (struct_expression
+          (generic_type_with_turbofish
+            (type_identifier)
+            (type_arguments
+              (type_identifier)))
+          (field_initializer_list
+            (field_initializer
+              (field_identifier)
+              (integer_literal))))))))
