@@ -440,6 +440,10 @@ fn f() {
     pin! { b }
     *b = 1;
     pin! { c };
+    #[cfg(a)]
+    pin! { c };
+    #[cfg(a)]
+    pin! { c }
     pin! { d }.unwrap();
     pin! { e }?;
     let g = pin! { f } + 1;
@@ -472,6 +476,27 @@ fn f() {
             (identifier))
           (integer_literal)))
       (expression_statement
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier))))
+      (expression_statement
+        (attributed_expression
+          (attribute_item
+            (attribute
+              (identifier)
+              (token_tree
+                (identifier))))
+          (macro_invocation
+            (identifier)
+            (token_tree
+              (identifier)))))
+      (attributed_declaration
+        (attribute_item
+          (attribute
+            (identifier)
+            (token_tree
+              (identifier))))
         (macro_invocation
           (identifier)
           (token_tree

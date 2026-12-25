@@ -275,7 +275,16 @@ module.exports = grammar({
     expression_statement: ($) =>
       choice(
         seq($._expression, ';'),
-        prec(2, seq(alias($._braced_macro_invocation, $.macro_invocation), ';')),
+        prec(
+          2,
+          seq(
+            choice(
+              alias($._braced_macro_invocation, $.macro_invocation),
+              alias($._attributed_braced_macro, $.attributed_expression)
+            ),
+            ';'
+          )
+        ),
         prec(1, $._expression_ending_with_block),
         prec(1, alias($._block_statement_expression, $._expression))
       ),
@@ -1188,6 +1197,9 @@ module.exports = grammar({
           alias($._braced_token_tree, $.token_tree)
         )
       ),
+
+    _attributed_braced_macro: ($) =>
+      prec(1, seq($._outer_attributes, field('value', alias($._braced_macro_invocation, $.macro_invocation)))),
 
     delim_token_tree: ($) =>
       choice($._parenthesized_token_tree, seq('[', repeat($._delim_tokens), ']'), $._braced_token_tree),
