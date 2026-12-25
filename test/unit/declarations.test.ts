@@ -26,6 +26,9 @@ test('parses qualified extern declarations without accepting their qualifiers el
   parser.setLanguage(language);
   const items = [
     'fn ordinary();',
+    'pub async fn imported() -> u8;',
+    'type Opaque;',
+    'type Shared = crate::Shared;',
     'pub /* before */ safe /* after */ fn safe_function();',
     'static ORDINARY: i32;',
     'crate /* visibility */ safe fn legacy_function();',

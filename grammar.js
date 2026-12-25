@@ -171,8 +171,6 @@ module.exports = grammar({
     sym('_line_doc_content'),
     sym('_range_unary_endpoint_start'),
     sym('_error_sentinel'),
-    sym('_foreign_declaration_context'),
-    sym('_foreign_declaration_start'),
     sym('_macro_metavariable_name'),
     sym('_literal_suffix_start'),
     sym('_frontmatter_start'),
@@ -507,55 +505,39 @@ module.exports = grammar({
     _associated_declaration_list: ($) =>
       seq('{', repeat(alias($._associated_declaration_statement, $._declaration_statement)), '}'),
 
-    // The scanner never emits `_foreign_declaration_context`: its validity enables the zero-width
-    // `_foreign_declaration_start` required by qualified extern items. Keep this context marker so `safe` remains
-    // an identifier outside extern blocks while qualified items still participate in declaration supertype queries.
     _foreign_declaration_list: ($) =>
-      seq(
-        '{',
-        repeat(
-          seq(
-            optional(sym('_foreign_declaration_context')),
-            choice(alias($._foreign_declaration_statement, $._declaration_statement), $._item_macro)
-          )
-        ),
-        '}'
-      ),
+      seq('{', repeat(alias($._foreign_declaration_statement, $._declaration_statement)), '}'),
 
     _foreign_declaration_statement: ($) =>
       choice(
         $.empty_statement,
         $.inner_attribute_item,
-        $._attributable_declaration,
+        $._foreign_item,
         alias($._foreign_attributed_declaration, $.attributed_declaration)
       ),
 
-    _foreign_attributed_declaration: ($) =>
-      seq(
-        $._outer_attributes,
-        optional(sym('_foreign_declaration_context')),
-        field('declaration', $._attributable_declaration)
+    _foreign_attributed_declaration: ($) => seq($._outer_attributes, field('declaration', $._foreign_item)),
+
+    _foreign_item: ($) =>
+      choice(
+        $.macro_invocation,
+        $.associated_type,
+        $.type_item,
+        alias($._foreign_function, $.function_signature_item),
+        alias($._foreign_static, $.static_item)
       ),
 
-    _safe_function_signature_item: ($) =>
+    _foreign_function: ($) =>
       seq(
-        sym('_foreign_declaration_start'),
         optional($.visibility_modifier),
-        alias($._safe_modifier, $.function_modifiers),
+        optional(alias($._foreign_function_modifiers, $.function_modifiers)),
         $._function_signature
       ),
 
-    // Aliasing the bare token instead would make `function_modifiers` a leaf without the `safe` child that other
-    // modifiers have.
-    _safe_modifier: () => 'safe',
+    _foreign_function_modifiers: () => repeat1(choice('async', 'safe', 'unsafe')),
 
-    _qualified_static_item: ($) =>
-      seq(
-        sym('_foreign_declaration_start'),
-        optional($.visibility_modifier),
-        choice('safe', 'unsafe'),
-        $._static_declaration
-      ),
+    _foreign_static: ($) =>
+      seq(optional($.visibility_modifier), optional(choice('safe', 'unsafe')), $._static_declaration),
 
     struct_item: ($) =>
       seq(
@@ -1859,7 +1841,7 @@ module.exports = grammar({
 });
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'empty_statement' | 'inner_attribute_item' | 'macro_invocation' | '_braced_macro_invocation' | 'macro_definition' | 'decl_macro' | 'mod_item' | 'foreign_mod_item' | 'struct_item' | 'union_item' | 'enum_item' | 'type_item' | 'function_item' | 'function_signature_item' | 'impl_item' | 'trait_item' | 'trait_alias' | 'associated_type' | 'let_declaration' | 'use_declaration' | 'extern_crate_declaration' | 'static_item' | '_safe_function_signature_item' | '_qualified_static_item'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'empty_statement' | 'inner_attribute_item' | 'macro_invocation' | '_braced_macro_invocation' | 'macro_definition' | 'decl_macro' | 'mod_item' | 'foreign_mod_item' | 'struct_item' | 'union_item' | 'enum_item' | 'type_item' | 'function_item' | 'function_signature_item' | 'impl_item' | 'trait_item' | 'trait_alias' | 'associated_type' | 'let_declaration' | 'use_declaration' | 'extern_crate_declaration' | 'static_item'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} constant
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [macroInvocation]
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [typeAlias]
@@ -1892,9 +1874,7 @@ function attributableDeclaration(
     $.let_declaration,
     $.use_declaration,
     $.extern_crate_declaration,
-    $.static_item,
-    alias($._safe_function_signature_item, $.function_signature_item),
-    alias($._qualified_static_item, $.static_item)
+    $.static_item
   );
 }
 
