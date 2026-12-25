@@ -93,5 +93,6 @@ Longer json macro contents
           (string_literal
             (string_content))
           (string_literal
-            (string_content)))))))
+            (string_content)))))
+    (MISSING ";")))
 
