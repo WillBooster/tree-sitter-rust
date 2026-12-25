@@ -191,3 +191,55 @@ fn take(E::<A>::V: T) {}
           (identifier))
         (type_identifier)))
     (block)))
+
+================================================================================
+Turbofish paths in struct patterns and bounds
+================================================================================
+
+fn main() {
+    let E::<A>::V { x } = v;
+}
+fn take<T: E::<A>::V>() where E::<A>::V: Clone {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (struct_pattern
+          (scoped_type_identifier
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))
+            (type_identifier))
+          (field_pattern
+            (shorthand_field_identifier)))
+        (identifier))))
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (scoped_type_identifier
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier)))
+            (type_identifier)))))
+    (parameters)
+    (where_clause
+      (where_predicate
+        (scoped_type_identifier
+          (generic_type
+            (type_identifier)
+            (type_arguments
+              (type_identifier)))
+          (type_identifier))
+        (trait_bounds
+          (type_identifier))))
+    (block)))
