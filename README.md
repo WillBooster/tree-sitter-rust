@@ -172,7 +172,8 @@ Success gives you the body's structure, not proof that the compiler accepts it: 
 The name alone does not identify the macro: a crate can define its own `matches!` with another syntax. Treat an error
 from the second parse as a syntax error only if you know which macro the name resolves to. The second parse costs extra
 time, and its positions are relative to the text you pass. To map an error back to the file, add the invocation node's
-start byte to `error.span().byte_range()`, which requires `proc-macro2` with the `span-locations` feature.
+UTF-8 start byte to `error.span().byte_range()`, which requires `proc-macro2` with the `span-locations` feature. The Rust
+crate's `start_byte()` is that byte; the `startIndex` of `@willbooster/web-tree-sitter` counts UTF-16 code units instead.
 
 ## Reference nodes
 
