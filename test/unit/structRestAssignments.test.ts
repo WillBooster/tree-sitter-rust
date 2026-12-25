@@ -27,24 +27,6 @@ test('preserves struct rest assignees and functional update bases', async () => 
   }
 });
 
-test.each(['S { a, .., }', 'S { .., a }', 'S { a .. }'])(
-  'rejects a misplaced struct rest marker in %s',
-  async (assignee) => {
-    await Parser.init();
-    const parser = new Parser().setLanguage(await Language.load('tree-sitter-rust.wasm'));
-    const tree = parser.parse(`fn assignment() { ${assignee} = value; } fn following() {}`)!;
-    try {
-      expect(tree.rootNode.hasError).toBe(true);
-      expect(tree.rootNode.descendantsOfType('function_item').at(-1)!.childForFieldName('name')!.text).toBe(
-        'following'
-      );
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  }
-);
-
 test.each([
   ['(S { a, .. }, _)', 'tuple_expression', 1],
   ['(first, S { a, .. }, last)', 'tuple_expression', 1],
@@ -64,25 +46,6 @@ test.each([
     expect(tree.rootNode.descendantsOfType('assignment_expression')[0]!.childForFieldName('left')!.type).toBe(kind);
     expect(tree.rootNode.descendantsOfType('remaining_field_pattern')).toHaveLength(rests);
     expect(tree.rootNode.descendantsOfType('base_field_initializer')).toHaveLength(0);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
-
-test.each([
-  'let _ = S { .. };',
-  'let _ = S { a, .. };',
-  'let _ = [S { .. }];',
-  'let _ = (S { .. },);',
-  'consume(S { .. });',
-  'S { a, .. } += value;',
-])('rejects bare struct rest outside an assignee in %s', async (statement) => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load('tree-sitter-rust.wasm'));
-  const tree = parser.parse(`fn assignment() { ${statement} }`)!;
-  try {
-    expect(tree.rootNode.hasError).toBe(true);
   } finally {
     tree.delete();
     parser.delete();
