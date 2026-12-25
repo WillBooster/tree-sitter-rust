@@ -1765,7 +1765,12 @@ module.exports = grammar({
         )
       ),
 
-    _outer_line_comment: () => outerLineComment('_outer_line_comment_start'),
+    _outer_line_comment: () =>
+      seq(
+        alias(sym('_outer_line_comment_start'), '//'),
+        field('outer', alias(sym('_outer_line_doc_comment_marker'), sym('outer_doc_comment_marker'))),
+        field('doc', alias(sym('_line_doc_content'), sym('doc_comment')))
+      ),
 
     block_comment: () =>
       seq(
@@ -1785,7 +1790,13 @@ module.exports = grammar({
         '*/'
       ),
 
-    _outer_block_comment: () => outerBlockComment('_outer_block_comment_start'),
+    _outer_block_comment: () =>
+      seq(
+        alias(sym('_outer_block_comment_start'), '/*'),
+        field('outer', alias(sym('_outer_block_doc_comment_marker'), sym('outer_doc_comment_marker'))),
+        optional(field('doc', alias(sym('_block_comment_content'), sym('doc_comment')))),
+        '*/'
+      ),
 
     _path: ($) =>
       choice(
@@ -1967,25 +1978,6 @@ function sepBy1(sep, rule) {
  */
 function sepBy(sep, rule) {
   return optional(sepBy1(sep, rule));
-}
-
-/** @param {string} start */
-function outerLineComment(start) {
-  return seq(
-    alias(sym(start), '//'),
-    field('outer', alias(sym('_outer_line_doc_comment_marker'), sym('outer_doc_comment_marker'))),
-    field('doc', alias(sym('_line_doc_content'), sym('doc_comment')))
-  );
-}
-
-/** @param {string} start */
-function outerBlockComment(start) {
-  return seq(
-    alias(sym(start), '/*'),
-    field('outer', alias(sym('_outer_block_doc_comment_marker'), sym('outer_doc_comment_marker'))),
-    optional(field('doc', alias(sym('_block_comment_content'), sym('doc_comment')))),
-    '*/'
-  );
 }
 
 /** @param {RegExp} property */
