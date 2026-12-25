@@ -63,6 +63,8 @@ clone tokio https://github.com/tokio-rs/tokio 4d71b417f4ee3494bb60addd280dd9bc21
 # MIT OR Unlicense
 clone ripgrep https://github.com/BurntSushi/ripgrep 3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f \
   '/crates/core/**/*.rs' '!/crates/core/tests/'
+# MIT OR Apache-2.0
+clone cc-rs https://github.com/rust-lang/cc-rs 871d8ce840da5142487f846ad11bc0a0de8a624d '/src/**/*.rs'
 # Apache-2.0
 clone alacritty https://github.com/alacritty/alacritty e6b67c3ab1470bc42370d561e63c9e7f1ab549dc \
   '/alacritty/src/**/*.rs' '/alacritty_terminal/src/**/*.rs' '!/alacritty_terminal/src/**/tests.rs'
