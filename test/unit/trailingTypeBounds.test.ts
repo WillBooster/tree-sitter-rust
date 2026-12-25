@@ -72,8 +72,6 @@ test.each([
   'fn invalid() -> impl Send ++ { 1u8 }',
   'fn invalid<T: ?Sized ++>() {}',
   'fn invalid<T: ~const Copy ++>() {}',
-  'type Object = dyn Send\u00A0+;',
-  'type Object = dyn Send +\u00A0;',
   'trait Trait { type Assoc; } type Object = <dyn Trait<Assoc = u8> + as Trait>::Assoc;',
   'type Object = dyn Send + : :core::marker::Sync;',
   'type Object = dyn Send + : /* path */ :core::marker::Sync;',

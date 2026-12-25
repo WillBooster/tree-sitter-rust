@@ -32,23 +32,18 @@ const PREC = {
   closure: -1,
 };
 
-// Rust uses Unicode 17, while the parser generator's regex tables are older.
-const xidStart = identifierClass(/\p{XID_Start}/u);
-const xidContinue = identifierClass(/\p{XID_Continue}/u);
-const identifierStart = `[_${xidStart}]`;
-const identifierContinue = `[_${xidContinue}]`;
+// Outside strings, character literals, and comments, the only non-ASCII characters in valid Rust are whitespace and those
+// of identifiers, so tables of XID_Start and XID_Continue would enlarge the parser only to reject invalid input.
+const letter = String.raw`a-zA-Z[^\x00-\x7F\u0085\u200E\u200F\u2028\u2029]`;
+const identifierStart = `[_${letter}]`;
+const identifierContinue = `[_0-9${letter}]`;
 const identifierBody = `${identifierStart}${identifierContinue}*`;
-const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'u');
-const literalSuffix = new RegExp(identifierBody, 'u');
-const numericSuffix = new RegExp(`[${xidStart}]${identifierContinue}*`, 'u');
-const numericSuffixWithoutExponent = new RegExp(`[[${xidStart}]--[eE]]${identifierContinue}*`, 'v');
-const zeroNumericSuffix = new RegExp(`[[${xidStart}]--[eEbox]]${identifierContinue}*`, 'v');
-const hexadecimalSuffix = new RegExp(`[[${xidStart}]--[a-fA-F]]${identifierContinue}*`, 'v');
-
-const nonAsciiOrRawMacroName = new RegExp(
-  String.raw`(?:[[${xidStart}]--[\x00-\x7f]]${identifierContinue}*|[_a-zA-Z]${identifierContinue}*[[${xidContinue}]--[\x00-\x7f]]${identifierContinue}*|r#${identifierBody})`,
-  'v'
-);
+const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'v');
+const literalSuffix = new RegExp(identifierBody, 'v');
+const numericSuffix = new RegExp(`[${letter}]${identifierContinue}*`, 'v');
+const numericSuffixWithoutExponent = new RegExp(`[[${letter}]--[eE]]${identifierContinue}*`, 'v');
+const zeroNumericSuffix = new RegExp(`[[${letter}]--[eEbox]]${identifierContinue}*`, 'v');
+const hexadecimalSuffix = new RegExp(`[[${letter}]--[a-fA-F]]${identifierContinue}*`, 'v');
 
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
@@ -1749,9 +1744,8 @@ module.exports = grammar({
     crate: () => 'crate',
 
     _macro_metavariable: ($) => choice($.metavariable, alias($._spaced_metavariable, $.metavariable)),
-    _spaced_metavariable: () =>
-      prec.dynamic(1, seq('$', choice(sym('_macro_metavariable_name'), token(prec(1, nonAsciiOrRawMacroName))))),
-    metavariable: () => new RegExp(String.raw`\$${rustIdentifier.source}`, 'u'),
+    _spaced_metavariable: () => prec.dynamic(1, seq('$', sym('_macro_metavariable_name'))),
+    metavariable: () => new RegExp(String.raw`\$${rustIdentifier.source}`, 'v'),
 
     frontmatter: ($) =>
       seq(
@@ -1762,7 +1756,7 @@ module.exports = grammar({
         sym('_frontmatter_end')
       ),
 
-    frontmatter_info_string: () => token.immediate(new RegExp(`${identifierStart}[_.${xidContinue}-]*`, 'u')),
+    frontmatter_info_string: () => token.immediate(new RegExp(String.raw`${identifierStart}[_0-9.\-${letter}]*`, 'v')),
   },
 });
 
@@ -1884,27 +1878,4 @@ function sepBy1(sep, rule) {
  */
 function sepBy(sep, rule) {
   return optional(sepBy1(sep, rule));
-}
-
-/** @param {RegExp} property */
-function identifierClass(property) {
-  const ranges = [];
-  let start = -1;
-  for (let codePoint = 0; codePoint <= 0x11_00_00; codePoint++) {
-    const matches = codePoint <= 0x10_ff_ff && property.test(String.fromCodePoint(codePoint));
-    if (matches) {
-      if (start === -1) start = codePoint;
-    } else if (start !== -1) {
-      const first = escapeCodePoint(start);
-      const last = codePoint - 1;
-      ranges.push(last === start ? first : `${first}-${escapeCodePoint(last)}`);
-      start = -1;
-    }
-  }
-  return ranges.join('');
-}
-
-/** @param {number} codePoint */
-function escapeCodePoint(codePoint) {
-  return `\\u{${codePoint.toString(16)}}`;
 }

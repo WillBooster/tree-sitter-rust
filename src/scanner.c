@@ -3,7 +3,6 @@
 #include "tree_sitter/parser.h"
 
 #include <string.h>
-#include <wctype.h>
 
 enum TokenType {
     STRING_CONTENT,
@@ -87,14 +86,11 @@ void tree_sitter_rust_external_scanner_deserialize(void *payload, const char *bu
 
 static inline bool is_num_char(int32_t c) { return c == '_' || is_ascii_digit(c); }
 
-static inline bool is_alpha(int32_t c) {
-    if (c < 0x80) return is_ascii_alpha(c);
-    return iswalpha((wint_t)c);
+static inline bool identifier_start(int32_t c) {
+    return c == '_' || is_ascii_alpha(c) || (c >= 0x80 && !rust_whitespace(c));
 }
 
-static inline bool ascii_identifier_start(int32_t c) {
-    return c == '_' || is_ascii_alpha(c);
-}
+static inline bool identifier_continue(int32_t c) { return identifier_start(c) || is_ascii_digit(c); }
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
@@ -119,7 +115,7 @@ static inline bool process_string(TSLexer *lexer) {
     return has_content;
 }
 
-static inline bool scan_raw_string_start_rest(Scanner *scanner, TSLexer *lexer);
+static inline bool scan_raw_string_start_rest(Scanner *scanner, TSLexer *lexer, unsigned opening_hash_count);
 
 static inline bool scan_raw_string_start(Scanner *scanner, TSLexer *lexer) {
     if (lexer->lookahead == 'b' || lexer->lookahead == 'c') {
@@ -130,11 +126,10 @@ static inline bool scan_raw_string_start(Scanner *scanner, TSLexer *lexer) {
     }
     advance(lexer);
 
-    return scan_raw_string_start_rest(scanner, lexer);
+    return scan_raw_string_start_rest(scanner, lexer, 0);
 }
 
-static inline bool scan_raw_string_start_rest(Scanner *scanner, TSLexer *lexer) {
-    uint8_t opening_hash_count = 0;
+static inline bool scan_raw_string_start_rest(Scanner *scanner, TSLexer *lexer, unsigned opening_hash_count) {
     while (lexer->lookahead == '#') {
         if (opening_hash_count == 255) return false;
         advance(lexer);
@@ -145,7 +140,7 @@ static inline bool scan_raw_string_start_rest(Scanner *scanner, TSLexer *lexer) 
         return false;
     }
     advance(lexer);
-    scanner->opening_hash_count = opening_hash_count;
+    scanner->opening_hash_count = (uint8_t)opening_hash_count;
 
     lexer->result_symbol = RAW_STRING_LITERAL_START;
     return true;
@@ -200,27 +195,10 @@ static inline bool scan_string_tokens(Scanner *scanner, TSLexer *lexer, const bo
     return true;
 }
 
-static bool is_literal_suffix_candidate(int32_t c);
-
 // The zero-width marker gates the internal suffix token: token.immediate alone still permits comment extras.
 static void mark_string_end(Scanner *scanner, TSLexer *lexer) {
     lexer->mark_end(lexer);
-    scanner->literal_suffix_pending = is_literal_suffix_candidate(lexer->lookahead);
-}
-
-static bool is_literal_suffix_candidate(int32_t c) {
-    // Unicode validity is checked by the internal lexer after the marker. Exclude whitespace here so it cannot
-    // create a suffix path after trivia, including characters that the Wasm C locale does not classify as spaces.
-    if (c < 0x80) return ascii_identifier_start(c);
-    if (c >= 0x2000 && c <= 0x200a) return false;
-    switch (c) {
-        case 0x85: case 0xa0: case 0x1680:
-        case 0x200e: case 0x200f:
-        case 0x2028: case 0x2029: case 0x202f: case 0x205f: case 0x3000: case 0xfeff:
-            return false;
-        default:
-            return true;
-    }
+    scanner->literal_suffix_pending = identifier_start(lexer->lookahead);
 }
 
 static inline bool process_trailing_dot_float_literal(TSLexer *lexer) {
@@ -233,7 +211,7 @@ static inline bool process_trailing_dot_float_literal(TSLexer *lexer) {
         return false;
     }
     advance(lexer);
-    if (is_alpha(lexer->lookahead) || is_num_char(lexer->lookahead) || lexer->lookahead == '.') {
+    if (identifier_continue(lexer->lookahead) || lexer->lookahead == '.') {
         return false;
     }
     lexer->mark_end(lexer);
@@ -361,13 +339,11 @@ static inline bool scan_block_comment_content(TSLexer *lexer, int32_t first) {
 
 static bool scan_macro_metavariable_name(Scanner *scanner, TSLexer *lexer, bool raw_string_valid);
 static bool scan_word(TSLexer *lexer, const char *word);
-static inline bool identifier_continue(int32_t c);
 static bool skip_trivia(TSLexer *lexer);
 static bool scan_trivia(TSLexer *lexer, bool stop_at_outer_doc);
 static bool skip_trivia_comment(TSLexer *lexer, bool stop_at_outer_doc);
 static bool skip_trivia_line_comment(TSLexer *lexer, bool stop_at_outer_doc);
 static bool skip_block_comment_body(TSLexer *lexer);
-static inline bool scanner_whitespace(int32_t c);
 static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const TSLexerCheckpoint *break_boundary);
 static bool can_look_past_break(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *boundary);
@@ -376,7 +352,7 @@ static bool look_past_break_comment(Scanner *scanner, TSLexer *lexer, const TSLe
                                     bool line, bool third_star);
 static inline bool is_outer_comment_prefix(TSLexer *lexer, bool line);
 static enum TokenType outer_comment_token(const bool *valid_symbols, bool line);
-static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only);
+static inline void skip_token_whitespace(TSLexer *lexer);
 static bool scan_trailing_type_bound_plus(TSLexer *lexer);
 static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer);
 static bool scan_literal_start_or_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -387,7 +363,7 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     Scanner *scanner = (Scanner *)payload;
     // Recovery enables every external token; only comment starts are safe without parser context.
     if (valid_symbols[ERROR_SENTINEL]) {
-        skip_token_whitespace(lexer, false);
+        skip_token_whitespace(lexer);
         return lexer->lookahead == '/' && scan_comment_start(scanner, lexer, valid_symbols, NULL);
     }
 
@@ -413,7 +389,7 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
         return scan_raw_string_content(scanner, lexer);
     }
 
-    if (valid_symbols[TRAILING_TYPE_BOUND_PLUS]) skip_token_whitespace(lexer, true);
+    if (valid_symbols[TRAILING_TYPE_BOUND_PLUS]) skip_token_whitespace(lexer);
     if (valid_symbols[TRAILING_TYPE_BOUND_PLUS] && lexer->lookahead == '+') {
         return scan_trailing_type_bound_plus(lexer);
     }
@@ -421,7 +397,7 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     TSLexerCheckpoint checkpoint;
     const TSLexerCheckpoint *break_boundary = can_look_past_break(scanner, lexer, valid_symbols) ? &checkpoint : NULL;
     if (break_boundary) lexer->get_checkpoint(lexer, &checkpoint);
-    skip_token_whitespace(lexer, valid_symbols[FRONTMATTER_START]);
+    skip_token_whitespace(lexer);
     if (valid_symbols[FRONTMATTER_START] && lexer->lookahead == '-') {
         return scan_frontmatter_start(&scanner->frontmatter, lexer);
     }
@@ -431,7 +407,7 @@ bool tree_sitter_rust_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (lexer->lookahead == '/') return scan_comment_start(scanner, lexer, valid_symbols, break_boundary);
     if (break_boundary && mark_break_before_brace(lexer, break_boundary)) return true;
 
-    if (valid_symbols[MACRO_METAVARIABLE_NAME] && ascii_identifier_start(lexer->lookahead)) {
+    if (valid_symbols[MACRO_METAVARIABLE_NAME] && identifier_start(lexer->lookahead)) {
         return scan_macro_metavariable_name(scanner, lexer, valid_symbols[RAW_STRING_LITERAL_START]);
     }
 
@@ -499,14 +475,22 @@ static bool scan_macro_metavariable_name(Scanner *scanner, TSLexer *lexer, bool 
         length++;
         advance(lexer);
         c = lexer->lookahead;
-    } while (ascii_identifier_start(c) || is_ascii_digit(c));
-    if (c >= 0x80 && !rust_whitespace(c)) return false;
+    } while (identifier_continue(c));
     bool byte_prefix = length == 1 && prefix[0] == 'b';
     bool string_prefix = length == 1 && (prefix[0] == 'r' || prefix[0] == 'c' || byte_prefix);
     bool raw_prefix = (length == 1 && prefix[0] == 'r') ||
         (length == 2 && (prefix[0] == 'b' || prefix[0] == 'c') && prefix[1] == 'r');
     if (raw_prefix && (c == '"' || c == '#')) {
-        return raw_string_valid && scan_raw_string_start_rest(scanner, lexer);
+        unsigned hash_count = 0;
+        if (length == 1 && c == '#') {
+            advance(lexer);
+            hash_count = 1;
+        }
+        if (hash_count == 0 || !identifier_start(lexer->lookahead)) {
+            return raw_string_valid && scan_raw_string_start_rest(scanner, lexer, hash_count);
+        }
+        do advance(lexer);
+        while (identifier_continue(lexer->lookahead));
     }
     if ((c == '"' && string_prefix) || (c == '\'' && byte_prefix)) return false;
     lexer->mark_end(lexer);
@@ -533,15 +517,11 @@ static bool scan_word(TSLexer *lexer, const char *word) {
     return !identifier_continue(lexer->lookahead);
 }
 
-static inline bool identifier_continue(int32_t c) {
-    return ascii_identifier_start(c) || is_ascii_digit(c) || (c >= 0x80 && !rust_whitespace(c));
-}
-
 static bool skip_trivia(TSLexer *lexer) { return scan_trivia(lexer, false); }
 
 static bool scan_trivia(TSLexer *lexer, bool stop_at_outer_doc) {
     for (;;) {
-        while (scanner_whitespace(lexer->lookahead)) advance(lexer);
+        while (rust_whitespace(lexer->lookahead)) advance(lexer);
         if (lexer->lookahead != '/') return true;
         advance(lexer);
         if (!skip_trivia_comment(lexer, stop_at_outer_doc)) return false;
@@ -579,11 +559,6 @@ static bool skip_block_comment_body(TSLexer *lexer) {
         else if (previous == '*' && lexer->lookahead == '/') { advance(lexer); depth--; }
     }
     return depth == 0;
-}
-
-static inline bool scanner_whitespace(int32_t c) {
-    if (c < 0x80) return c == ' ' || ((uint32_t)c - '\t') < 5u;
-    return rust_whitespace(c) || iswspace((wint_t)c);
 }
 
 static bool can_look_past_break(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -673,10 +648,6 @@ static enum TokenType outer_comment_token(const bool *valid_symbols, bool line) 
     return line ? EXTRA_LINE_DOC_COMMENT_START : ORDINARY_BLOCK_COMMENT_START;
 }
 
-static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only) {
-    if (rust_only) {
-        while (rust_whitespace(lexer->lookahead)) skip(lexer);
-    } else {
-        while (scanner_whitespace(lexer->lookahead)) skip(lexer);
-    }
+static inline void skip_token_whitespace(TSLexer *lexer) {
+    while (rust_whitespace(lexer->lookahead)) skip(lexer);
 }
