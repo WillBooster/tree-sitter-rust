@@ -208,10 +208,6 @@ module.exports = grammar({
 
   inline: ($) => [
     $._path,
-    $._struct_expression_name,
-    $._field_initializer_name,
-    $._assignee_expression,
-    $._rest_assignee_expression,
     $._type_identifier,
     $._type_identifier_in_type_position,
     $._tokens,
@@ -223,9 +219,6 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$.break_expression],
-    [$.array_expression, $._array_assignee_expression],
-    [$.tuple_expression, $._tuple_assignee_expression],
-    [$.arguments, $._assignee_arguments],
     [$._attributed_block_statement, $._postfix_operand],
     [$.type_parameters, $.for_lifetimes],
     [$.lifetime_parameter, $.for_lifetimes],
@@ -1129,7 +1122,7 @@ module.exports = grammar({
         $.call_expression,
         $._literal,
         prec.left($.identifier),
-        alias(choice('_', 'Self'), $.identifier),
+        prec.left(alias(choice('_', 'Self'), $.identifier)),
         prec.left($._reserved_identifier),
         $.self,
         $.scoped_identifier,
@@ -1283,7 +1276,7 @@ module.exports = grammar({
     },
 
     assignment_expression: ($) =>
-      prec.left(PREC.assign, seq(field('left', $._assignee_expression), '=', field('right', $._expression))),
+      prec.left(PREC.assign, seq(field('left', $._expression), '=', field('right', $._expression))),
 
     compound_assignment_expr: ($) =>
       prec.left(
@@ -1333,145 +1326,53 @@ module.exports = grammar({
 
     unit_expression: () => seq('(', ')'),
 
-    _assignee_expression: ($) => choice($._expression, $._rest_assignee_expression),
-
-    _rest_assignee_expression: ($) =>
-      choice(
-        alias($._struct_assignee_expression, $.struct_expression),
-        alias($._parenthesized_assignee_expression, $.parenthesized_expression),
-        alias($._tuple_assignee_expression, $.tuple_expression),
-        alias($._array_assignee_expression, $.array_expression),
-        alias($._call_assignee_expression, $.call_expression)
-      ),
-
-    _struct_assignee_expression: ($) =>
-      prec(
-        -1,
-        seq(
-          field('name', $._struct_expression_name),
-          field('body', alias($._assignee_field_initializer_list, $.field_initializer_list))
-        )
-      ),
-
-    _parenthesized_assignee_expression: ($) =>
-      prec(-1, seq('(', repeat(prec(PREC.call, $.attribute_item)), $._rest_assignee_expression, ')')),
-
-    _tuple_assignee_expression: ($) => {
-      const ordinary = seq(repeat(prec(PREC.call, $.attribute_item)), $._expression);
-      const rest = seq(repeat(prec(PREC.call, $.attribute_item)), $._rest_assignee_expression);
-      const assignee = seq(repeat(prec(PREC.call, $.attribute_item)), $._assignee_expression);
-      return prec(
-        -1,
-        seq(
-          '(',
+    struct_expression: ($) =>
+      seq(
+        field(
+          'name',
           choice(
-            seq(rest, ',', repeat(seq(assignee, ',')), optional(assignee)),
-            seq(repeat1(seq(ordinary, ',')), rest, repeat(seq(',', assignee)), optional(','))
-          ),
-          ')'
-        )
-      );
-    },
-
-    _array_assignee_expression: ($) =>
-      prec(
-        -1,
-        seq(
-          '[',
-          commaListWithRest(
-            seq(repeat(prec(PREC.call, $.attribute_item)), $._expression),
-            seq(repeat(prec(PREC.call, $.attribute_item)), $._rest_assignee_expression)
-          ),
-          ']'
-        )
-      ),
-
-    _call_assignee_expression: ($) =>
-      prec(
-        PREC.call - 1,
-        seq(field('function', $._postfix_operand), field('arguments', alias($._assignee_arguments, $.arguments)))
-      ),
-
-    _assignee_arguments: ($) =>
-      prec(
-        -1,
-        seq(
-          '(',
-          commaListWithRest(
-            seq(repeat(prec(PREC.call, $.attribute_item)), $._expression),
-            seq(repeat(prec(PREC.call, $.attribute_item)), $._rest_assignee_expression)
-          ),
-          ')'
-        )
-      ),
-
-    struct_expression: ($) => seq(field('name', $._struct_expression_name), field('body', $.field_initializer_list)),
-
-    _struct_expression_name: ($) =>
-      choice(
-        $._type_identifier,
-        alias('Self', sym('type_identifier')),
-        prec.dynamic(-1, alias(choice(...reservedIdentifiers), sym('type_identifier'))),
-        alias($.scoped_type_identifier_in_expression_position, $.scoped_type_identifier),
-        $.generic_type_with_turbofish
-      ),
-
-    field_initializer_list: ($) => {
-      const ordinary = choice($.shorthand_field_initializer, $.field_initializer);
-      return seq(
-        '{',
-        choice(
-          seq(optional($._ordinary_field_initializer_prefix), optional(ordinary)),
-          seq(
-            optional($._ordinary_field_initializer_prefix),
-            $.base_field_initializer,
-            repeat(seq(',', choice(ordinary, $.base_field_initializer))),
-            optional(',')
+            $._type_identifier,
+            alias('Self', sym('type_identifier')),
+            prec.dynamic(-1, alias(choice(...reservedIdentifiers), sym('type_identifier'))),
+            alias($.scoped_type_identifier_in_expression_position, $.scoped_type_identifier),
+            $.generic_type_with_turbofish
           )
         ),
-        '}'
-      );
-    },
+        field('body', $.field_initializer_list)
+      ),
 
-    _ordinary_field_initializer_prefix: ($) =>
-      repeat1(seq(choice($.shorthand_field_initializer, $.field_initializer), ',')),
-
-    _assignee_field_initializer_list: ($) => {
-      const ordinary = choice($.shorthand_field_initializer, $.field_initializer);
-      const rest = alias($._assignee_field_initializer, $.field_initializer);
-      return seq(
+    field_initializer_list: ($) =>
+      seq(
         '{',
-        optional($._ordinary_field_initializer_prefix),
-        choice(
-          $.remaining_field_pattern,
-          seq(rest, repeat(seq(',', choice(ordinary, rest))), optional(seq(',', optional($.remaining_field_pattern))))
+        sepBy(
+          ',',
+          choice(
+            $.shorthand_field_initializer,
+            $.field_initializer,
+            $.base_field_initializer,
+            $.remaining_field_pattern
+          )
         ),
+        optional(','),
         '}'
-      );
-    },
-
-    _assignee_field_initializer: ($) =>
-      prec(
-        -1,
-        seq(
-          optional($._outer_attributes),
-          field('field', $._field_initializer_name),
-          ':',
-          field('value', $._rest_assignee_expression)
-        )
       ),
 
     shorthand_field_initializer: ($) =>
       seq(optional($._outer_attributes), choice($.identifier, alias(choice(...fieldIdentifierKeywords), $.identifier))),
 
     field_initializer: ($) =>
-      seq(optional($._outer_attributes), field('field', $._field_initializer_name), ':', field('value', $._expression)),
-
-    _field_initializer_name: ($) =>
-      choice(
-        $._field_identifier,
-        alias(choice(...fieldIdentifierKeywords), sym('field_identifier')),
-        alias(/[0-9][0-9_]*/, $.integer_literal)
+      seq(
+        optional($._outer_attributes),
+        field(
+          'field',
+          choice(
+            $._field_identifier,
+            alias(choice(...fieldIdentifierKeywords), sym('field_identifier')),
+            alias(/[0-9][0-9_]*/, $.integer_literal)
+          )
+        ),
+        ':',
+        field('value', $._expression)
       ),
 
     base_field_initializer: ($) => seq('..', $._expression),
@@ -2046,14 +1947,6 @@ function typeItem($, modifier = []) {
  */
 function macroRepetitionEnding(separator) {
   return choice('?', seq(optional(field('separator', separator)), choice('+', '*')));
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} ordinary
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} rest
- */
-function commaListWithRest(ordinary, rest) {
-  return seq(repeat(seq(ordinary, ',')), rest, repeat(seq(',', choice(ordinary, rest))), optional(','));
 }
 
 /**
