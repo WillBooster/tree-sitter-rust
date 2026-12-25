@@ -105,6 +105,9 @@ The grammar parses this feature-gated syntax without evaluating Rust's feature a
 A macro definition's anonymous `macro_rules!` node covers the `macro_rules` keyword. The `!` is a separate
 anonymous child. A macro invocation's `macro` field contains its name, including when that name is `macro_rules`.
 
+At the start of a statement, a braced invocation ends the statement unless `.` or `?` follows, as in rustc. A
+parenthesized or bracketed invocation is an expression that can continue, so `cfg!(a) && b` is one `binary_expression`.
+
 ### Macro invocation bodies
 
 An error-free `macro_invocation` establishes the macro's name and balanced delimiters, not that the macro accepts the

@@ -275,6 +275,7 @@ module.exports = grammar({
     expression_statement: ($) =>
       choice(
         seq($._expression, ';'),
+        prec(2, seq(alias($._braced_macro_invocation, $.macro_invocation), ';')),
         prec(1, $._expression_ending_with_block),
         prec(1, alias($._block_statement_expression, $._expression))
       ),
@@ -304,6 +305,7 @@ module.exports = grammar({
       attributableDeclaration(
         $,
         alias($._associated_const_item, $.const_item),
+        $.macro_invocation,
         alias($._associated_type_item, $.type_item),
         alias($._associated_type_declaration, $.associated_type)
       ),
@@ -505,7 +507,12 @@ module.exports = grammar({
         choice(';', field('body', alias($._foreign_declaration_list, $.declaration_list)))
       ),
 
-    declaration_list: ($) => seq('{', repeat($._declaration_statement), '}'),
+    declaration_list: ($) => seq('{', repeat(choice($._declaration_statement, $._item_macro)), '}'),
+
+    // Statements cannot share this rule: only a braced invocation ends one without a semicolon.
+    _item_macro: ($) => choice($.macro_invocation, alias($._attributed_item_macro, $.attributed_declaration)),
+
+    _attributed_item_macro: ($) => seq($._outer_attributes, field('declaration', $.macro_invocation)),
 
     _associated_declaration_list: ($) =>
       seq('{', repeat(alias($._associated_declaration_statement, $._declaration_statement)), '}'),
@@ -519,7 +526,7 @@ module.exports = grammar({
         repeat(
           seq(
             optional(sym('_foreign_declaration_context')),
-            alias($._foreign_declaration_statement, $._declaration_statement)
+            choice(alias($._foreign_declaration_statement, $._declaration_statement), $._item_macro)
           )
         ),
         '}'
@@ -1135,7 +1142,7 @@ module.exports = grammar({
         $.field_expression,
         $.array_expression,
         $.tuple_expression,
-        prec(1, $.macro_invocation),
+        $.macro_invocation,
         $.unit_expression,
         $.continue_expression,
         $.index_expression,
@@ -1170,6 +1177,16 @@ module.exports = grammar({
         field('macro', choice($.scoped_identifier, $.identifier, $._reserved_identifier)),
         '!',
         alias($.delim_token_tree, $.token_tree)
+      ),
+
+    _braced_macro_invocation: ($) =>
+      prec(
+        1,
+        seq(
+          field('macro', choice($.scoped_identifier, $.identifier, $._reserved_identifier)),
+          '!',
+          alias($._braced_token_tree, $.token_tree)
+        )
       ),
 
     delim_token_tree: ($) =>
@@ -1951,15 +1968,22 @@ module.exports = grammar({
 });
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'empty_statement' | 'inner_attribute_item' | 'macro_invocation' | 'macro_definition' | 'decl_macro' | 'mod_item' | 'foreign_mod_item' | 'struct_item' | 'union_item' | 'enum_item' | 'type_item' | 'function_item' | 'function_signature_item' | 'impl_item' | 'trait_item' | 'trait_alias' | 'associated_type' | 'let_declaration' | 'use_declaration' | 'extern_crate_declaration' | 'static_item' | '_safe_function_signature_item' | '_qualified_static_item'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'empty_statement' | 'inner_attribute_item' | 'macro_invocation' | '_braced_macro_invocation' | 'macro_definition' | 'decl_macro' | 'mod_item' | 'foreign_mod_item' | 'struct_item' | 'union_item' | 'enum_item' | 'type_item' | 'function_item' | 'function_signature_item' | 'impl_item' | 'trait_item' | 'trait_alias' | 'associated_type' | 'let_declaration' | 'use_declaration' | 'extern_crate_declaration' | 'static_item' | '_safe_function_signature_item' | '_qualified_static_item'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} constant
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [macroInvocation]
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [typeAlias]
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [typeDeclaration]
  */
-function attributableDeclaration($, constant, typeAlias = $.type_item, typeDeclaration = $.associated_type) {
+function attributableDeclaration(
+  $,
+  constant,
+  macroInvocation = alias($._braced_macro_invocation, $.macro_invocation),
+  typeAlias = $.type_item,
+  typeDeclaration = $.associated_type
+) {
   return choice(
     constant,
-    $.macro_invocation,
+    macroInvocation,
     $.macro_definition,
     $.decl_macro,
     $.mod_item,

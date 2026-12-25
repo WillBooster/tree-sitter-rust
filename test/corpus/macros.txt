@@ -48,7 +48,7 @@ a!(- a -);
 a!(b + c + +);
 a!('a'..='z');
 a!('\u{0}'..='\u{2}');
-a!('lifetime)
+a!('lifetime);
 default!(a);
 union!(a);
 a!($);
@@ -93,10 +93,11 @@ a!($a $a:ident $($a);*);
       (token_tree
         (char_literal)
         (char_literal))))
-  (macro_invocation
-    (identifier)
-    (token_tree
-      (identifier)))
+  (expression_statement
+    (macro_invocation
+      (identifier)
+      (token_tree
+        (identifier))))
   (expression_statement
     (macro_invocation
       (identifier)
@@ -395,3 +396,169 @@ fn following() {}
     name: (identifier)
     parameters: (parameters)
     body: (block)))
+
+================================================================================
+Parenthesized or bracketed invocations continue an expression statement
+================================================================================
+
+fn f() -> bool {
+    log![a] & b;
+    cfg!(a) && b()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (type_identifier)
+    (block
+      (expression_statement
+        (binary_expression
+          (macro_invocation
+            (identifier)
+            (token_tree
+              (identifier)))
+          (identifier)))
+      (binary_expression
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier)))
+        (call_expression
+          (identifier)
+          (arguments))))))
+
+================================================================================
+Braced invocations end a statement unless followed by a method call or `?`
+================================================================================
+
+fn f() {
+    pin! { a }
+    (&mut a).await;
+    pin! { b }
+    *b = 1;
+    pin! { c };
+    pin! { d }.unwrap();
+    pin! { e }?;
+    let g = pin! { f } + 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (macro_invocation
+        (identifier)
+        (token_tree
+          (identifier)))
+      (expression_statement
+        (await_expression
+          (parenthesized_expression
+            (reference_expression
+              (mutable_specifier)
+              (identifier)))))
+      (macro_invocation
+        (identifier)
+        (token_tree
+          (identifier)))
+      (expression_statement
+        (assignment_expression
+          (unary_expression
+            (identifier))
+          (integer_literal)))
+      (expression_statement
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (macro_invocation
+              (identifier)
+              (token_tree
+                (identifier)))
+            (field_identifier))
+          (arguments)))
+      (expression_statement
+        (try_expression
+          (macro_invocation
+            (identifier)
+            (token_tree
+              (identifier)))))
+      (let_declaration
+        (identifier)
+        (binary_expression
+          (macro_invocation
+            (identifier)
+            (token_tree
+              (identifier)))
+          (integer_literal))))))
+
+================================================================================
+Attributed invocations as items
+================================================================================
+
+mod a {
+    #[b]
+    m!(c);
+    #[d]
+    m! { e }
+    fn f() {}
+}
+
+extern "C" {
+    #[b]
+    m!(c);
+    fn f();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (mod_item
+    (identifier)
+    (declaration_list
+      (attributed_declaration
+        (attribute_item
+          (attribute
+            (identifier)))
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier))))
+      (empty_statement)
+      (attributed_declaration
+        (attribute_item
+          (attribute
+            (identifier)))
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier))))
+      (function_item
+        (identifier)
+        (parameters)
+        (block))))
+  (foreign_mod_item
+    (extern_modifier
+      (string_literal
+        (string_content)))
+    (declaration_list
+      (attributed_declaration
+        (attribute_item
+          (attribute
+            (identifier)))
+        (macro_invocation
+          (identifier)
+          (token_tree
+            (identifier))))
+      (empty_statement)
+      (function_signature_item
+        (identifier)
+        (parameters)))))
