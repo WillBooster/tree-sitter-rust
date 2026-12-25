@@ -127,6 +127,7 @@ test('retains misplaced documentation without swallowing following declarations'
         try {
           const node = tree.rootNode.descendantsOfType(['line_comment', 'block_comment'])[0];
           expect(node?.text.trimEnd(), source).toBe(comment.trimEnd());
+          expect(node?.isExtra, source).toBe(true);
           expect(node?.childForFieldName('outer')?.text, source).toBe(comment.startsWith('///') ? '/' : '*');
           expect(node?.childForFieldName('doc')?.text, source).toContain('it\'s "x');
           expect(tree.rootNode.descendantsOfType('function_item').at(-1)?.childForFieldName('name')?.text, source).toBe(
