@@ -105,6 +105,76 @@ The grammar parses this feature-gated syntax without evaluating Rust's feature a
 A macro definition's anonymous `macro_rules!` node covers the `macro_rules` keyword. The `!` is a separate
 anonymous child. A macro invocation's `macro` field contains its name, including when that name is `macro_rules`.
 
+### Macro invocation bodies
+
+An error-free `macro_invocation` establishes the macro's name and balanced delimiters, not that the macro accepts the
+body. The body is a `token_tree` whose nested delimiters form nested `token_tree` nodes, and it contains no expression
+or pattern nodes. For example, `matches!(x, Some(v) if check(v))` has no `call_expression`:
+
+```scheme
+(macro_invocation
+  macro: (identifier)
+  (token_tree
+    (identifier)
+    (identifier) (token_tree (identifier))
+    (identifier) (token_tree (identifier))))
+```
+
+Punctuation and keywords such as `,` and `if` are anonymous children, so a nested comma never appears among the
+children of the outer `token_tree`. Still, do not split the source text at commas:
+`matches!((a, b), (Some(x), Some(y)) if check(x, y),)` contains five, and one separates the arguments.
+
+To inspect a body, parse it a second time with a parser for the macro you know it invokes. For the
+[standard `matches!`](https://doc.rust-lang.org/std/macro.matches.html), [`syn`](https://docs.rs/syn) with the `full`
+feature can do so:
+
+```rust
+use syn::parse::ParseStream;
+use syn::{Expr, Pat, Token};
+
+struct MatchesBody {
+    expression: Expr,
+    pattern: Pat,
+    guard: Option<Expr>,
+}
+
+fn matches_body(input: ParseStream) -> syn::Result<MatchesBody> {
+    let expression = input.parse()?;
+    input.parse::<Token![,]>()?;
+    let pattern = Pat::parse_multi_with_leading_vert(input)?;
+    let guard = if input.parse::<Option<Token![if]>>()?.is_some() {
+        Some(input.parse()?)
+    } else {
+        None
+    };
+    input.parse::<Option<Token![,]>>()?;
+    Ok(MatchesBody { expression, pattern, guard })
+}
+
+let invocation: syn::ExprMacro = syn::parse_str("matches!(x, Some(v) if check(v))")?;
+let body = invocation.mac.parse_body_with(matches_body)?;
+```
+
+| Invocation                                             | This grammar | `matches_body`                 |
+| ------------------------------------------------------ | ------------ | ------------------------------ |
+| `matches!(x, Some(v) if check(v))`                     | no error     | the guard is a call            |
+| `matches![x, Some(_) \| None, /* ok */]`               | no error     | the pattern has 2 alternatives |
+| `matches!{x, Some(v) if v > 0,}`                       | no error     | the guard is a comparison      |
+| `matches!((a, b), (Some(x), Some(y)) if check(x, y),)` | no error     | the guard is a call            |
+| `matches!(x, ,)`                                       | no error     | error: no pattern              |
+| `matches!(x, Some(v) if)`                              | no error     | error: no guard expression     |
+| `matches!(x, Some(_), extra)`                          | no error     | error: unexpected token        |
+| `matches!(x, Some(_)`                                  | error        | not reached: unclosed `(`      |
+
+Success gives you the body's structure, not proof that the compiler accepts it: `syn` also accepts a `let` guard, which
+`matches!` rejects.
+
+The name alone does not identify the macro: a crate can define its own `matches!` with another syntax. Treat an error
+from the second parse as a syntax error only if you know which macro the name resolves to. The second parse costs extra
+time, and its positions are relative to the text you pass. To map an error back to the file, add the invocation node's
+UTF-8 start byte to `error.span().byte_range()`, which requires `proc-macro2` with the `span-locations` feature. The Rust
+crate's `start_byte()` is that byte; the `startIndex` of `@willbooster/web-tree-sitter` counts UTF-16 code units instead.
+
 ## Reference nodes
 
 A joint `&&` token produces one `reference_pattern` or `reference_type` node with an anonymous `&&` child.
