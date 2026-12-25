@@ -268,7 +268,9 @@ module.exports = grammar({
           seq(
             choice(
               alias($._braced_macro_invocation, $.macro_invocation),
-              alias($._attributed_braced_macro, $.attributed_expression)
+              alias($._attributed_braced_macro, $.attributed_expression),
+              $._expression_ending_with_block,
+              alias($._block_statement_expression, $._expression)
             ),
             ';'
           )
