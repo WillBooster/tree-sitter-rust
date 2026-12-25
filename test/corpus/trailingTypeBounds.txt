@@ -161,12 +161,16 @@ trait Alias = Send + Sync +;
       (type_identifier))))
 
 ================================================================================
-Trailing plus after one bound of a type parameter
+Trailing plus after one bound, and binary plus after a type or a macro
 ================================================================================
 
 fn f<T: a::B +>() where T: Send + {}
 struct S<T: Send +>(T);
-fn g() -> u8 { x as u8 + { 1 } }
+fn g() {
+    let _ = x as a::B + { 1 };
+    let _ = x as B<C> + { 1 };
+    m!() += 1;
+}
 
 --------------------------------------------------------------------------------
 
@@ -199,11 +203,29 @@ fn g() -> u8 { x as u8 + { 1 } }
   (function_item
     (identifier)
     (parameters)
-    (type_identifier)
     (block
-      (binary_expression
-        (type_cast_expression
-          (identifier)
-          (type_identifier))
-        (block
+      (let_declaration
+        (binary_expression
+          (type_cast_expression
+            (identifier)
+            (scoped_type_identifier
+              (identifier)
+              (type_identifier)))
+          (block
+            (integer_literal))))
+      (let_declaration
+        (binary_expression
+          (type_cast_expression
+            (identifier)
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier))))
+          (block
+            (integer_literal))))
+      (expression_statement
+        (compound_assignment_expr
+          (macro_invocation
+            (identifier)
+            (token_tree))
           (integer_literal))))))
