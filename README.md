@@ -200,7 +200,7 @@ expression produce a syntax error. In attribute positions, outer documentation c
 comments remain comment extras. For documentation used as a macro repetition separator, the
 `separator` field contains a `repetition_separator` node. A line documentation separator's range
 ends before the line ending. Misplaced outer documentation where attributes are unavailable, such as
-after the last expression of a block, remains a comment extra with its `outer` and `doc` fields. Ordinary
+between an array's last element and `]`, remains a comment extra with its `outer` and `doc` fields. Ordinary
 line comments are leaf nodes; read their `text` rather than an anonymous `//` child.
 
 Parameter and list attributes retain their sibling nodes. Attributes inside parentheses also precede
