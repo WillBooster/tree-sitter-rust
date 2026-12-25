@@ -899,7 +899,6 @@ module.exports = grammar({
 
     unit_type: () => seq('(', ')'),
 
-    // Wins over `generic_type_with_turbofish`: before the block of `match None::<T> {}`, both match.
     generic_function: ($) =>
       prec(
         3,
@@ -929,7 +928,6 @@ module.exports = grammar({
         )
       ),
 
-    // Wins over `generic_type` before another `::`, where a pattern can only continue with a path.
     generic_type_with_turbofish: ($) =>
       prec(
         2,
@@ -1512,35 +1510,11 @@ module.exports = grammar({
 
     struct_pattern: ($) =>
       seq(
-        field(
-          'type',
-          choice(
-            $._type_identifier,
-            alias('Self', sym('type_identifier')),
-            alias(choice(...reservedIdentifiers), sym('type_identifier')),
-            $.scoped_type_identifier,
-            alias($._generic_struct_pattern_type, $.generic_type)
-          )
-        ),
+        field('type', choice($._type_identifier_in_type_position, $.scoped_type_identifier, $.generic_type)),
         '{',
         sepBy(',', choice($.field_pattern, $.remaining_field_pattern)),
         optional(','),
         '}'
-      ),
-
-    _generic_struct_pattern_type: ($) =>
-      seq(
-        field(
-          'type',
-          choice(
-            $._type_identifier,
-            alias('Self', sym('type_identifier')),
-            alias(choice(...reservedIdentifiers), sym('type_identifier')),
-            $.scoped_type_identifier
-          )
-        ),
-        '::',
-        field('type_arguments', $.type_arguments)
       ),
 
     field_pattern: ($) =>
