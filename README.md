@@ -166,6 +166,9 @@ let body = invocation.mac.parse_body_with(matches_body)?;
 | `matches!(x, Some(_), extra)`                          | no error     | error: unexpected token        |
 | `matches!(x, Some(_)`                                  | error        | not reached: unclosed `(`      |
 
+Success gives you the body's structure, not proof that the compiler accepts it: `syn` also accepts a `let` guard, which
+`matches!` rejects.
+
 The name alone does not identify the macro: a crate can define its own `matches!` with another syntax. Treat an error
 from the second parse as a syntax error only if you know which macro the name resolves to. The second parse costs extra
 time, and its positions are relative to the text you pass. To map an error back to the file, add the invocation node's
