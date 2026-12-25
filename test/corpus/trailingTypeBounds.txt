@@ -159,3 +159,73 @@ trait Alias = Send + Sync +;
     (trait_alias_bounds
       (type_identifier)
       (type_identifier))))
+
+================================================================================
+Trailing plus after one bound, and binary plus after a type or a macro
+================================================================================
+
+fn f<T: a::B +>() where T: Send + {}
+struct S<T: Send +>(T);
+fn g() {
+    let _ = x as a::B + { 1 };
+    let _ = x as B<C> + { 1 };
+    m!() += 1;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (scoped_type_identifier
+            (identifier)
+            (type_identifier)))))
+    (parameters)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))
+    (block))
+  (struct_item
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (trait_bounds
+          (type_identifier))))
+    (ordered_field_declaration_list
+      (type_identifier)))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (binary_expression
+          (type_cast_expression
+            (identifier)
+            (scoped_type_identifier
+              (identifier)
+              (type_identifier)))
+          (block
+            (integer_literal))))
+      (let_declaration
+        (binary_expression
+          (type_cast_expression
+            (identifier)
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier))))
+          (block
+            (integer_literal))))
+      (expression_statement
+        (compound_assignment_expr
+          (macro_invocation
+            (identifier)
+            (token_tree))
+          (integer_literal))))))

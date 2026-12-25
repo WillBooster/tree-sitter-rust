@@ -192,6 +192,10 @@ module.exports = grammar({
     sym('_macro_escaped_dollar_prefix'),
   ],
 
+  // The scanner takes any `+` before a token such as `{` or `)` as trailing, so states that accept a binary `+` (as `-`
+  // shows) or a `+` in a macro (as `*` shows) must not accept this token.
+  mergeableExternals: () => [{ token: sym('_trailing_type_bound_plus'), unless: ['-', '*'] }],
+
   supertypes: ($) => [
     $._declaration_statement,
     $._foreign_declaration_statement,
@@ -205,6 +209,7 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
+    $._trailing_plus,
     $._path,
     $._type_identifier,
     $._type_identifier_in_type_position,
@@ -716,7 +721,7 @@ module.exports = grammar({
       ),
 
     trait_alias_bounds: ($) =>
-      seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+')),
+      seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional($._trailing_plus)),
 
     associated_type: ($) => associatedType($),
 
@@ -724,7 +729,12 @@ module.exports = grammar({
 
     trait_bounds: ($) =>
       prec.right(
-        seq(':', optional(seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional('+'))))
+        seq(
+          ':',
+          optional(
+            seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional($._trailing_plus))
+          )
+        )
       ),
 
     higher_ranked_trait_bound: ($) =>
@@ -952,8 +962,10 @@ module.exports = grammar({
       seq(
         choice($.dynamic_type, $.abstract_type),
         repeat(seq('+', choice($.lifetime, $._type, $.use_bounds, prec.dynamic(-2, $.higher_ranked_trait_bound)))),
-        alias(sym('_trailing_type_bound_plus'), '+')
+        $._trailing_plus
       ),
+
+    _trailing_plus: () => alias(sym('_trailing_type_bound_plus'), '+'),
 
     use_bounds: ($) =>
       seq(
