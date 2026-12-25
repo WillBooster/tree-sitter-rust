@@ -667,31 +667,7 @@ module.exports = grammar({
     where_clause: ($) => prec.right(seq('where', optional(seq(sepBy1(',', $.where_predicate), optional(','))))),
 
     where_predicate: ($) =>
-      seq(
-        field(
-          'left',
-          choice(
-            $.lifetime,
-            $._type_identifier_in_type_position,
-            $.scoped_type_identifier,
-            $.generic_type,
-            alias($._generic_type_turbofish, $.generic_type),
-            $.reference_type,
-            $.pointer_type,
-            $.tuple_type,
-            $.unit_type,
-            $.function_type,
-            $.dynamic_type,
-            $.bounded_type,
-            alias($._trailing_bounded_type, $.bounded_type),
-            $.macro_invocation,
-            $.never_type,
-            $.array_type,
-            $.higher_ranked_trait_bound
-          )
-        ),
-        field('bounds', $.trait_bounds)
-      ),
+      seq(field('left', choice($.lifetime, $._type, $.higher_ranked_trait_bound)), field('bounds', $.trait_bounds)),
 
     impl_item: ($) =>
       seq(
@@ -708,15 +684,7 @@ module.exports = grammar({
     _impl_trait: ($) =>
       seq(
         optional(choice('!', 'const', seq('~', 'const'))),
-        field(
-          'trait',
-          choice(
-            $._type_identifier_in_type_position,
-            $.scoped_type_identifier,
-            $.generic_type,
-            alias($._generic_type_turbofish, $.generic_type)
-          )
-        ),
+        field('trait', choice($._type_identifier_in_type_position, $.scoped_type_identifier, $.generic_type)),
         'for'
       ),
 
@@ -868,7 +836,6 @@ module.exports = grammar({
         $.metavariable,
         $.pointer_type,
         $.generic_type,
-        alias($._generic_type_turbofish, $.generic_type),
         $.scoped_type_identifier,
         $.tuple_type,
         $.unit_type,
@@ -955,32 +922,21 @@ module.exports = grammar({
       prec(
         1,
         seq(
-          field(
-            'type',
-            choice(
-              $._type_identifier,
-              alias('Self', sym('type_identifier')),
-              alias(choice(...reservedIdentifiers), $.identifier),
-              $.scoped_type_identifier
-            )
-          ),
+          field('type', choice($._type_identifier_in_type_position, $.scoped_type_identifier)),
+          optional('::'),
           field('type_arguments', $.type_arguments)
         )
       ),
 
+    // Wins over `generic_type` before another `::`, where a pattern can only continue with a path.
     generic_type_with_turbofish: ($) =>
-      seq(
-        field(
-          'type',
-          choice(
-            $._type_identifier,
-            alias('Self', sym('type_identifier')),
-            alias(choice(...reservedIdentifiers), sym('type_identifier')),
-            $.scoped_identifier
-          )
-        ),
-        '::',
-        field('type_arguments', $.type_arguments)
+      prec(
+        2,
+        seq(
+          field('type', choice($._type_identifier_in_type_position, $.scoped_identifier)),
+          '::',
+          field('type_arguments', $.type_arguments)
+        )
       ),
 
     bounded_type: ($) =>
@@ -1053,7 +1009,6 @@ module.exports = grammar({
               $.removed_trait_bound,
               $.modified_trait_bound,
               $.generic_type,
-              alias($._generic_type_turbofish, $.generic_type),
               $.function_type,
               $.tuple_type,
               $.bounded_type
@@ -1074,7 +1029,6 @@ module.exports = grammar({
             $._type_identifier_in_type_position,
             $.scoped_type_identifier,
             $.generic_type,
-            alias($._generic_type_turbofish, $.generic_type),
             $.function_type,
             $.tuple_type
           )
@@ -1822,23 +1776,6 @@ module.exports = grammar({
       ),
 
     frontmatter_info_string: () => token.immediate(new RegExp(`${identifierStart}[_.${xidContinue}-]*`, 'u')),
-    _generic_type_turbofish: ($) =>
-      prec(
-        1,
-        seq(
-          field(
-            'type',
-            choice(
-              $._type_identifier,
-              alias('Self', sym('type_identifier')),
-              alias(choice(...reservedIdentifiers), $.identifier),
-              $.scoped_type_identifier
-            )
-          ),
-          '::',
-          field('type_arguments', $.type_arguments)
-        )
-      ),
   },
 });
 

@@ -44,8 +44,9 @@ test.each([
 
 test.each([
   ['type A = union::<u8>::Item;', 'type_identifier'],
-  ['type B = std::vec::Vec::<u8>::Item;', 'scoped_identifier'],
-])('preserves existing turbofish prefix nodes in %s', async (source, kind) => {
+  ['type B = std::vec::Vec::<u8>::Item;', 'scoped_type_identifier'],
+  ['type C = std::vec::Vec<u8>::Item;', 'scoped_type_identifier'],
+])('names the generic prefix of a type as a type in %s', async (source, kind) => {
   await Parser.init();
   const parser = new Parser();
   const language = await Language.load('tree-sitter-rust.wasm');
