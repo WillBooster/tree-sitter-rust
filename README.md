@@ -168,8 +168,8 @@ let body = invocation.mac.parse_body_with(matches_body)?;
 
 The name alone does not identify the macro: a crate can define its own `matches!` with another syntax. Treat an error
 from the second parse as a syntax error only if you know which macro the name resolves to. The second parse costs extra
-time, and its positions are relative to the text you pass, so add the invocation's start position to map them back to
-the file.
+time, and its positions are relative to the text you pass. To map an error back to the file, add the invocation node's
+start byte to `error.span().byte_range()`, which requires `proc-macro2` with the `span-locations` feature.
 
 ## Reference nodes
 
