@@ -681,6 +681,7 @@ static bool mark_break_before_brace(TSLexer *lexer, const TSLexerCheckpoint *bou
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Keeps the comment token when break lookahead fails.
+// code-gauge-allow functionNcss -- one pass classifies every comment kind after its shared prefix
 static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const TSLexerCheckpoint *break_boundary) {
     advance(lexer);
     bool line = lexer->lookahead == '/';
