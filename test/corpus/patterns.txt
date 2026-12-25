@@ -754,3 +754,26 @@ fn nested(value: Box<Box<(i32, i32)>>) {
               (identifier)
               (identifier))))
         (identifier)))))
+
+================================================================================
+Or patterns with a leading vertical bar inside tuple patterns
+================================================================================
+
+fn f((|a | b, | c): T) {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (tuple_pattern
+          (or_pattern
+            (or_pattern
+              (identifier))
+            (identifier))
+          (or_pattern
+            (identifier)))
+        (type_identifier)))
+    (block)))

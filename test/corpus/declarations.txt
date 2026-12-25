@@ -481,7 +481,7 @@ use ::*;
         (identifier))))
   (use_declaration
     argument: (use_wildcard
-      (scoped_identifier
+      path: (scoped_identifier
         path: (scoped_identifier
           path: (identifier)
           name: (identifier))
@@ -520,7 +520,7 @@ use ::*;
       path: (identifier)
       list: (use_list
         (use_wildcard
-          (identifier)))))
+          path: (identifier)))))
   (use_declaration
     argument: (scoped_use_list
       path: (identifier)
@@ -2632,7 +2632,7 @@ Crate visibility
 ================================================================================
 
 crate mod foo;
-crate struct Foo(crate crate::Bar);
+crate struct Foo(crate crate::Bar, crate::a::Bar<T>);
 crate fn foo() { }
 crate const X: u32 = 0;
 
@@ -2652,7 +2652,15 @@ crate const X: u32 = 0;
         (crate))
       (scoped_type_identifier
         (crate)
-        (type_identifier))))
+        (type_identifier))
+      (generic_type
+        (scoped_type_identifier
+          (scoped_identifier
+            (crate)
+            (identifier))
+          (type_identifier))
+        (type_arguments
+          (type_identifier)))))
   (function_item
     (visibility_modifier
       (crate))
