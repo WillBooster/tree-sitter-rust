@@ -2024,56 +2024,6 @@
         }
       ]
     },
-    "_orphan_doc_expression": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_orphan_doc_attribute"
-          },
-          "named": true,
-          "value": "attribute_item"
-        },
-        {
-          "type": "FIELD",
-          "name": "value",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_orphan_doc_missing_owner"
-            },
-            "named": true,
-            "value": "identifier"
-          }
-        }
-      ]
-    },
-    "_orphan_doc_attribute": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_orphan_line_comment"
-          },
-          "named": true,
-          "value": "line_comment"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_orphan_block_comment"
-          },
-          "named": true,
-          "value": "block_comment"
-        }
-      ]
-    },
     "inner_attribute_item": {
       "type": "SEQ",
       "members": [
@@ -5779,23 +5729,6 @@
           ]
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_orphan_doc_expression"
-              },
-              "named": true,
-              "value": "attributed_expression"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "STRING",
           "value": ")"
         }
@@ -9242,23 +9175,6 @@
           ]
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_orphan_doc_expression"
-              },
-              "named": true,
-              "value": "attributed_expression"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "STRING",
           "value": "]"
         }
@@ -9285,23 +9201,6 @@
         {
           "type": "SYMBOL",
           "name": "_expression"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_orphan_doc_expression"
-              },
-              "named": true,
-              "value": "attributed_expression"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         },
         {
           "type": "STRING",
@@ -10960,23 +10859,6 @@
           ]
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_orphan_doc_expression"
-              },
-              "named": true,
-              "value": "attributed_expression"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "STRING",
           "value": "}"
         }
@@ -12614,46 +12496,6 @@
         }
       ]
     },
-    "_orphan_line_comment": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_orphan_line_doc_comment_start"
-          },
-          "named": false,
-          "value": "//"
-        },
-        {
-          "type": "FIELD",
-          "name": "outer",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_outer_line_doc_comment_marker"
-            },
-            "named": true,
-            "value": "outer_doc_comment_marker"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "doc",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_line_doc_content"
-            },
-            "named": true,
-            "value": "doc_comment"
-          }
-        }
-      ]
-    },
     "block_comment": {
       "type": "SEQ",
       "members": [
@@ -12754,58 +12596,6 @@
           "content": {
             "type": "SYMBOL",
             "name": "_outer_block_comment_start"
-          },
-          "named": false,
-          "value": "/*"
-        },
-        {
-          "type": "FIELD",
-          "name": "outer",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_outer_block_doc_comment_marker"
-            },
-            "named": true,
-            "value": "outer_doc_comment_marker"
-          }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "doc",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_block_comment_content"
-                },
-                "named": true,
-                "value": "doc_comment"
-              }
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "*/"
-        }
-      ]
-    },
-    "_orphan_block_comment": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_orphan_block_doc_comment_start"
           },
           "named": false,
           "value": "/*"
@@ -13411,18 +13201,6 @@
     {
       "type": "SYMBOL",
       "name": "_inner_line_doc_comment_marker"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_orphan_line_doc_comment_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_orphan_block_doc_comment_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_orphan_doc_missing_owner"
     },
     {
       "type": "SYMBOL",

@@ -1,7 +1,7 @@
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-test('attaches outer documentation to its declaration and rejects orphan documentation', async () => {
+test('attaches outer documentation to its declaration', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-rust.wasm');
   const parser = new Parser().setLanguage(language);
@@ -25,23 +25,6 @@ test('attaches outer documentation to its declaration and rejects orphan documen
           expect(wrapper?.namedChildren[0]?.namedChildren[0]?.childForFieldName('outer')?.text).toBe(
             doc.startsWith('///') ? '/' : '*'
           );
-        } finally {
-          tree.delete();
-        }
-      }
-      for (const source of [
-        doc,
-        `mod m { fn f() {} ${doc} }`,
-        `fn f() { ${doc} }`,
-        `struct S { ${doc} }`,
-        `fn f() { 1 ${doc} }`,
-        `fn f() { (1 ${doc}) }`,
-        `fn f() { [1 ${doc}] }`,
-        `fn f() { 1 ${doc} /* ordinary */ }`,
-      ]) {
-        const tree = parser.parse(source)!;
-        try {
-          expect(tree.rootNode.hasError, source).toBe(true);
         } finally {
           tree.delete();
         }
@@ -132,6 +115,9 @@ test('retains misplaced documentation without swallowing following declarations'
         `fn f() { let x: ${comment} u8 = 1; }`,
         `use a::{${comment} b};`,
         `fn f() { let x = 1 ${comment}; }`,
+        `fn f() { 1 ${comment} }`,
+        `fn f() { let x = [1 ${comment}]; }`,
+        `fn f(x: u8 ${comment}) {}`,
         `type T = Vec<${comment}u8>;`,
         `fn f<T: ${comment}Clone>() {}`,
         `fn f<T>() where T: ${comment}Clone {}`,
@@ -141,6 +127,7 @@ test('retains misplaced documentation without swallowing following declarations'
         try {
           const node = tree.rootNode.descendantsOfType(['line_comment', 'block_comment'])[0];
           expect(node?.text.trimEnd(), source).toBe(comment.trimEnd());
+          expect(node?.isExtra, source).toBe(true);
           expect(node?.childForFieldName('outer')?.text, source).toBe(comment.startsWith('///') ? '/' : '*');
           expect(node?.childForFieldName('doc')?.text, source).toContain('it\'s "x');
           expect(tree.rootNode.descendantsOfType('function_item').at(-1)?.childForFieldName('name')?.text, source).toBe(
@@ -265,109 +252,6 @@ test('retains outer documentation in broken use lists and type annotations', asy
           ).toContain('after');
         } finally {
           tree.delete();
-        }
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('rejects orphan documentation without exposing its text to Rust recovery', async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load('tree-sitter-rust.wasm'));
-  try {
-    for (const doc of ['/// it\'s "x\n', '/** it\'s "x */']) {
-      for (const head of [
-        `fn f() { 1 ${doc} }`,
-        `fn f(x: u8 ${doc}) {}`,
-        `fn f() { let x = [1 ${doc}]; }`,
-        `fn f() { let x = 1 ${doc} }`,
-        `fn f() { let x: u8 ${doc} }`,
-      ]) {
-        const source = `${head} fn after() { let s = "y"; }`;
-        const tree = parser.parse(source)!;
-        try {
-          expect(tree.rootNode.hasError, source).toBe(true);
-          const comment = tree.rootNode.descendantsOfType(['line_comment', 'block_comment'])[0];
-          expect(comment?.text, source).toBe(doc);
-          expect(comment?.childForFieldName('outer')?.text, source).toBe(doc.startsWith('///') ? '/' : '*');
-          expect(comment?.childForFieldName('doc')?.text.trim(), source).toBe('it\'s "x');
-          expect(
-            tree.rootNode.descendantsOfType('function_item').map((node) => node.childForFieldName('name')?.text),
-            source
-          ).toEqual(['f', 'after']);
-        } finally {
-          tree.delete();
-        }
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('preserves completed operands before orphan documentation with or without following trivia', async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load('tree-sitter-rust.wasm'));
-  try {
-    for (const doc of ['/// docs\n', '/** docs */']) {
-      for (const trivia of ['', ' ', ' /* ordinary */ ']) {
-        for (const [operand, suffix, nodeType] of [
-          ['1', '', 'integer_literal'],
-          ['g(1)', '', 'call_expression'],
-          ['[1', ']', 'integer_literal'],
-          ['(1', ')', 'integer_literal'],
-        ] as const) {
-          const source = `fn f() { ${operand} ${doc}${trivia}${suffix} } fn after() {}`;
-          const tree = parser.parse(source)!;
-          try {
-            expect(tree.rootNode.hasError, source).toBe(true);
-            expect(
-              tree.rootNode.descendantsOfType(nodeType).map((node) => node.text),
-              source
-            ).toContain(nodeType === 'call_expression' ? 'g(1)' : '1');
-            expect(tree.rootNode.descendantsOfType(['line_comment', 'block_comment'])[0]?.text, source).toBe(doc);
-            expect(
-              tree.rootNode.descendantsOfType('function_item').map((node) => node.childForFieldName('name')?.text),
-              source
-            ).toEqual(['f', 'after']);
-          } finally {
-            tree.delete();
-          }
-        }
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('keeps orphan documentation recovery inside its closing boundary when a statement is unfinished', async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load('tree-sitter-rust.wasm'));
-  try {
-    for (const doc of ['/// it\'s "x\n', '/** it\'s "x */']) {
-      for (const value of [`[1 ${doc}]`, `[(1) ${doc}]`, `(1 ${doc})`]) {
-        for (const following of ['fn after() { let s = "y"; }', 'fn g() {}\nfn after() {}']) {
-          const source = `fn f() { let x = ${value} } ${following}`;
-          const tree = parser.parse(source)!;
-          try {
-            expect(tree.rootNode.hasError, source).toBe(true);
-            expect(
-              tree.rootNode.descendantsOfType('function_item').map((node) => node.childForFieldName('name')?.text),
-              source
-            ).toEqual(following.startsWith('fn g') ? ['f', 'g', 'after'] : ['f', 'after']);
-            const comment = tree.rootNode.descendantsOfType(['line_comment', 'block_comment'])[0];
-            expect(comment?.text, source).toBe(doc);
-            expect(comment?.childForFieldName('doc')?.text.trim(), source).toBe('it\'s "x');
-            expect(
-              tree.rootNode.descendantsOfType('integer_literal').map((node) => node.text),
-              source
-            ).toContain('1');
-          } finally {
-            tree.delete();
-          }
         }
       }
     }

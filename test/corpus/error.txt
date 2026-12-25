@@ -77,16 +77,10 @@ Longer json macro contents
         (ERROR
           (string_literal
             (string_content))
-          (expression_statement
-            (block
-              (string_literal
-                (string_content))
-              (ERROR
-                (identifier))))
-          (field_expression
-            (string_literal
-              (string_content))
-            (field_identifier))
+          (string_literal
+            (string_content))
+          (string_literal
+            (string_content))
           (string_literal
             (string_content))
           (call_expression
@@ -97,9 +91,8 @@ Longer json macro contents
           (string_literal
             (string_content))
           (string_literal
-            (string_content)))
-        (string_literal
-          (string_content)))
-      (ERROR))
+            (string_content))
+          (string_literal
+            (string_content)))))
     (MISSING ";")))
 
