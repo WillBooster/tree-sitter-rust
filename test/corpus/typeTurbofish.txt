@@ -243,3 +243,56 @@ fn take<T: E::<A>::V>() where E::<A>::V: Clone {}
         (trait_bounds
           (type_identifier))))
     (block)))
+
+================================================================================
+Turbofish values before a block
+================================================================================
+
+fn main() {
+    match None::<A> { _ => {} }
+    if x == a::B::<A> { y(); }
+    let _ = S::<A> { y: 1 };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (match_expression
+          (generic_function
+            (identifier)
+            (type_arguments
+              (type_identifier)))
+          (match_block
+            (match_arm
+              (match_pattern)
+              (block)))))
+      (expression_statement
+        (if_expression
+          (binary_expression
+            (identifier)
+            (generic_function
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (type_arguments
+                (type_identifier))))
+          (block
+            (expression_statement
+              (call_expression
+                (identifier)
+                (arguments))))))
+      (let_declaration
+        (struct_expression
+          (generic_type_with_turbofish
+            (type_identifier)
+            (type_arguments
+              (type_identifier)))
+          (field_initializer_list
+            (field_initializer
+              (field_identifier)
+              (integer_literal))))))))

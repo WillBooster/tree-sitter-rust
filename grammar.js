@@ -899,9 +899,10 @@ module.exports = grammar({
 
     unit_type: () => seq('(', ')'),
 
+    // Wins over `generic_type_with_turbofish`: before the block of `match None::<T> {}`, both match.
     generic_function: ($) =>
       prec(
-        1,
+        3,
         seq(
           field(
             'function',

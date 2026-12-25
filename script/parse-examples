@@ -68,6 +68,9 @@ clone cc-rs https://github.com/rust-lang/cc-rs 871d8ce840da5142487f846ad11bc0a0d
 # Apache-2.0
 clone alacritty https://github.com/alacritty/alacritty e6b67c3ab1470bc42370d561e63c9e7f1ab549dc \
   '/alacritty/src/**/*.rs' '/alacritty_terminal/src/**/*.rs' '!/alacritty_terminal/src/**/tests.rs'
+# Apache-2.0
+clone raven-nest-mcp https://github.com/tidynest/raven-nest-mcp 5573ddc5ef890d556e8dbeeaabf2a3e5c8660a24 \
+  '/crates/raven-server/src/tools/wpscan.rs'
 
 files=$(mktemp)
 output=$(mktemp)
