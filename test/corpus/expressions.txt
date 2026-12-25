@@ -1459,6 +1459,43 @@ const a : A = unsafe { foo() };
           (arguments))))))
 
 ================================================================================
+Block-like statements with a trailing semicolon
+================================================================================
+
+match x {};
+#[a] { b };
+if a {};;
+match x {}.b();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (match_expression
+      (identifier)
+      (match_block)))
+  (expression_statement
+    (attributed_expression
+      (attribute_item
+        (attribute
+          (identifier)))
+      (block
+        (identifier))))
+  (expression_statement
+    (if_expression
+      (identifier)
+      (block)))
+  (empty_statement)
+  (expression_statement
+    (call_expression
+      (field_expression
+        (match_expression
+          (identifier)
+          (match_block))
+        (field_identifier))
+      (arguments))))
+
+================================================================================
 Inline const or Const blocks as expression
 ================================================================================
 
@@ -1475,7 +1512,6 @@ let three_ranges = [const { (0..=5).into_inner() }; 3];
         (binary_expression
           left: (integer_literal)
           right: (integer_literal)))))
-  (empty_statement)
   (expression_statement
     (if_expression
       condition: (binary_expression

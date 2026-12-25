@@ -102,6 +102,19 @@
                     },
                     "named": true,
                     "value": "attributed_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_expression_ending_with_block"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_block_statement_expression"
+                    },
+                    "named": true,
+                    "value": "_expression"
                   }
                 ]
               },

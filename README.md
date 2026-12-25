@@ -107,6 +107,8 @@ anonymous child. A macro invocation's `macro` field contains its name, including
 
 At the start of a statement, a braced invocation ends the statement unless `.` or `?` follows, as in rustc. A
 parenthesized or bracketed invocation is an expression that can continue, so `cfg!(a) && b` is one `binary_expression`.
+A semicolon right after a braced invocation or a block-like expression such as `match x {}` belongs to the same
+`expression_statement`.
 
 ### Macro invocation bodies
 
