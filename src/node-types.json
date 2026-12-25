@@ -3476,10 +3476,6 @@
           "named": true
         },
         {
-          "type": "attributed_expression",
-          "named": true
-        },
-        {
           "type": "parameter",
           "named": true
         },

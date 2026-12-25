@@ -35,9 +35,6 @@ enum TokenType {
     OUTER_BLOCK_COMMENT_START,
     LINE_OUTER_DOC_MARKER,
     LINE_INNER_DOC_MARKER,
-    ORPHAN_LINE_DOC_COMMENT_START,
-    ORPHAN_BLOCK_DOC_COMMENT_START,
-    ORPHAN_DOC_MISSING_OWNER,
     TRAILING_TYPE_BOUND_PLUS,
     SHEBANG,
     BREAK_BEFORE_BRACE,
@@ -386,8 +383,7 @@ static bool skip_break_comment(TSLexer *lexer, bool line, bool third_star);
 static bool look_past_break_comment(Scanner *scanner, TSLexer *lexer, const TSLexerCheckpoint *boundary,
                                     bool line, bool third_star);
 static inline bool is_outer_comment_prefix(TSLexer *lexer, bool line);
-static enum TokenType outer_comment_token(TSLexer *lexer, const bool *valid_symbols, bool line);
-static bool outer_comment_has_following_token(TSLexer *lexer, bool line);
+static enum TokenType outer_comment_token(const bool *valid_symbols, bool line);
 static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only);
 static bool scan_trailing_type_bound_plus(TSLexer *lexer);
 static bool scan_macro_escaped_dollar_prefix(TSLexer *lexer);
@@ -710,7 +706,7 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, const bool *val
         return true;
     }
     enum TokenType token = line ? ORDINARY_LINE_COMMENT : ORDINARY_BLOCK_COMMENT_START;
-    if (doc) token = outer_comment_token(lexer, valid_symbols, line);
+    if (doc) token = outer_comment_token(valid_symbols, line);
     if (!valid_symbols[token]) return false;
     if (token == ORDINARY_LINE_COMMENT) {
         while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
@@ -746,22 +742,10 @@ static inline bool is_outer_comment_prefix(TSLexer *lexer, bool line) {
     return line ? lexer->lookahead != '/' : lexer->lookahead != '*' && lexer->lookahead != '/';
 }
 
-static enum TokenType outer_comment_token(TSLexer *lexer, const bool *valid_symbols, bool line) {
-    enum TokenType fallback = line ? EXTRA_LINE_DOC_COMMENT_START : ORDINARY_BLOCK_COMMENT_START;
-    if (valid_symbols[ERROR_SENTINEL]) return fallback;
+static enum TokenType outer_comment_token(const bool *valid_symbols, bool line) {
     enum TokenType attached = line ? OUTER_LINE_COMMENT_START : OUTER_BLOCK_COMMENT_START;
-    if (valid_symbols[attached]) return attached;
-    enum TokenType orphan = line ? ORPHAN_LINE_DOC_COMMENT_START : ORPHAN_BLOCK_DOC_COMMENT_START;
-    if (valid_symbols[orphan] && !outer_comment_has_following_token(lexer, line)) return orphan;
-    return fallback;
-}
-
-static bool outer_comment_has_following_token(TSLexer *lexer, bool line) {
-    if (line) {
-        while (lexer->lookahead != '\n' && !at_eof(lexer)) advance(lexer);
-    } else if (!skip_block_comment_body(lexer)) return true;
-    if (!scan_trivia(lexer, true)) return true;
-    return !at_eof(lexer) && lexer->lookahead != '}' && lexer->lookahead != ')' && lexer->lookahead != ']';
+    if (valid_symbols[attached] && !valid_symbols[ERROR_SENTINEL]) return attached;
+    return line ? EXTRA_LINE_DOC_COMMENT_START : ORDINARY_BLOCK_COMMENT_START;
 }
 
 static inline void skip_token_whitespace(TSLexer *lexer, bool rust_only) {
