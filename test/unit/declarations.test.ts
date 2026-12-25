@@ -163,19 +163,17 @@ const associatedConstantSources = [
   'trait T { const VALUE: u8; fn retained() {} } struct S; impl T for S { const VALUE: u8 = 1; fn retained() {} }',
 ];
 
-test.each(associatedConstantSources.flatMap((source) => ['VALUE', '_', 'r#_'].map((name) => ({ source, name }))))(
-  'parses associated constant name $name in $source and preserves neighboring declarations',
-  async ({ source: declaration, name }) => {
+test.each(associatedConstantSources)(
+  'parses the associated constant in %s and preserves neighboring declarations',
+  async (declaration) => {
     await Parser.init();
     const language = await Language.load('tree-sitter-rust.wasm');
     const parser = new Parser().setLanguage(language);
     const start = declaration.lastIndexOf('VALUE');
-    const source =
-      declaration.slice(0, start) + name + declaration.slice(start + 'VALUE'.length) + '\nfn following() {}\n';
-    const invalid = name !== 'VALUE';
+    const source = `${declaration}\nfn following() {}\n`;
     const tree = parser.parse(source)!;
     try {
-      expect(tree.rootNode.hasError, source).toBe(invalid);
+      expect(tree.rootNode.hasError, source).toBe(false);
       const functions = fieldNodes(tree.rootNode, 'function_item', 'name', 'identifier');
       for (const expected of ['retained', 'following']) {
         const nameStart = source.lastIndexOf(expected);
@@ -186,13 +184,11 @@ test.each(associatedConstantSources.flatMap((source) => ['VALUE', '_', 'r#_'].ma
           )
         ).toBe(true);
       }
-      if (!invalid) {
-        expect(
-          fieldNodes(tree.rootNode, 'const_item', 'name', 'identifier').some(
-            (node) => node.text === 'VALUE' && node.startIndex === start
-          )
-        ).toBe(true);
-      }
+      expect(
+        fieldNodes(tree.rootNode, 'const_item', 'name', 'identifier').some(
+          (node) => node.text === 'VALUE' && node.startIndex === start
+        )
+      ).toBe(true);
     } finally {
       tree.delete();
       parser.delete();

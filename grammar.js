@@ -32,23 +32,18 @@ const PREC = {
   closure: -1,
 };
 
-// Rust uses Unicode 17, while the parser generator's regex tables are older.
-const xidStart = identifierClass(/\p{XID_Start}/u);
-const xidContinue = identifierClass(/\p{XID_Continue}/u);
-const identifierStart = `[_${xidStart}]`;
-const identifierContinue = `[_${xidContinue}]`;
+// Outside strings, character literals, and comments, the only non-ASCII characters in valid Rust are whitespace and those
+// of identifiers, so tables of XID_Start and XID_Continue would enlarge the parser only to reject invalid input.
+const letter = String.raw`a-zA-Z[^\x00-\x7F\u0085\u200E\u200F\u2028\u2029]`;
+const identifierStart = `[_${letter}]`;
+const identifierContinue = `[_0-9${letter}]`;
 const identifierBody = `${identifierStart}${identifierContinue}*`;
-const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'u');
-const literalSuffix = new RegExp(identifierBody, 'u');
-const numericSuffix = new RegExp(`[${xidStart}]${identifierContinue}*`, 'u');
-const numericSuffixWithoutExponent = new RegExp(`[[${xidStart}]--[eE]]${identifierContinue}*`, 'v');
-const zeroNumericSuffix = new RegExp(`[[${xidStart}]--[eEbox]]${identifierContinue}*`, 'v');
-const hexadecimalSuffix = new RegExp(`[[${xidStart}]--[a-fA-F]]${identifierContinue}*`, 'v');
-
-const nonAsciiOrRawMacroName = new RegExp(
-  String.raw`(?:[[${xidStart}]--[\x00-\x7f]]${identifierContinue}*|[_a-zA-Z]${identifierContinue}*[[${xidContinue}]--[\x00-\x7f]]${identifierContinue}*|r#${identifierBody})`,
-  'v'
-);
+const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'v');
+const literalSuffix = new RegExp(identifierBody, 'v');
+const numericSuffix = new RegExp(`[${letter}]${identifierContinue}*`, 'v');
+const numericSuffixWithoutExponent = new RegExp(`[[${letter}]--[eE]]${identifierContinue}*`, 'v');
+const zeroNumericSuffix = new RegExp(`[[${letter}]--[eEbox]]${identifierContinue}*`, 'v');
+const hexadecimalSuffix = new RegExp(`[[${letter}]--[a-fA-F]]${identifierContinue}*`, 'v');
 
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
@@ -199,7 +194,6 @@ module.exports = grammar({
   supertypes: ($) => [
     $._declaration_statement,
     $._foreign_declaration_statement,
-    $._associated_declaration_statement,
     $._block_statement_expression,
     $._expression,
     $._type,
@@ -210,6 +204,7 @@ module.exports = grammar({
 
   inline: ($) => [
     $._trailing_plus,
+    $._element,
     $._path,
     $._type_identifier,
     $._type_identifier_in_type_position,
@@ -231,18 +226,17 @@ module.exports = grammar({
     [$.field_initializer_list, $.block],
     [$._postfix_operand, $.shorthand_field_initializer],
     [$.function_modifiers, $.modified_trait_bound],
-    [$.function_modifiers, $._impl_trait, $.modified_trait_bound],
+    [$.function_modifiers, $._impl_modifier, $.modified_trait_bound],
+    [$._impl_modifier, $.modified_trait_bound],
     [$.const_item, $.function_modifiers],
-    [$._associated_const_item, $.function_modifiers],
     // Local ambiguity due to anonymous types:
     // See https://internals.rust-lang.org/t/pre-rfc-deprecating-anonymous-parameters/3710
     [$._type, $._pattern],
     [$._type, $._trailing_bounded_type],
     [$.unit_type, $.tuple_pattern],
     [$.scoped_identifier, $.scoped_type_identifier],
-    [$.parameters, $.tuple_struct_pattern],
+    [$.parameters, $._pattern_arguments],
     [$.visibility_modifier],
-    [$.visibility_modifier, $.scoped_identifier, $.scoped_type_identifier],
     [$.foreign_mod_item, $.function_modifiers],
     [$.function_modifiers, $.impl_item, $.trait_item],
     [$.function_modifiers, $.trait_item],
@@ -252,11 +246,12 @@ module.exports = grammar({
     global: () => globalKeywords,
     token_tree: () => [],
     lifetime_declaration: () => [...globalKeywords, 'r#static', 'r#_'],
-    associated_const_name: () => [...globalKeywords, 'r#_'],
   },
 
   word: ($) => $.identifier,
 
+  // Hidden rules such as `_struct_tail` and `_scope` exist to keep the parser small: the generator copies the states of a
+  // rule for each combination of the optional or alternative elements before them, and a hidden rule ends that.
   rules: {
     source_file: ($) =>
       seq(sym('_frontmatter_context'), optional(sym('shebang')), optional($.frontmatter), repeat($._statement)),
@@ -295,30 +290,32 @@ module.exports = grammar({
 
     attributed_declaration: ($) => seq($._outer_attributes, field('declaration', $._attributable_declaration)),
 
-    _attributable_declaration: ($) => attributableDeclaration($, $.const_item),
-
-    _associated_declaration_statement: ($) =>
+    _attributable_declaration: ($) =>
       choice(
-        $.empty_statement,
-        $.inner_attribute_item,
-        $._associated_attributable_declaration,
-        alias($._associated_attributed_declaration, $.attributed_declaration)
+        $.const_item,
+        alias($._braced_macro_invocation, $.macro_invocation),
+        $.macro_definition,
+        $.decl_macro,
+        $.mod_item,
+        $.foreign_mod_item,
+        $.struct_item,
+        $.union_item,
+        $.enum_item,
+        $.type_item,
+        $.function_item,
+        $.function_signature_item,
+        $.impl_item,
+        $.trait_item,
+        $.trait_alias,
+        $.associated_type,
+        $.let_declaration,
+        $.use_declaration,
+        $.extern_crate_declaration,
+        $.static_item
       ),
-
-    _associated_attributable_declaration: ($) =>
-      attributableDeclaration(
-        $,
-        alias($._associated_const_item, $.const_item),
-        $.macro_invocation,
-        alias($._associated_type_item, $.type_item),
-        alias($._associated_type_declaration, $.associated_type)
-      ),
-
-    _associated_attributed_declaration: ($) =>
-      seq($._outer_attributes, field('declaration', $._associated_attributable_declaration)),
 
     macro_definition: ($) => {
-      const rules = seq(repeat(seq($.macro_rule, ';')), optional($.macro_rule));
+      const rules = optional($._macro_rules);
 
       return seq(
         alias('macro_rules', 'macro_rules!'),
@@ -328,11 +325,11 @@ module.exports = grammar({
       );
     },
 
+    _macro_rules: ($) => choice(seq(repeat1(seq($.macro_rule, ';')), optional($.macro_rule)), $.macro_rule),
+
     decl_macro: ($) =>
       seq(
-        optional($.visibility_modifier),
-        'macro',
-        field('name', choice($.identifier, $._reserved_identifier)),
+        $._decl_macro_head,
         choice(
           seq(
             field('parameters', alias($._parenthesized_macro_pattern, $.token_tree_pattern)),
@@ -342,12 +339,12 @@ module.exports = grammar({
         )
       ),
 
-    _decl_macro_rules: ($) =>
-      seq(
-        '{',
-        optional(seq(sepBy1(',', choice($.macro_rule, alias($._decorator_macro_rule, $.macro_rule))), optional(','))),
-        '}'
-      ),
+    _decl_macro_head: ($) =>
+      seq(optional($.visibility_modifier), 'macro', field('name', choice($.identifier, $._reserved_identifier))),
+
+    _decl_macro_rules: ($) => seq('{', optional(seq(sepBy1(',', $._decl_macro_rule), optional(','))), '}'),
+
+    _decl_macro_rule: ($) => choice($.macro_rule, alias($._decorator_macro_rule, $.macro_rule)),
 
     _decorator_macro_rule: ($) =>
       seq(
@@ -486,14 +483,9 @@ module.exports = grammar({
         seq(alias('unsafe', $.identifier), field('arguments', alias($._parenthesized_token_tree, $.token_tree)))
       ),
 
-    mod_item: ($) =>
-      seq(
-        optional($.visibility_modifier),
-        optional('unsafe'),
-        'mod',
-        field('name', $.identifier),
-        choice(';', field('body', $.declaration_list))
-      ),
+    mod_item: ($) => seq(optional($.visibility_modifier), optional('unsafe'), $._mod_tail),
+
+    _mod_tail: ($) => seq('mod', field('name', $.identifier), choice(';', field('body', $.declaration_list))),
 
     foreign_mod_item: ($) =>
       seq(
@@ -508,9 +500,6 @@ module.exports = grammar({
     _item_macro: ($) => choice($.macro_invocation, alias($._attributed_item_macro, $.attributed_declaration)),
 
     _attributed_item_macro: ($) => seq($._outer_attributes, field('declaration', $.macro_invocation)),
-
-    _associated_declaration_list: ($) =>
-      seq('{', repeat(alias($._associated_declaration_statement, $._declaration_statement)), '}'),
 
     _foreign_declaration_list: ($) =>
       seq('{', repeat(alias($._foreign_declaration_statement, $._declaration_statement)), '}'),
@@ -546,39 +535,31 @@ module.exports = grammar({
     _foreign_static: ($) =>
       seq(optional($.visibility_modifier), optional(choice('safe', 'unsafe')), $._static_declaration),
 
-    struct_item: ($) =>
+    struct_item: ($) => seq(optional($.visibility_modifier), $._struct_tail),
+
+    _struct_tail: ($) =>
       seq(
-        optional($.visibility_modifier),
         'struct',
-        field('name', $._type_identifier),
-        field('type_parameters', optional($.type_parameters)),
+        $._type_head,
         choice(
           seq(optional($.where_clause), choice(field('body', $.field_declaration_list), ';')),
           seq(field('body', $.ordered_field_declaration_list), optional($.where_clause), ';')
         )
       ),
 
-    union_item: ($) =>
-      seq(
-        optional($.visibility_modifier),
-        'union',
-        field('name', $._type_identifier),
-        field('type_parameters', optional($.type_parameters)),
-        optional($.where_clause),
-        field('body', $.field_declaration_list)
-      ),
+    _type_head: ($) => seq(field('name', $._type_identifier), field('type_parameters', optional($.type_parameters))),
 
-    enum_item: ($) =>
-      seq(
-        optional($.visibility_modifier),
-        'enum',
-        field('name', $._type_identifier),
-        field('type_parameters', optional($.type_parameters)),
-        optional($.where_clause),
-        field('body', $.enum_variant_list)
-      ),
+    union_item: ($) => seq(optional($.visibility_modifier), $._union_tail),
 
-    enum_variant_list: ($) => seq('{', sepBy(',', seq(repeat($.attribute_item), $.enum_variant)), optional(','), '}'),
+    _union_tail: ($) => seq('union', $._type_head, optional($.where_clause), field('body', $.field_declaration_list)),
+
+    enum_item: ($) => seq(optional($.visibility_modifier), $._enum_tail),
+
+    _enum_tail: ($) => seq('enum', $._type_head, optional($.where_clause), field('body', $.enum_variant_list)),
+
+    enum_variant_list: ($) => seq('{', sepBy(',', $._attributed_enum_variant), optional(','), '}'),
+
+    _attributed_enum_variant: ($) => seq(repeat($.attribute_item), $.enum_variant),
 
     enum_variant: ($) =>
       seq(
@@ -588,23 +569,21 @@ module.exports = grammar({
         optional(seq('=', field('value', $._expression)))
       ),
 
-    field_declaration_list: ($) =>
-      seq('{', sepBy(',', seq(repeat($.attribute_item), $.field_declaration)), optional(','), '}'),
+    field_declaration_list: ($) => seq('{', sepBy(',', $._attributed_field_declaration), optional(','), '}'),
+
+    _attributed_field_declaration: ($) => seq(repeat($.attribute_item), $.field_declaration),
 
     field_declaration: ($) =>
       seq(optional($.visibility_modifier), field('name', $._field_identifier), ':', field('type', $._type)),
 
-    ordered_field_declaration_list: ($) =>
-      seq(
-        '(',
-        sepBy(',', seq(repeat($.attribute_item), optional($.visibility_modifier), field('type', $._type))),
-        optional(','),
-        ')'
-      ),
+    ordered_field_declaration_list: ($) => seq('(', sepBy(',', $._ordered_field), optional(','), ')'),
 
-    extern_crate_declaration: ($) =>
+    _ordered_field: ($) => seq(repeat($.attribute_item), optional($.visibility_modifier), field('type', $._type)),
+
+    extern_crate_declaration: ($) => seq(optional($.visibility_modifier), $._extern_crate_tail),
+
+    _extern_crate_tail: ($) =>
       seq(
-        optional($.visibility_modifier),
         'extern',
         $.crate,
         field('name', choice($.identifier, alias($.self, $.identifier))),
@@ -612,59 +591,57 @@ module.exports = grammar({
         ';'
       ),
 
-    const_item: ($) => constItem($, choice($.identifier, $._reserved_identifier, alias('_', $.identifier))),
-
-    _associated_const_item: ($) =>
-      constItem($, choice(reserved('associated_const_name', $.identifier), $._reserved_identifier), [
+    const_item: ($) =>
+      seq(
+        optional($.visibility_modifier),
         optional('default'),
-      ]),
+        'const',
+        field('name', choice($.identifier, $._reserved_identifier, alias('_', $.identifier))),
+        $._typed_value
+      ),
 
     static_item: ($) => seq(optional($.visibility_modifier), $._static_declaration),
 
-    _static_declaration: ($) =>
+    _static_declaration: ($) => seq($._static_head, field('name', $.identifier), $._typed_value),
+
+    _static_head: ($) =>
       seq(
         'static',
 
         // Not actual rust syntax, but made popular by the lazy_static crate.
         optional('ref'),
 
-        optional($.mutable_specifier),
-        field('name', $.identifier),
-        ':',
+        optional($.mutable_specifier)
+      ),
+
+    _typed_value: ($) => seq(':', field('type', $._type), optional(seq('=', field('value', $._expression))), ';'),
+
+    type_item: ($) =>
+      seq(
+        optional($.visibility_modifier),
+        optional('default'),
+        $._type_declaration_head,
+        '=',
         field('type', $._type),
-        optional(seq('=', field('value', $._expression))),
+        optional($.where_clause),
         ';'
       ),
 
-    type_item: ($) => typeItem($),
-
-    _associated_type_item: ($) => typeItem($, [optional('default')]),
-
     function_item: ($) =>
-      seq(
-        optional($.visibility_modifier),
-        optional($.function_modifiers),
-        'fn',
-        field('name', choice($.identifier, $.metavariable)),
-        field('type_parameters', optional($.type_parameters)),
-        field('parameters', $.parameters),
-        optional(seq('->', field('return_type', $._type))),
-        optional($.where_clause),
-        field('body', $.block)
-      ),
+      seq(optional($.visibility_modifier), optional($.function_modifiers), $._function_head, field('body', $.block)),
 
     function_signature_item: ($) =>
       seq(optional($.visibility_modifier), optional($.function_modifiers), $._function_signature),
 
-    _function_signature: ($) =>
+    _function_signature: ($) => seq($._function_head, ';'),
+
+    _function_head: ($) =>
       seq(
         'fn',
         field('name', choice($.identifier, $.metavariable)),
         field('type_parameters', optional($.type_parameters)),
-        field('parameters', $.parameters),
-        optional(seq('->', field('return_type', $._type))),
-        optional($.where_clause),
-        ';'
+        $._signature,
+        optional($.where_clause)
       ),
 
     function_modifiers: ($) => repeat1(choice('async', 'default', 'const', 'unsafe', 'gen', $.extern_modifier)),
@@ -674,58 +651,47 @@ module.exports = grammar({
     where_predicate: ($) =>
       seq(field('left', choice($.lifetime, $._type, $.higher_ranked_trait_bound)), field('bounds', $.trait_bounds)),
 
-    impl_item: ($) =>
-      seq(
-        optional('const'),
-        optional('unsafe'),
-        'impl',
-        field('type_parameters', optional($.type_parameters)),
-        optional($._impl_trait),
-        field('type', $._type),
-        optional($.where_clause),
-        choice(field('body', alias($._associated_declaration_list, $.declaration_list)), ';')
-      ),
+    impl_item: ($) => seq(optional('const'), optional('unsafe'), $._impl_tail),
+
+    _impl_tail: ($) =>
+      seq('impl', field('type_parameters', optional($.type_parameters)), optional($._impl_trait), $._impl_body),
+
+    _impl_body: ($) =>
+      seq(field('type', $._type), optional($.where_clause), choice(field('body', $.declaration_list), ';')),
 
     _impl_trait: ($) =>
       seq(
-        optional(choice('!', 'const', seq('~', 'const'))),
+        optional($._impl_modifier),
         field('trait', choice($._type_identifier_in_type_position, $.scoped_type_identifier, $.generic_type)),
         'for'
       ),
 
+    _impl_modifier: () => choice('!', 'const', seq('~', 'const')),
+
     trait_item: ($) =>
+      seq(optional($.visibility_modifier), optional('const'), optional('unsafe'), optional('auto'), $._trait_tail),
+
+    _trait_tail: ($) =>
       seq(
-        optional($.visibility_modifier),
-        optional('const'),
-        optional('unsafe'),
-        optional('auto'),
         'trait',
-        field('name', $._type_identifier),
-        field('type_parameters', optional($.type_parameters)),
+        $._type_head,
         field('bounds', optional($.trait_bounds)),
         optional($.where_clause),
-        field('body', alias($._associated_declaration_list, $.declaration_list))
+        field('body', $.declaration_list)
       ),
 
-    trait_alias: ($) =>
-      seq(
-        optional($.visibility_modifier),
-        optional('const'),
-        'trait',
-        field('name', $._type_identifier),
-        field('type_parameters', optional($.type_parameters)),
-        '=',
-        field('bounds', optional($.trait_alias_bounds)),
-        optional($.where_clause),
-        ';'
-      ),
+    trait_alias: ($) => seq(optional($.visibility_modifier), optional('const'), $._trait_alias_tail),
+
+    _trait_alias_tail: ($) =>
+      seq('trait', $._type_head, '=', field('bounds', optional($.trait_alias_bounds)), optional($.where_clause), ';'),
 
     trait_alias_bounds: ($) =>
       seq(sepBy1('+', choice($._type, $.lifetime, $.higher_ranked_trait_bound)), optional($._trailing_plus)),
 
-    associated_type: ($) => associatedType($),
+    associated_type: ($) => seq(optional($.visibility_modifier), optional('default'), $._type_declaration_head, ';'),
 
-    _associated_type_declaration: ($) => associatedType($, [optional('default')]),
+    _type_declaration_head: ($) =>
+      seq('type', $._type_head, field('bounds', optional($.trait_bounds)), optional($.where_clause)),
 
     trait_bounds: ($) =>
       prec.right(
@@ -796,35 +762,37 @@ module.exports = grammar({
 
     let_declaration: ($) =>
       seq(
-        'let',
-        optional($.mutable_specifier),
-        field('pattern', $._pattern),
-        optional(seq(':', field('type', $._type))),
+        $._let_head,
         optional(seq('=', field('value', $._expression))),
         optional(seq('else', field('alternative', $.block))),
         ';'
+      ),
+
+    _let_head: ($) =>
+      seq(
+        'let',
+        optional($.mutable_specifier),
+        field('pattern', $._pattern),
+        optional(seq(':', field('type', $._type)))
       ),
 
     use_declaration: ($) => seq(optional($.visibility_modifier), 'use', field('argument', $._use_clause), ';'),
 
     _use_clause: ($) => choice($._path, $.use_as_clause, $.use_list, $.scoped_use_list, $.use_wildcard),
 
-    scoped_use_list: ($) => seq(field('path', optional($._path)), '::', field('list', $.use_list)),
+    scoped_use_list: ($) => seq($._scope, field('list', $.use_list)),
 
     use_list: ($) => seq('{', sepBy(',', choice($._use_clause)), optional(','), '}'),
 
     use_as_clause: ($) =>
       seq(field('path', $._path), 'as', field('alias', choice($.identifier, alias('_', $.identifier)))),
 
-    use_wildcard: ($) => seq(optional(seq(optional($._path), '::')), '*'),
+    use_wildcard: ($) => seq(optional($._scope), '*'),
 
-    parameters: ($) =>
-      seq(
-        '(',
-        sepBy(',', seq(repeat($.attribute_item), choice($.parameter, $.self_parameter, $.variadic_parameter, $._type))),
-        optional(','),
-        ')'
-      ),
+    parameters: ($) => seq('(', sepBy(',', $._parameter), optional(','), ')'),
+
+    _parameter: ($) =>
+      seq(repeat($.attribute_item), choice($.parameter, $.self_parameter, $.variadic_parameter, $._type)),
 
     self_parameter: ($) => seq(optional('&'), optional($.lifetime), optional($.mutable_specifier), $.self),
 
@@ -837,7 +805,10 @@ module.exports = grammar({
     extern_modifier: ($) => seq('extern', optional(choice($.string_literal, $.raw_string_literal))),
 
     visibility_modifier: ($) =>
-      choice($.crate, seq('pub', optional(seq('(', choice($.self, $.super, $.crate, seq('in', $._path)), ')')))),
+      choice(
+        prec(-1, $.crate),
+        seq('pub', optional(seq('(', choice($.self, $.super, $.crate, seq('in', $._path)), ')')))
+      ),
 
     _type: ($) =>
       choice(
@@ -899,11 +870,12 @@ module.exports = grammar({
               field('trait', choice($._type_identifier_in_type_position, $.scoped_type_identifier)),
               seq(optional($.function_modifiers), 'fn')
             ),
-            field('parameters', $.parameters)
+            $._signature
           )
-        ),
-        optional(seq('->', field('return_type', $._type)))
+        )
       ),
+
+    _signature: ($) => seq(field('parameters', $.parameters), optional(seq('->', field('return_type', $._type)))),
 
     tuple_type: ($) => seq('(', sepBy1(',', $._type), optional(','), ')'),
 
@@ -967,29 +939,14 @@ module.exports = grammar({
 
     _trailing_plus: () => alias(sym('_trailing_type_bound_plus'), '+'),
 
-    use_bounds: ($) =>
-      seq(
-        'use',
-        token(prec(1, '<')),
-        sepBy(',', choice($.lifetime, $._type_identifier, alias('Self', sym('type_identifier')))),
-        optional(','),
-        '>'
-      ),
+    use_bounds: ($) => seq('use', token(prec(1, '<')), optional(seq(sepBy1(',', $._use_bound), optional(','))), '>'),
 
-    type_arguments: ($) =>
-      seq(
-        token(prec(1, '<')),
-        optional(
-          seq(
-            sepBy1(
-              ',',
-              seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds))
-            ),
-            optional(',')
-          )
-        ),
-        '>'
-      ),
+    _use_bound: ($) => choice($.lifetime, $._type_identifier, alias('Self', sym('type_identifier'))),
+
+    type_arguments: ($) => seq(token(prec(1, '<')), optional(seq(sepBy1(',', $._type_argument), optional(','))), '>'),
+
+    _type_argument: ($) =>
+      seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds)),
 
     type_binding: ($) =>
       seq(
@@ -1102,6 +1059,7 @@ module.exports = grammar({
         $.gen_block,
         $.try_block,
         $.block,
+        alias($._labeled_block, $.block),
         $.if_expression,
         $.match_expression,
         $.while_expression,
@@ -1110,22 +1068,11 @@ module.exports = grammar({
         $.const_block
       ),
 
-    macro_invocation: ($) =>
-      seq(
-        field('macro', choice($.scoped_identifier, $.identifier, $._reserved_identifier)),
-        '!',
-        alias($.delim_token_tree, $.token_tree)
-      ),
+    macro_invocation: ($) => seq($._macro_name, alias($.delim_token_tree, $.token_tree)),
 
-    _braced_macro_invocation: ($) =>
-      prec(
-        1,
-        seq(
-          field('macro', choice($.scoped_identifier, $.identifier, $._reserved_identifier)),
-          '!',
-          alias($._braced_token_tree, $.token_tree)
-        )
-      ),
+    _braced_macro_invocation: ($) => prec(1, seq($._macro_name, alias($._braced_token_tree, $.token_tree))),
+
+    _macro_name: ($) => seq(field('macro', choice($.scoped_identifier, $.identifier, $._reserved_identifier)), '!'),
 
     _attributed_braced_macro: ($) =>
       prec(1, seq($._outer_attributes, field('value', alias($._braced_macro_invocation, $.macro_invocation)))),
@@ -1142,40 +1089,35 @@ module.exports = grammar({
     _non_delim_token: ($) => choice($._non_special_token, '$'),
 
     scoped_identifier: ($) =>
-      seq(
-        field(
-          'path',
-          optional(choice($._path, $.bracketed_type, alias($.generic_type_with_turbofish, $.generic_type)))
-        ),
-        '::',
-        field('name', choice($.identifier, $._reserved_identifier, $.super, alias($.self, $.identifier)))
-      ),
+      seq($._scope, field('name', choice($.identifier, $._reserved_identifier, $.super, alias($.self, $.identifier)))),
 
     scoped_type_identifier_in_expression_position: ($) =>
       prec(
         -2,
         seq(
-          field('path', optional(choice($._path, alias($.generic_type_with_turbofish, $.generic_type)))),
-          '::',
+          $._scope,
           field('name', choice($._type_identifier, alias(choice(...reservedIdentifiers), sym('type_identifier'))))
         )
       ),
 
     scoped_type_identifier: ($) =>
       seq(
+        choice($._scope, seq(field('path', $.generic_type), '::')),
+        field('name', choice($._type_identifier, alias(choice(...reservedIdentifiers), sym('type_identifier'))))
+      ),
+
+    _scope: ($) =>
+      seq(
         field(
           'path',
-          optional(
-            choice($._path, alias($.generic_type_with_turbofish, $.generic_type), $.bracketed_type, $.generic_type)
-          )
+          optional(choice($._path, $.bracketed_type, alias($.generic_type_with_turbofish, $.generic_type)))
         ),
-        '::',
-        field('name', choice($._type_identifier, alias(choice(...reservedIdentifiers), sym('type_identifier'))))
+        '::'
       ),
 
     range_expression: ($) =>
       choice(
-        prec.left(PREC.range, seq($._expression, choice('..', '...', '..='), $._expression)),
+        prec.left(PREC.range, seq($._expression, choice('..', '..='), $._expression)),
         prec.left(PREC.range, seq($._expression, '..')),
         prec.left(PREC.range, seq(choice('..', '..='), $._expression)),
         prec.right(
@@ -1248,30 +1190,22 @@ module.exports = grammar({
     call_expression: ($) =>
       prec(PREC.call, seq(field('function', $._postfix_operand), field('arguments', $.arguments))),
 
-    arguments: ($) =>
-      seq('(', sepBy(',', seq(repeat(prec(PREC.call, $.attribute_item)), $._expression)), optional(','), ')'),
+    arguments: ($) => seq('(', sepBy(',', $._element), optional(','), ')'),
+
+    _element: ($) => choice($._expression, $._attributed_element),
+
+    _attributed_element: ($) => seq(repeat1(prec(PREC.call, $.attribute_item)), $._expression),
 
     array_expression: ($) =>
       seq(
         '[',
-        choice(
-          seq(repeat(prec(PREC.call, $.attribute_item)), $._expression, ';', field('length', $._expression)),
-          seq(sepBy(',', seq(repeat(prec(PREC.call, $.attribute_item)), $._expression)), optional(','))
-        ),
+        choice(seq($._element, ';', field('length', $._expression)), seq(sepBy(',', $._element), optional(','))),
         ']'
       ),
 
-    parenthesized_expression: ($) => seq('(', repeat(prec(PREC.call, $.attribute_item)), $._expression, ')'),
+    parenthesized_expression: ($) => seq('(', $._element, ')'),
 
-    tuple_expression: ($) =>
-      seq(
-        '(',
-        repeat(prec(PREC.call, $.attribute_item)),
-        seq($._expression, ','),
-        repeat(seq(repeat(prec(PREC.call, $.attribute_item)), $._expression, ',')),
-        optional(seq(repeat(prec(PREC.call, $.attribute_item)), $._expression)),
-        ')'
-      ),
+    tuple_expression: ($) => seq('(', $._element, ',', repeat(seq($._element, ',')), optional($._element), ')'),
 
     unit_expression: () => seq('(', ')'),
 
@@ -1390,13 +1324,13 @@ module.exports = grammar({
     match_pattern: ($) => seq($._pattern, optional(seq('if', field('condition', $._condition)))),
 
     while_expression: ($) =>
-      seq(optional(seq($.label, ':')), 'while', field('condition', $._condition), field('body', $.block)),
+      seq(optional($._label_prefix), 'while', field('condition', $._condition), field('body', $.block)),
 
-    loop_expression: ($) => seq(optional(seq($.label, ':')), 'loop', field('body', $.block)),
+    loop_expression: ($) => seq(optional($._label_prefix), 'loop', field('body', $.block)),
 
     for_expression: ($) =>
       seq(
-        optional(seq($.label, ':')),
+        optional($._label_prefix),
         'for',
         field('pattern', $._pattern),
         'in',
@@ -1418,14 +1352,11 @@ module.exports = grammar({
       seq(optional('static'), optional('async'), optional('move'), field('parameters', $.closure_parameters)),
 
     closure_parameters: ($) =>
-      choice(
-        '||',
-        seq(
-          '|',
-          optional(seq(sepBy1(',', seq(repeat($.attribute_item), choice($._pattern, $.parameter))), optional(','))),
-          '|'
-        )
-      ),
+      choice('||', seq('|', optional(seq(sepBy1(',', $._closure_parameter), optional(','))), '|')),
+
+    _closure_parameter: ($) => seq(repeat($.attribute_item), choice($._pattern, $.parameter)),
+
+    _label_prefix: ($) => seq($.label, ':'),
 
     label: ($) => seq("'", $.identifier),
 
@@ -1463,7 +1394,9 @@ module.exports = grammar({
 
     try_block: ($) => seq('try', $.block),
 
-    block: ($) => seq(optional(seq($.label, ':')), '{', repeat($._statement), optional($._expression), '}'),
+    block: ($) => seq('{', repeat($._statement), optional($._expression), '}'),
+
+    _labeled_block: ($) => seq($._label_prefix, '{', repeat($._statement), optional($._expression), '}'),
 
     _pattern: ($) =>
       choice(
@@ -1498,7 +1431,7 @@ module.exports = grammar({
         field('type_arguments', $.type_arguments)
       ),
 
-    tuple_pattern: ($) => seq('(', sepBy(',', choice($._pattern, $.closure_expression)), optional(','), ')'),
+    tuple_pattern: ($) => seq('(', sepBy(',', $._pattern), optional(','), ')'),
 
     slice_pattern: ($) => seq('[', sepBy(',', $._pattern), optional(','), ']'),
 
@@ -1514,41 +1447,39 @@ module.exports = grammar({
             alias($.generic_type_with_turbofish, $.generic_type)
           )
         ),
-        '(',
-        sepBy(',', $._pattern),
-        optional(','),
-        ')'
+        $._pattern_arguments
       ),
+
+    _pattern_arguments: ($) => seq('(', sepBy(',', $._pattern), optional(','), ')'),
 
     struct_pattern: ($) =>
       seq(
         field('type', choice($._type_identifier_in_type_position, $.scoped_type_identifier, $.generic_type)),
-        '{',
-        sepBy(',', choice($.field_pattern, $.remaining_field_pattern)),
-        optional(','),
-        '}'
+        $._field_patterns
       ),
 
-    field_pattern: ($) =>
-      seq(
-        repeat($.attribute_item),
-        choice(
-          seq(
-            optional('ref'),
-            optional($.mutable_specifier),
-            choice(
-              field('name', alias($.identifier, sym('shorthand_field_identifier'))),
-              seq(field('name', $._field_identifier), ':', field('pattern', $._pattern))
-            )
-          ),
-          seq(
-            field(
-              'name',
-              alias(/([0-9][0-9_]*|0b_*[01][01_]*|0o_*[0-7][0-7_]*|0x_*[0-9a-fA-F][0-9a-fA-F_]*)/, $.integer_literal)
-            ),
-            ':',
-            field('pattern', $._pattern)
+    _field_patterns: ($) =>
+      seq('{', sepBy(',', choice($.field_pattern, $.remaining_field_pattern)), optional(','), '}'),
+
+    field_pattern: ($) => seq(repeat($.attribute_item), $._field_pattern_body),
+
+    _field_pattern_body: ($) =>
+      choice(
+        seq(
+          optional('ref'),
+          optional($.mutable_specifier),
+          choice(
+            field('name', alias($.identifier, sym('shorthand_field_identifier'))),
+            seq(field('name', $._field_identifier), ':', field('pattern', $._pattern))
           )
+        ),
+        seq(
+          field(
+            'name',
+            alias(/([0-9][0-9_]*|0b_*[01][01_]*|0o_*[0-7][0-7_]*|0x_*[0-9a-fA-F][0-9a-fA-F_]*)/, $.integer_literal)
+          ),
+          ':',
+          field('pattern', $._pattern)
         )
       ),
 
@@ -1641,16 +1572,18 @@ module.exports = grammar({
         alias(/[bc]?"/, '"'),
         repeat(choice($.escape_sequence, sym('string_content'))),
         alias(sym('string_close'), '"'),
-        optional(seq(sym('_literal_suffix_start'), token.immediate(prec(1, literalSuffix))))
+        optional($._literal_suffix)
       ),
 
-    raw_string_literal: () =>
+    raw_string_literal: ($) =>
       seq(
         sym('_raw_string_literal_start'),
         alias(sym('_raw_string_literal_content'), sym('string_content')),
         sym('_raw_string_literal_end'),
-        optional(seq(sym('_literal_suffix_start'), token.immediate(prec(1, literalSuffix))))
+        optional($._literal_suffix)
       ),
+
+    _literal_suffix: () => seq(sym('_literal_suffix_start'), token.immediate(prec(1, literalSuffix))),
 
     char_literal: () =>
       token(
@@ -1715,12 +1648,12 @@ module.exports = grammar({
         '*/'
       ),
 
-    _outer_block_comment: () =>
+    _outer_block_comment: ($) => seq(alias(sym('_outer_block_comment_start'), '/*'), $._outer_block_doc, '*/'),
+
+    _outer_block_doc: () =>
       seq(
-        alias(sym('_outer_block_comment_start'), '/*'),
         field('outer', alias(sym('_outer_block_doc_comment_marker'), sym('outer_doc_comment_marker'))),
-        optional(field('doc', alias(sym('_block_comment_content'), sym('doc_comment')))),
-        '*/'
+        optional(field('doc', alias(sym('_block_comment_content'), sym('doc_comment'))))
       ),
 
     _path: ($) =>
@@ -1740,6 +1673,7 @@ module.exports = grammar({
     _reserved_identifier: ($) => alias(choice(...reservedIdentifiers, 'auto', 'macro_rules'), $.identifier),
 
     _type_identifier: ($) => alias(choice($.identifier, 'auto', 'macro_rules'), sym('type_identifier')),
+
     _type_identifier_in_type_position: ($) =>
       choice($._type_identifier, alias(choice(...reservedIdentifiers, 'Self'), sym('type_identifier'))),
     _field_identifier: ($) => alias($.identifier, sym('field_identifier')),
@@ -1749,9 +1683,8 @@ module.exports = grammar({
     crate: () => 'crate',
 
     _macro_metavariable: ($) => choice($.metavariable, alias($._spaced_metavariable, $.metavariable)),
-    _spaced_metavariable: () =>
-      prec.dynamic(1, seq('$', choice(sym('_macro_metavariable_name'), token(prec(1, nonAsciiOrRawMacroName))))),
-    metavariable: () => new RegExp(String.raw`\$${rustIdentifier.source}`, 'u'),
+    _spaced_metavariable: () => prec.dynamic(1, seq('$', sym('_macro_metavariable_name'))),
+    metavariable: () => new RegExp(String.raw`\$${rustIdentifier.source}`, 'v'),
 
     frontmatter: ($) =>
       seq(
@@ -1762,102 +1695,9 @@ module.exports = grammar({
         sym('_frontmatter_end')
       ),
 
-    frontmatter_info_string: () => token.immediate(new RegExp(`${identifierStart}[_.${xidContinue}-]*`, 'u')),
+    frontmatter_info_string: () => token.immediate(new RegExp(String.raw`${identifierStart}[_0-9.\-${letter}]*`, 'v')),
   },
 });
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'empty_statement' | 'inner_attribute_item' | 'macro_invocation' | '_braced_macro_invocation' | 'macro_definition' | 'decl_macro' | 'mod_item' | 'foreign_mod_item' | 'struct_item' | 'union_item' | 'enum_item' | 'type_item' | 'function_item' | 'function_signature_item' | 'impl_item' | 'trait_item' | 'trait_alias' | 'associated_type' | 'let_declaration' | 'use_declaration' | 'extern_crate_declaration' | 'static_item'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} constant
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [macroInvocation]
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [typeAlias]
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [typeDeclaration]
- */
-function attributableDeclaration(
-  $,
-  constant,
-  macroInvocation = alias($._braced_macro_invocation, $.macro_invocation),
-  typeAlias = $.type_item,
-  typeDeclaration = $.associated_type
-) {
-  return choice(
-    constant,
-    macroInvocation,
-    $.macro_definition,
-    $.decl_macro,
-    $.mod_item,
-    $.foreign_mod_item,
-    $.struct_item,
-    $.union_item,
-    $.enum_item,
-    typeAlias,
-    $.function_item,
-    $.function_signature_item,
-    $.impl_item,
-    $.trait_item,
-    $.trait_alias,
-    typeDeclaration,
-    $.let_declaration,
-    $.use_declaration,
-    $.extern_crate_declaration,
-    $.static_item
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
- */
-function associatedType($, modifier = []) {
-  return seq(
-    optional($.visibility_modifier),
-    ...modifier,
-    'type',
-    field('name', $._type_identifier),
-    field('type_parameters', optional($.type_parameters)),
-    field('bounds', optional($.trait_bounds)),
-    optional($.where_clause),
-    ';'
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type' | '_expression'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} name
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
- */
-function constItem($, name, modifier = []) {
-  return seq(
-    optional($.visibility_modifier),
-    ...modifier,
-    'const',
-    field('name', name),
-    ':',
-    field('type', $._type),
-    optional(seq('=', field('value', $._expression))),
-    ';'
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'visibility_modifier' | '_type_identifier' | 'type_parameters' | 'trait_bounds' | 'where_clause' | '_type'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral[]} [modifier]
- */
-function typeItem($, modifier = []) {
-  return seq(
-    optional($.visibility_modifier),
-    ...modifier,
-    'type',
-    field('name', $._type_identifier),
-    field('type_parameters', optional($.type_parameters)),
-    field('bounds', optional($.trait_bounds)),
-    optional($.where_clause),
-    '=',
-    field('type', $._type),
-    optional($.where_clause),
-    ';'
-  );
-}
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} separator
@@ -1884,27 +1724,4 @@ function sepBy1(sep, rule) {
  */
 function sepBy(sep, rule) {
   return optional(sepBy1(sep, rule));
-}
-
-/** @param {RegExp} property */
-function identifierClass(property) {
-  const ranges = [];
-  let start = -1;
-  for (let codePoint = 0; codePoint <= 0x11_00_00; codePoint++) {
-    const matches = codePoint <= 0x10_ff_ff && property.test(String.fromCodePoint(codePoint));
-    if (matches) {
-      if (start === -1) start = codePoint;
-    } else if (start !== -1) {
-      const first = escapeCodePoint(start);
-      const last = codePoint - 1;
-      ranges.push(last === start ? first : `${first}-${escapeCodePoint(last)}`);
-      start = -1;
-    }
-  }
-  return ranges.join('');
-}
-
-/** @param {number} codePoint */
-function escapeCodePoint(codePoint) {
-  return `\\u{${codePoint.toString(16)}}`;
 }

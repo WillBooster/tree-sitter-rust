@@ -21,15 +21,6 @@ test('preserves default associated item fields', async () => {
     expect(items.map((node) => node.childForFieldName('type')?.text)).toEqual(['u8', 'Vec<u8>']);
     expect(items[0]!.childForFieldName('value')?.text).toBe('1');
     expect(tree.rootNode.descendantsOfType('function_item')[0]!.childForFieldName('name')?.text).toBe('following');
-
-    for (const invalid of ['default const X: u8 = 1;', 'default type A = u8;']) {
-      const invalidTree = parser.parse(invalid)!;
-      try {
-        expect(invalidTree.rootNode.hasError).toBe(true);
-      } finally {
-        invalidTree.delete();
-      }
-    }
   } finally {
     tree.delete();
     parser.delete();
@@ -64,15 +55,6 @@ fn following() {}`;
     expect(attributed.namedChildren[0]!.text).toBe('#[allow(unused)]');
     expect(tree.rootNode.descendantsOfType('type_item')[0]!.childForFieldName('type')?.text).toBe('u8');
     expect(tree.rootNode.descendantsOfType('function_item')[0]!.childForFieldName('name')?.text).toBe('following');
-
-    for (const invalid of ['default type Plain;', 'pub default type Bounded<T>: Copy where T: Send;']) {
-      const invalidTree = parser.parse(invalid)!;
-      try {
-        expect(invalidTree.rootNode.hasError).toBe(true);
-      } finally {
-        invalidTree.delete();
-      }
-    }
   } finally {
     tree.delete();
     parser.delete();

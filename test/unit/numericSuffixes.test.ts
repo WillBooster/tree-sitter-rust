@@ -107,12 +107,6 @@ test('preserves syntax errors at invalid numeric suffix boundaries', async () =>
       '1.0_efoo',
       '0b1efoo',
       '0o7Efoo',
-      '1e3_\u0301',
-      '1.0e3_\u0661',
-      '1e3_\u0661',
-      '0x1a\u0301',
-      '0x1A\u0661',
-      '0x1a_\u0301',
       '0x_g',
       '0b_g',
       '0o_g',
@@ -128,25 +122,6 @@ test('preserves syntax errors at invalid numeric suffix boundaries', async () =>
       } finally {
         expression.delete();
         macro.delete();
-      }
-    }
-    for (const literal of [
-      '0x_\u0301',
-      '0b_\u0301',
-      '0o_\u0301',
-      '0x_\u0661',
-      '0b_\u0661',
-      '0o_\u0661',
-      '1e_\u0301',
-      '1e_\u0661',
-      '1.0e_\u0301',
-      '1.0e_\u0661',
-    ]) {
-      const tree = parser.parse(`swallow!(${literal});`)!;
-      try {
-        expect(tree.rootNode.hasError, literal).toBe(true);
-      } finally {
-        tree.delete();
       }
     }
   } finally {
