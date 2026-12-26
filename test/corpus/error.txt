@@ -72,7 +72,7 @@ Longer json macro contents
 
 (source_file
   (expression_statement
-    (parenthesized_expression
+    (tuple_expression
       (block
         (ERROR
           (string_literal
@@ -82,17 +82,17 @@ Longer json macro contents
           (string_literal
             (string_content))
           (string_literal
-            (string_content))
-          (call_expression
-            (identifier)
-            (arguments))
-          (expression_statement
-            (block))
-          (string_literal
-            (string_content))
-          (string_literal
-            (string_content))
-          (string_literal
-            (string_content)))))
+            (string_content)))
+        (string_literal
+          (string_content))
+        (ERROR))
+      (ERROR
+        (string_literal
+          (string_content))
+        (string_literal
+          (string_content)))
+      (string_literal
+        (string_content))
+      (ERROR))
     (MISSING ";")))
 

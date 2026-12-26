@@ -250,8 +250,7 @@ module.exports = grammar({
 
   word: ($) => $.identifier,
 
-  // Hidden rules such as `_struct_tail` and `_scope` exist to keep the parser small: the generator copies the states of a
-  // rule for each combination of the optional or alternative elements before them, and a hidden rule ends that.
+  // Measure Wasm size before inlining a hidden rule. Even with automatic suffix sharing, inlining can increase it.
   rules: {
     source_file: ($) =>
       seq(sym('_frontmatter_context'), optional(sym('shebang')), optional($.frontmatter), repeat($._statement)),
@@ -580,10 +579,9 @@ module.exports = grammar({
 
     _ordered_field: ($) => seq(repeat($.attribute_item), optional($.visibility_modifier), field('type', $._type)),
 
-    extern_crate_declaration: ($) => seq(optional($.visibility_modifier), $._extern_crate_tail),
-
-    _extern_crate_tail: ($) =>
+    extern_crate_declaration: ($) =>
       seq(
+        optional($.visibility_modifier),
         'extern',
         $.crate,
         field('name', choice($.identifier, alias($.self, $.identifier))),
@@ -651,10 +649,15 @@ module.exports = grammar({
     where_predicate: ($) =>
       seq(field('left', choice($.lifetime, $._type, $.higher_ranked_trait_bound)), field('bounds', $.trait_bounds)),
 
-    impl_item: ($) => seq(optional('const'), optional('unsafe'), $._impl_tail),
-
-    _impl_tail: ($) =>
-      seq('impl', field('type_parameters', optional($.type_parameters)), optional($._impl_trait), $._impl_body),
+    impl_item: ($) =>
+      seq(
+        optional('const'),
+        optional('unsafe'),
+        'impl',
+        field('type_parameters', optional($.type_parameters)),
+        optional($._impl_trait),
+        $._impl_body
+      ),
 
     _impl_body: ($) =>
       seq(field('type', $._type), optional($.where_clause), choice(field('body', $.declaration_list), ';')),
