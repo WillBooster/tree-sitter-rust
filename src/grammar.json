@@ -2927,15 +2927,6 @@
           ]
         },
         {
-          "type": "SYMBOL",
-          "name": "_extern_crate_tail"
-        }
-      ]
-    },
-    "_extern_crate_tail": {
-      "type": "SEQ",
-      "members": [
-        {
           "type": "STRING",
           "value": "extern"
         },
@@ -3556,15 +3547,6 @@
             }
           ]
         },
-        {
-          "type": "SYMBOL",
-          "name": "_impl_tail"
-        }
-      ]
-    },
-    "_impl_tail": {
-      "type": "SEQ",
-      "members": [
         {
           "type": "STRING",
           "value": "impl"
