@@ -6155,7 +6155,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_literal"
+              "name": "_literal_pattern"
             },
             {
               "type": "SYMBOL",
