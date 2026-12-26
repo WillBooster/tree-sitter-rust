@@ -250,6 +250,7 @@ module.exports = grammar({
 
   word: ($) => $.identifier,
 
+  // Even with automatic suffix sharing, inlining the *_tail rules or _scope can grow the Wasm. Measure before inlining.
   rules: {
     source_file: ($) =>
       seq(sym('_frontmatter_context'), optional(sym('shebang')), optional($.frontmatter), repeat($._statement)),
