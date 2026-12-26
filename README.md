@@ -28,7 +28,7 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships `tree-sitter-rust.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. The package requires `@willbooster/web-tree-sitter` in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^53.0.0 || ^54.0.0 || ^56.0.0`. Its ABI (`0x57420015`) rejects upstream Tree-sitter runtimes and WillBooster runtimes prior to `33.4.0`.
+browsers, and Cloudflare Workers. The package requires `@willbooster/web-tree-sitter` in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.0`. Its ABI (`0x57420015`) rejects upstream Tree-sitter runtimes and WillBooster runtimes prior to `33.4.0`.
 
 In Node.js and Bun, load the grammar from its path:
 
