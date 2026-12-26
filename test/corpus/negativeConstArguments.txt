@@ -1,0 +1,30 @@
+================================================================================
+Negative integer arguments in types and calls
+================================================================================
+
+type Below = Level<-7>;
+fn sample() { read::<-2, 3>(); }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_item
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (negative_literal
+          (integer_literal)))))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (call_expression
+          (generic_function
+            (identifier)
+            (type_arguments
+              (negative_literal
+                (integer_literal))
+              (integer_literal)))
+          (arguments))))))

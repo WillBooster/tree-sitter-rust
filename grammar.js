@@ -949,7 +949,7 @@ module.exports = grammar({
     type_arguments: ($) => seq(token(prec(1, '<')), optional(seq(sepBy1(',', $._type_argument), optional(','))), '>'),
 
     _type_argument: ($) =>
-      seq(choice($._type, $.type_binding, $.lifetime, $._literal, $.block), optional($.trait_bounds)),
+      seq(choice($._type, $.type_binding, $.lifetime, $._literal_pattern, $.block), optional($.trait_bounds)),
 
     type_binding: ($) =>
       seq(

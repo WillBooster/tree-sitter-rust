@@ -4813,7 +4813,7 @@
       "required": false,
       "types": [
         {
-          "type": "_literal",
+          "type": "_literal_pattern",
           "named": true
         },
         {
