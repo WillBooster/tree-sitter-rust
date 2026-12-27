@@ -48,15 +48,13 @@ test.each([
   parseCpuTime(large, expectedError);
   parseCpuTime(large, expectedError);
   // Equal input work keeps a tiny small-input sample from deciding the ratio.
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError, 10));
+  const smallFastest = Math.min(...Array.from({ length: 5 }, () => parseCpuTime(small, expectedError, 10)));
+  const limitMicros = Math.min(smallFastest * 18, 5_000_000);
+  let largeFastest = parseCpuTime(large, expectedError);
+  for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
     largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
   }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
-  // process.threadCpuUsage reports microseconds.
-  expect(largeFastest).toBeLessThan(5_000_000);
+  expect(largeFastest).toBeLessThan(limitMicros);
 });
 
 function parseCpuTime(source: string, expectedError: boolean, repetitions = 1): number {

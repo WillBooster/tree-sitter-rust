@@ -2815,11 +2815,6 @@
     }
   },
   {
-    "type": "integer_literal",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "label",
     "named": true,
     "fields": {},
@@ -5847,6 +5842,10 @@
   },
   {
     "type": "inner_doc_comment_marker",
+    "named": true
+  },
+  {
+    "type": "integer_literal",
     "named": true
   },
   {

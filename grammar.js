@@ -40,10 +40,7 @@ const identifierContinue = `[_0-9${letter}]`;
 const identifierBody = `${identifierStart}${identifierContinue}*`;
 const rustIdentifier = new RegExp(`(?:r#)?${identifierBody}`, 'v');
 const literalSuffix = new RegExp(identifierBody, 'v');
-const numericSuffix = new RegExp(`[${letter}]${identifierContinue}*`, 'v');
-const numericSuffixWithoutExponent = new RegExp(`[[${letter}]--[eE]]${identifierContinue}*`, 'v');
-const zeroNumericSuffix = new RegExp(`[[${letter}]--[eEbox]]${identifierContinue}*`, 'v');
-const hexadecimalSuffix = new RegExp(`[[${letter}]--[a-fA-F]]${identifierContinue}*`, 'v');
+const integerToken = new RegExp(`[0-9]${identifierContinue}*`, 'v');
 
 // https://doc.rust-lang.org/reference/tokens.html#punctuation
 const TOKEN_TREE_NON_SPECIAL_PUNCTUATION = [
@@ -1254,7 +1251,7 @@ module.exports = grammar({
           choice(
             $._field_identifier,
             alias(choice(...fieldIdentifierKeywords), sym('field_identifier')),
-            alias(/[0-9][0-9_]*/, $.integer_literal)
+            $.integer_literal
           )
         ),
         ':',
@@ -1382,11 +1379,7 @@ module.exports = grammar({
     field_expression: ($) =>
       prec(
         PREC.field,
-        seq(
-          field('value', $._expression),
-          '.',
-          field('field', choice($._field_identifier, alias(/[0-9][0-9_]*/, $.integer_literal)))
-        )
+        seq(field('value', $._expression), '.', field('field', choice($._field_identifier, $.integer_literal)))
       ),
 
     unsafe_block: ($) => seq('unsafe', $.block),
@@ -1476,14 +1469,7 @@ module.exports = grammar({
             seq(field('name', $._field_identifier), ':', field('pattern', $._pattern))
           )
         ),
-        seq(
-          field(
-            'name',
-            alias(/([0-9][0-9_]*|0b_*[01][01_]*|0o_*[0-7][0-7_]*|0x_*[0-9a-fA-F][0-9a-fA-F_]*)/, $.integer_literal)
-          ),
-          ':',
-          field('pattern', $._pattern)
-        )
+        seq(field('name', $.integer_literal), ':', field('pattern', $._pattern))
       ),
 
     remaining_field_pattern: () => '..',
@@ -1534,21 +1520,7 @@ module.exports = grammar({
 
     negative_literal: ($) => seq('-', choice($.integer_literal, $.float_literal)),
 
-    integer_literal: () =>
-      choice(
-        /[0-9][0-9_]*/,
-        token(
-          choice(
-            seq(
-              choice(/[1-9][0-9_]*/, /0[0-9_]+/, /0b_*[01][01_]*/, /0o_*[0-7][0-7_]*/),
-              optional(numericSuffixWithoutExponent)
-            ),
-            /0[box]_+/,
-            seq('0', optional(zeroNumericSuffix)),
-            seq(/0x_*[0-9a-fA-F][0-9a-fA-F_]*/, optional(hexadecimalSuffix))
-          )
-        )
-      ),
+    integer_literal: () => integerToken,
 
     float_literal: () =>
       choice(
@@ -1557,14 +1529,8 @@ module.exports = grammar({
           prec(
             1,
             choice(
-              seq(
-                /[0-9][0-9_]*/,
-                optional(seq('.', /[0-9][0-9_]*/)),
-                /[eE][+-]?_*[0-9][0-9_]*/,
-                optional(numericSuffix)
-              ),
-              seq(/[0-9][0-9_]*/, optional(seq('.', /[0-9][0-9_]*/)), /[eE][+-]?_+/),
-              seq(/[0-9][0-9_]*/, '.', /[0-9][0-9_]*/, optional(numericSuffixWithoutExponent))
+              seq(/[0-9][0-9_]*/, '.', integerToken),
+              seq(/[0-9][0-9_]*(\.[0-9][0-9_]*)?[eE][+-]?[0-9_]+/, optional(literalSuffix))
             )
           )
         )

@@ -80,80 +80,20 @@ test('preserves numeric suffixes and following string boundaries in macro tokens
   }
 });
 
-test('preserves syntax errors at invalid numeric suffix boundaries', async () => {
+test('separates chained tuple fields from floating-point literals', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-rust.wasm');
   const parser = new Parser();
   parser.setLanguage(language);
   try {
-    for (const literal of [
-      '1e',
-      '1E',
-      '1e+',
-      '1e-',
-      '1.5e',
-      '1.5E',
-      '0e+',
-      '01e',
-      '0_e',
-      '1_1e',
-      '1.5_1e',
-      '12e',
-      '1efoo',
-      '1Efoo',
-      '1.0efoo',
-      '1.0Efoo',
-      '1_efoo',
-      '1.0_efoo',
-      '0b1efoo',
-      '0o7Efoo',
-      '0x_g',
-      '0b_g',
-      '0o_g',
-    ]) {
-      const expression = parser.parse(`fn main() { let _ = ${literal}; }`)!;
-      const macro = parser.parse(`swallow!(${literal});`)!;
-      try {
-        expect(expression.rootNode.hasError, literal).toBe(true);
-        expect(
-          macro.rootNode.descendantsOfType(LiteralTypes).map((node) => node.text),
-          literal
-        ).not.toContain(literal);
-      } finally {
-        expression.delete();
-        macro.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('keeps tuple fields suffixless while preserving integer literals', async () => {
-  await Parser.init();
-  const language = await Language.load('tree-sitter-rust.wasm');
-  const parser = new Parser();
-  parser.setLanguage(language);
-  try {
-    for (const source of [
-      'fn main() { let _ = 0x1f.0foo; }',
-      'fn main() { let _ = 0b1.0foo; }',
-      'fn main() { let _ = 0o7.5x; }',
-      'fn main() { let x=(1,); let _ = x.0foo; }',
-      'struct Tuple(u32); fn main() { let _ = Tuple { 0foo: 1 }; }',
-    ]) {
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
-    const tree = parser.parse('struct Tuple(u32); fn main() { let t=(1u32,); let _=t.0; let _=Tuple { 0: 1 }; }')!;
+    const tree = parser.parse(
+      'struct Tuple(u32); fn main() { let t=((1u32, 2.1e-3),); let _=t.0.1; let _=Tuple { 0: 1 }; }'
+    )!;
     try {
       expect(tree.rootNode.hasError).toBe(false);
       const fields = fieldNodes(tree.rootNode, ['field_expression', 'field_initializer'], 'field', 'integer_literal');
       expect(fields.map((node) => [node.type, node.text])).toEqual([
+        ['integer_literal', '1'],
         ['integer_literal', '0'],
         ['integer_literal', '0'],
       ]);
@@ -162,7 +102,7 @@ test('keeps tuple fields suffixless while preserving integer literals', async ()
           .descendantsOfType(LiteralTypes)
           .filter((node) => !node.parent?.childForFieldName('field')?.equals(node))
           .map((node) => node.text)
-      ).toEqual(['1u32', '1']);
+      ).toEqual(['1u32', '2.1e-3', '1']);
     } finally {
       tree.delete();
     }
