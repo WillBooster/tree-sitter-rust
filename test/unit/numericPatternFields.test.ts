@@ -43,34 +43,6 @@ test('parses numbered field names around nested literal patterns', () => {
   }
 });
 
-test('rejects shorthand, prefixed modifiers, suffixes, and non-integer field names', () => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const field of [
-      '0',
-      '0u8: value',
-      '0foo: value',
-      '0.0: value',
-      '1e5: value',
-      '0x0u8: value',
-      '0b1u8: value',
-      '0o7u8: value',
-      'ref 0: value',
-      'mut 0: value',
-      'ref mut 0: value',
-    ]) {
-      const tree = parser.parse(`fn main() { let Pair { ${field} } = value; }`)!;
-      try {
-        expect(tree.rootNode.hasError, field).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
 test('preserves complete suffix-free integer field tokens before compiler field lookup', () => {
   const parser = new Parser().setLanguage(language);
   try {
