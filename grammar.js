@@ -201,6 +201,7 @@ module.exports = grammar({
 
   inline: ($) => [
     $._trailing_plus,
+    $._element,
     $._path,
     $._type_identifier,
     $._type_identifier_in_type_position,
