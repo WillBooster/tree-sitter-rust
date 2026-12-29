@@ -17,7 +17,7 @@ fi
 clone() {
   local dir=examples/$1 url=$2 commit=$3
   shift 3
-  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$PWD/$dir" ]]; then
+  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$(pwd -P)/$dir" ]]; then
     rm -rf "$dir"
     git init -q "$dir"
   fi
@@ -49,9 +49,14 @@ clone() {
   git -C "$dir" clean -q -ffdx
 }
 
-cd -P "$(dirname "$0")/.."
-# Manual CLI commands can build another Rust grammar in the project's default cache.
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-test-lib
+cd "$(dirname "$0")/.."
+# --grammar-path forces a rebuild even when the native corpus test has just compiled this parser.
+if [[ $check == true && ${2-} == --test-cache ]]; then
+  grammar=(--config-path "$TREE_SITTER_LIBDIR/config.json")
+else
+  export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
+  grammar=(--grammar-path .)
+fi
 
 clone bitflags https://github.com/rust-lang-nursery/bitflags 8df4d4ebb26fc35d49515972ede9dc77e5b43599
 clone libc https://github.com/rust-lang/libc f9bac8dfd5a908d46519ba8d9a6c020f5b690282
@@ -80,11 +85,9 @@ trap 'rm -f "$files" "$output" "$failures"' EXIT
 
 find examples -type f -name '*.rs' -print | LC_ALL=C sort > "$files"
 
-# --grammar-path forces a rebuild. Restrict discovery to the local cache so a user’s configured Rust
-# grammar cannot take priority over this checkout, and the corpus and examples can share one build.
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout` (2 s), which bounds a runaway parse.
-script/tree-sitter parse --config-path script/cliConfig.json -q -s --time --timeout 2000000 \
+script/tree-sitter parse "${grammar[@]}" -q -s --time --timeout 2000000 \
   --paths "$files" > "$output" || true
 if ! grep -q '^Total parses' "$output"; then
   cat "$output" >&2

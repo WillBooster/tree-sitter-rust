@@ -11,15 +11,18 @@ const KillMargin = 10_000;
 // Tests that a command run from the repository root exits zero within the timeout. The command runs in its own
 // process group, which the timeout kills as a whole: a scanner stuck in a loop keeps busy the native binary that a
 // script such as script/parse-examples starts, not the direct child.
-export function testCommand(name: string, command: [string, ...string[]], timeout: number): void {
+export function testCommand(name: string, command: [string, ...string[]], timeout: number, nativeCache?: string): void {
   test(
     name,
     async () => {
       const child = spawn(command[0], command.slice(1), {
         cwd: repositoryRoot,
         detached: true,
-        // Keep manual CLI comparisons against other Rust grammars out of the shared test cache.
-        env: { ...process.env, TREE_SITTER_LIBDIR: `${repositoryRoot}/.tmp/tree-sitter-test-lib` },
+        env: {
+          ...process.env,
+          TREE_SITTER_LIBDIR: nativeCache ?? path.join(repositoryRoot, '.tmp/tree-sitter-lib'),
+          ...(nativeCache && { XDG_CACHE_HOME: nativeCache }),
+        },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       let output = '';

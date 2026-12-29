@@ -8,7 +8,7 @@
       "path": ".",
       "file-types": ["rs"],
       "injection-regex": "rust",
-      "external-files": ["src/frontmatter.h", "src/tree_sitter/alloc.h", "src/tree_sitter/parser.h"]
+      "external-files": ["src/frontmatter.h"]
     }
   ],
   "metadata": {
