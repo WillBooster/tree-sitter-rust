@@ -50,9 +50,12 @@ clone() {
 }
 
 cd "$(dirname "$0")/.."
-# The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
-# than the sources, so this checkout's parser is compiled into a cache of its own.
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
+# A configured grammar claiming .rs files takes priority over the checkout even with --grammar-path.
+grammar=(--config-path script/cliConfig.json)
+if [[ $check != true || ${2-} != --test-cache ]]; then
+  export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
+  grammar+=(--rebuild)
+fi
 
 clone bitflags https://github.com/rust-lang-nursery/bitflags 8df4d4ebb26fc35d49515972ede9dc77e5b43599
 clone libc https://github.com/rust-lang/libc f9bac8dfd5a908d46519ba8d9a6c020f5b690282
@@ -83,7 +86,7 @@ find examples -type f -name '*.rs' -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout` (2 s), which bounds a runaway parse.
-script/tree-sitter parse --grammar-path . -q -s --time --timeout 2000000 \
+script/tree-sitter parse "${grammar[@]}" -q -s --time --timeout 2000000 \
   --paths "$files" > "$output" || true
 if ! grep -q '^Total parses' "$output"; then
   cat "$output" >&2

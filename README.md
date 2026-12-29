@@ -244,8 +244,8 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
 - checks that the Wasm build parses in Chromium (`test/unit/browser/`) and in Cloudflare Workers with and without
   Node.js compatibility (`test/unit/workerd.test.ts`). Run `bun run test/ci-setup` once to install Chromium.
 
-The tests and `script/parse-examples` compile the parser into `.tmp/tree-sitter-lib` rather than the CLI's cache shared
-by every checkout.
+The native corpus and examples tests share a temporary parser built for that run. Running
+`script/parse-examples` on its own builds the parser in `.tmp/tree-sitter-lib`.
 
 CI also runs these tests on Linux arm64, where the Rust binding compiles the parser natively, and fuzzes the
 parser with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
