@@ -47,10 +47,12 @@ test.each([
   const large = prefix + line.repeat(20_000) + suffix;
   parseCpuTime(large, expectedError);
   parseCpuTime(large, expectedError);
-  // A lasting CPU slowdown during the short batches would otherwise penalize every timed large parse.
-  let largeFastest = parseCpuTime(large, expectedError);
   // Batch fast parses to keep timer noise from deciding the ratio.
-  const smallFastest = Math.min(...Array.from({ length: 5 }, () => parseCpuTime(small, expectedError, 5000)));
+  const measureSmall = (): number => parseCpuTime(small, expectedError, 5000);
+  // Sample both sizes early so a CPU slowdown during the remaining batches cannot skew just one side.
+  const firstSmall = measureSmall();
+  let largeFastest = parseCpuTime(large, expectedError);
+  const smallFastest = Math.min(firstSmall, ...Array.from({ length: 4 }, measureSmall));
   const limitMicros = Math.min(smallFastest * 18, 5_000_000);
   for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
     largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
