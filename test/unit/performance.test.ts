@@ -47,8 +47,8 @@ test.each([
   const large = prefix + line.repeat(20_000) + suffix;
   parseCpuTime(large, expectedError);
   parseCpuTime(large, expectedError);
-  // Equal input work keeps a tiny small-input sample from deciding the ratio.
-  const smallFastest = Math.min(...Array.from({ length: 5 }, () => parseCpuTime(small, expectedError, 10)));
+  // Batch fast parses to keep timer noise from deciding the ratio.
+  const smallFastest = Math.min(...Array.from({ length: 5 }, () => parseCpuTime(small, expectedError, 5000)));
   const limitMicros = Math.min(smallFastest * 18, 5_000_000);
   let largeFastest = parseCpuTime(large, expectedError);
   for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
@@ -57,16 +57,20 @@ test.each([
   expect(largeFastest).toBeLessThan(limitMicros);
 });
 
-function parseCpuTime(source: string, expectedError: boolean, repetitions = 1): number {
+function parseCpuTime(source: string, expectedError: boolean, minMicros = 0): number {
   const start = process.threadCpuUsage();
   let matchesExpectedError = true;
-  for (let run = 0; run < repetitions; run++) {
+  let repetitions = 0;
+  let elapsedMicros: number;
+  do {
     const tree = parser.parse(source);
     if (!tree) throw new Error('The parser returned no tree');
     matchesExpectedError = tree.rootNode.hasError === expectedError && matchesExpectedError;
     tree.delete();
-  }
-  const { system, user } = process.threadCpuUsage(start);
+    repetitions++;
+    const { system, user } = process.threadCpuUsage(start);
+    elapsedMicros = system + user;
+  } while (elapsedMicros < minMicros && repetitions < 10);
   expect(matchesExpectedError).toBe(true);
-  return (system + user) / repetitions;
+  return elapsedMicros / repetitions;
 }
