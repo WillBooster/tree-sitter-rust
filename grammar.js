@@ -200,6 +200,7 @@ module.exports = grammar({
   ],
 
   inline: ($) => [
+    $._statement,
     $._trailing_plus,
     $._element,
     $._path,
@@ -399,12 +400,10 @@ module.exports = grammar({
         $.token_tree,
         $.token_repetition,
         $._macro_metavariable,
-        $._escaped_macro_dollar,
+        seq(alias(sym('_macro_escaped_dollar_prefix'), '$'), '$'),
         '$',
         $._non_special_token
       ),
-
-    _escaped_macro_dollar: () => seq(alias(sym('_macro_escaped_dollar_prefix'), '$'), '$'),
 
     token_tree: ($) =>
       choice(seq('(', repeat($._tokens), ')'), seq('[', repeat($._tokens), ']'), $._braced_macro_transcriber),
