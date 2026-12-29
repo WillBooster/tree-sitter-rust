@@ -9,12 +9,7 @@ import { testCommand } from './run.js';
 describe.concurrent('native Rust parser', () => {
   const cache = path.resolve(import.meta.dirname, '../../.tmp', `rust-${randomUUID()}`);
 
-  beforeAll(() => {
-    // Discovery must ignore other Rust grammars configured on the developer's machine.
-    fs.mkdirSync(cache);
-    fs.writeFileSync(path.join(cache, 'config.json'), JSON.stringify({ 'parser-directories': [cache] }));
-  });
-
+  beforeAll(() => fs.mkdirSync(cache));
   afterAll(() => fs.rmSync(cache, { force: true, recursive: true }));
 
   testCommand('parses the corpus in test/corpus as expected', ['script/tree-sitter', 'test'], 300_000, cache);

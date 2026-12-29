@@ -50,12 +50,11 @@ clone() {
 }
 
 cd "$(dirname "$0")/.."
-# --grammar-path forces a rebuild even when the native corpus test has just compiled this parser.
-if [[ $check == true && ${2-} == --test-cache ]]; then
-  grammar=(--config-path "$TREE_SITTER_LIBDIR/config.json")
-else
+# A configured grammar claiming .rs files takes priority over the checkout even with --grammar-path.
+grammar=(--config-path script/cliConfig.json)
+if [[ $check != true || ${2-} != --test-cache ]]; then
   export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
-  grammar=(--grammar-path .)
+  grammar+=(--rebuild)
 fi
 
 clone bitflags https://github.com/rust-lang-nursery/bitflags 8df4d4ebb26fc35d49515972ede9dc77e5b43599
