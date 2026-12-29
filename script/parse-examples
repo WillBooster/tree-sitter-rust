@@ -17,7 +17,7 @@ fi
 clone() {
   local dir=examples/$1 url=$2 commit=$3
   shift 3
-  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$(pwd -P)/$dir" ]]; then
+  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$PWD/$dir" ]]; then
     rm -rf "$dir"
     git init -q "$dir"
   fi
@@ -49,7 +49,7 @@ clone() {
   git -C "$dir" clean -q -ffdx
 }
 
-cd "$(dirname "$0")/.."
+cd -P "$(dirname "$0")/.."
 # Manual CLI commands can build another Rust grammar in the project's default cache.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-test-lib
 
