@@ -46,22 +46,22 @@ test.each([
   const small = prefix + line.repeat(2000) + suffix;
   const large = prefix + line.repeat(20_000) + suffix;
   parseCpuTime(large, expectedError);
-  parseCpuTime(large, expectedError);
   // Batch fast parses to keep timer noise from deciding the ratio.
   const measureSmall = (): number => parseCpuTime(small, expectedError, 5000);
-  // The faster adjacent batch guards against a speed change in either direction. A retry gets a fresh baseline.
+  // One brief speedup during a large parse can make excessive growth look linear.
+  const samples: { largeMicros: number; limitMicros: number }[] = [];
   let smallMicros = measureSmall();
-  let largeMicros: number;
-  let limitMicros: number;
-  let attempts = 0;
-  do {
+  let passes = 0;
+  while (samples.length < 6 && passes < 2) {
+    // The faster adjacent batch guards against a lasting speed change in either direction.
     const before = smallMicros;
-    largeMicros = parseCpuTime(large, expectedError);
+    const largeMicros = parseCpuTime(large, expectedError);
     smallMicros = measureSmall();
-    limitMicros = Math.min(Math.min(before, smallMicros) * 18, 5_000_000);
-    attempts++;
-  } while (largeMicros >= limitMicros && attempts < 5);
-  expect(largeMicros).toBeLessThan(limitMicros);
+    const limitMicros = Math.min(Math.min(before, smallMicros) * 18, 5_000_000);
+    samples.push({ largeMicros, limitMicros });
+    if (largeMicros < limitMicros) passes++;
+  }
+  expect(passes, JSON.stringify(samples)).toBe(2);
 });
 
 function parseCpuTime(source: string, expectedError: boolean, minMicros = 0): number {
