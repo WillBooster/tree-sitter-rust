@@ -98,6 +98,8 @@ static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
 
 static inline bool scan_range_unary_endpoint_start(TSLexer *lexer);
 
+static inline void advance_string_content(TSLexer *lexer, bool raw);
+
 static inline bool process_string(TSLexer *lexer) {
     bool has_content = false;
     for (;;) {
@@ -108,7 +110,7 @@ static inline bool process_string(TSLexer *lexer) {
             return false;
         }
         has_content = true;
-        advance(lexer);
+        advance_string_content(lexer, false);
     }
     lexer->result_symbol = STRING_CONTENT;
     lexer->mark_end(lexer);
@@ -164,9 +166,28 @@ static inline bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer) {
                 return true;
             }
         } else {
-            advance(lexer);
+            advance_string_content(lexer, true);
         }
     }
+}
+
+static inline void advance_string_content(TSLexer *lexer, bool raw) {
+    uint32_t count, size;
+    const uint8_t *units = lexer->peek_units(lexer, &count, &size);
+    uint32_t length = 0, lines = 0, line_start = 0;
+    while (length < count) {
+        uint16_t c;
+        if (size == 1) c = units[length];
+        else memcpy(&c, units + 2 * length, sizeof c);
+        if (c >= 0x80 || c == '"' || (!raw && c == '\\')) break;
+        length++;
+        if (c == '\n') {
+            lines++;
+            line_start = length;
+        }
+    }
+    if (length) lexer->advance_units(lexer, length, lines, length - line_start);
+    else advance(lexer);
 }
 
 static void mark_string_end(Scanner *scanner, TSLexer *lexer);

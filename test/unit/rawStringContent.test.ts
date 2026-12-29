@@ -12,6 +12,7 @@ for (const prefix of ['r', 'br', 'cr']) {
     try {
       for (const hashes of ['', '#', '##', '#'.repeat(255)]) {
         const contents = ['', '   ', '\n\t SELECT * FROM users\n    ', '\r\n body\t'];
+        if (prefix === 'r') contents.push('x'.repeat(20_000) + '\nα\n\\tail');
         if (hashes) contents.push(` "partial"${hashes.slice(1)} \t`);
         for (const content of contents) {
           checkContent(`fn main() { let _ = ${prefix}${hashes}"`, content, `"${hashes}; }`);
@@ -45,6 +46,8 @@ for (const prefix of ['r', 'br', 'cr']) {
         expect(captures[0]?.text).toBe(content);
         expect(captures[0]?.startIndex).toBe(before.length);
         expect(captures[0]?.endIndex).toBe(before.length + content.length);
+        const lines = (before + content).split('\n');
+        expect(captures[0]?.endPosition).toEqual({ row: lines.length - 1, column: lines.at(-1)?.length });
       } finally {
         tree.delete();
       }
