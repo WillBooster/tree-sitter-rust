@@ -49,15 +49,19 @@ test.each([
   parseCpuTime(large, expectedError);
   // Batch fast parses to keep timer noise from deciding the ratio.
   const measureSmall = (): number => parseCpuTime(small, expectedError, 5000);
-  // Sample both sizes early so a CPU slowdown during the remaining batches cannot skew just one side.
-  const firstSmall = measureSmall();
-  let largeFastest = parseCpuTime(large, expectedError);
-  const smallFastest = Math.min(firstSmall, ...Array.from({ length: 4 }, measureSmall));
-  const limitMicros = Math.min(smallFastest * 18, 5_000_000);
-  for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
-  }
-  expect(largeFastest).toBeLessThan(limitMicros);
+  // The faster adjacent batch guards against a speed change in either direction. A retry gets a fresh baseline.
+  let smallMicros = measureSmall();
+  let largeMicros: number;
+  let limitMicros: number;
+  let attempts = 0;
+  do {
+    const before = smallMicros;
+    largeMicros = parseCpuTime(large, expectedError);
+    smallMicros = measureSmall();
+    limitMicros = Math.min(Math.min(before, smallMicros) * 18, 5_000_000);
+    attempts++;
+  } while (largeMicros >= limitMicros && attempts < 5);
+  expect(largeMicros).toBeLessThan(limitMicros);
 });
 
 function parseCpuTime(source: string, expectedError: boolean, minMicros = 0): number {
