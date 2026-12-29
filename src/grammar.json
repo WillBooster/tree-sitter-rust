@@ -1212,8 +1212,22 @@
           "name": "_macro_metavariable"
         },
         {
-          "type": "SYMBOL",
-          "name": "_escaped_macro_dollar"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_macro_escaped_dollar_prefix"
+              },
+              "named": false,
+              "value": "$"
+            },
+            {
+              "type": "STRING",
+              "value": "$"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -1222,24 +1236,6 @@
         {
           "type": "SYMBOL",
           "name": "_non_special_token"
-        }
-      ]
-    },
-    "_escaped_macro_dollar": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_macro_escaped_dollar_prefix"
-          },
-          "named": false,
-          "value": "$"
-        },
-        {
-          "type": "STRING",
-          "value": "$"
         }
       ]
     },
@@ -11749,6 +11745,7 @@
     }
   ],
   "inline": [
+    "_statement",
     "_trailing_plus",
     "_element",
     "_path",
